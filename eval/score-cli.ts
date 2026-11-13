@@ -77,7 +77,7 @@ for (const dir of dirs) {
 if (dirs.length > 1) {
   const { recommended, comparisons, ties } = recommend(values);
   for (const c of comparisons) for (const w of c.warnings) console.log(`- warning (${c.a} vs ${c.b}): ${w}`);
-  for (const [x, y] of ties) console.log(`- tie: ${x} and ${y} beat each other. The plan does not settle this (decision 12); the owner decides.`);
+  for (const [x, y] of ties) console.log(`- tie: ${x} and ${y} beat each other; ${x}, the cheaper, wins it (decision 12).`);
   console.log("## Comparisons (paired bootstrap over cases)\n");
   for (const c of comparisons.filter((x) => x.aBeatsB)) {
     console.log(

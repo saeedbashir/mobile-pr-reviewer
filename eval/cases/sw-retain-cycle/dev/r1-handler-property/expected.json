@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-RETAIN-CYCLE",
+  "composite": false,
+  "covers": "1, handler property",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-RETAIN-CYCLE",
+      "file": "App/Player/PlayerViewController.swift",
+      "anchor_line": 8,
+      "line_start": 8,
+      "line_end": 10
+    }
+  ],
+  "lookalikes": []
+}

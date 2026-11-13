@@ -338,10 +338,9 @@ export function compare(a: ConfigId, va: CaseValues[], b: ConfigId, vb: CaseValu
  * The README's recommendation: the cheapest configuration that no other
  * configuration beats. B0 is the floor and is never recommended.
  *
- * Two configurations that beat each other are a tie the plan does not settle
- * (plan section 13, decision 12). If the configuration that would be
- * recommended is in a tie, nothing is recommended and the tie is reported
- * for the owner to decide.
+ * Two configurations that beat each other are a tie. Decision 12 (plan
+ * section 13, 13 November 2026): the cheaper one wins a tie. Mutual wins are
+ * therefore not counted against the cheaper side, and every tie is reported.
  */
 export function recommend(
   values: Partial<Record<ConfigId, CaseValues[]>>,
@@ -353,7 +352,7 @@ export function recommend(
   const beats = (a: ConfigId, b: ConfigId) => comparisons.some((c) => c.a === a && c.b === b && c.aBeatsB);
   const ties: [ConfigId, ConfigId][] = [];
   for (const a of ids) for (const b of ids) if (CONFIGS[a].costRank < CONFIGS[b].costRank && beats(a, b) && beats(b, a)) ties.push([a, b]);
-  const unbeaten = ids.filter((id) => id !== "B0").find((id) => !ids.some((other) => other !== id && beats(other, id) && !beats(id, other))) ?? null;
-  const inTie = unbeaten !== null && ties.some(([x, y]) => x === unbeaten || y === unbeaten);
-  return { recommended: inTie ? null : unbeaten, comparisons, ties };
+  const recommended =
+    ids.filter((id) => id !== "B0").find((id) => !ids.some((other) => other !== id && beats(other, id) && !beats(id, other))) ?? null;
+  return { recommended, comparisons, ties };
 }

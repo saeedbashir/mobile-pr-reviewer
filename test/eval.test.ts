@@ -452,8 +452,8 @@ describe("decision rule", () => {
     ];
     const r = recommend({ C1: build(925, 125), C2: build(900, 100) }, 1);
     expect(r.ties).toEqual([["C1", "C2"]]);
-    // The plan has no tie-break (decision 12), so nothing is recommended.
-    expect(r.recommended).toBeNull();
+    // Decision 12: the cheaper configuration wins a tie.
+    expect(r.recommended).toBe("C1");
   });
 
   it("refuses to compare different case sets", () => {
