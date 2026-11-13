@@ -1,0 +1,39 @@
+{
+  "name": "mobile-pr-reviewer",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Reviews React Native and Swift pull requests for a short list of mobile bug classes, and publishes how accurate it is.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "eval:run": "tsx eval/run.ts",
+    "eval:score": "tsx eval/score-cli.ts",
+    "probe:isolation": "tsx scripts/isolation-probe.ts",
+    "probe:contract": "tsx scripts/contract.ts",
+    "spike:fetch": "tsx scripts/spike-fetch.ts",
+    "spike:yield": "tsx scripts/spike-yield.ts"
+  },
+  "dependencies": {
+    "diff": "9.0.0",
+    "tree-sitter-wasms": "0.1.13",
+    "web-tree-sitter": "0.20.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/diff": "^7.0.2",
+    "@types/node": "^26.6.6",
+    "eslint": "^10.14.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^5.1.0"
+  }
+}
