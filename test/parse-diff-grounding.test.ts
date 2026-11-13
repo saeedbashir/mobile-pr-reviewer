@@ -69,7 +69,7 @@ describe("file changes and the change filter", () => {
   it("maps added lines into the head file", () => {
     const c = fileChange("a\nb\nc\n", "a\nB\nc\nd\n");
     expect([...c.added].sort()).toEqual([2, 4]);
-    expect(c.deletions).toEqual([{ afterHeadLine: 1, baseStart: 2, baseEnd: 2 }]);
+    expect(c.deletions).toEqual([{ afterHeadLine: 1, baseStart: 2, baseEnd: 2, firstRemoved: "b" }]);
     expect(describeChange(c)).toEqual({ changed: "2, 4", removedAfter: "1" });
   });
 
@@ -209,7 +209,7 @@ describe("grounding", () => {
   });
 
   it("accepts a verifier quote from two places in the file, line by line, and nothing invented", () => {
-    expect(quotedLinesInFile("var bag = Set<AnyCancellable>()\n    source.sink { value in", SWIFT)).toBe(true);
+    expect(quotedLinesInFile("var bag = Set<AnyCancellable>()\n    source.sink { value in", SWIFT, { line_start: 4, line_end: 6 })).toBe(true);
     expect(quotedLinesInFile("var bag = Set<AnyCancellable>()\n    source.sink { invented in", SWIFT)).toBe(false);
     expect(quotedLinesInFile("}", SWIFT)).toBe(false);
   });
@@ -218,5 +218,55 @@ describe("grounding", () => {
     const g = ground([f(), f({ evidence: "self.value = nil // invented" }), f({ rule_id: "other", rule_detail: "x" })], files);
     expect([g.passed.length, g.failed.length, g.other.length]).toEqual([1, 1, 1]);
     expect(retryMessage(g.failed)).toContain("evidence is not found in Model.swift");
+  });
+});
+
+describe("switch cases next to each other", () => {
+  const TS = `function f(s: string) {
+  switch (s) {
+    case "x":
+      handleX();
+      break;
+    case "y":
+      handleY();
+      break;
+  }
+}
+`;
+  const SWIFT = `final class O {
+    func f(_ s: S) {
+        switch s {
+        case .purchased:
+            deliver()
+        case .restored:
+            restore()
+        default:
+            break
+        }
+    }
+}
+`;
+  it("does not count removing the whole next case as touching the case before it (TypeScript)", async () => {
+    const after = TS.replace('    case "y":\n      handleY();\n      break;\n', "");
+    const parsed = await ParsedFile.parse(after, "tsx");
+    expect(keepFinding(parsed, fileChange(TS, after), 4)).toBe(false);
+  });
+
+  it("clamps Swift cases to their own lines, so an edit to the next label does not touch them", async () => {
+    const parsed = await ParsedFile.parse(SWIFT, "swift");
+    expect(parsed.constructAt(5)).toMatchObject({ kind: "switch_entry", startLine: 4, endLine: 5 });
+    expect(parsed.constructAt(9)).toMatchObject({ kind: "switch_entry", startLine: 8, endLine: 9 });
+    const after = SWIFT.replace("        case .restored:", "        case .restored, .deferred:");
+    expect(keepFinding(await ParsedFile.parse(after, "swift"), fileChange(SWIFT, after), 5)).toBe(false);
+    const removed = SWIFT.replace("        case .restored:\n            restore()\n", "");
+    expect(keepFinding(await ParsedFile.parse(removed, "swift"), fileChange(SWIFT, removed), 5)).toBe(false);
+  });
+});
+
+describe("verifier quotes", () => {
+  const FILE = "class A {\n  func a() {\n    let handler = { [weak self] in self?.go() }\n  }\n  func b() {}\n  func c() {}\n  func d() {}\n  func unrelated() {\n    doSomethingElseEntirely()\n  }\n}\n";
+  it("accept part of a line, and must sit at the finding", () => {
+    expect(quotedLinesInFile("let handler = { [weak self] in", FILE, { line_start: 3, line_end: 3 })).toBe(true);
+    expect(quotedLinesInFile("doSomethingElseEntirely()", FILE, { line_start: 3, line_end: 3 })).toBe(false);
   });
 });

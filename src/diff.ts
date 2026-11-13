@@ -10,7 +10,7 @@ export interface FileChange {
    * removal follows (0 = before the first line). `baseStart`/`baseEnd` are the
    * removed lines in the base file, which posting needs for left-side comments.
    */
-  deletions: { afterHeadLine: number; baseStart: number; baseEnd: number }[];
+  deletions: { afterHeadLine: number; baseStart: number; baseEnd: number; firstRemoved: string }[];
   isNewFile: boolean;
 }
 
@@ -34,7 +34,7 @@ export function fileChange(base: string | null, head: string): FileChange {
       for (let i = 1; i <= n; i++) change.added.add(headLine + i);
       headLine += n;
     } else if (part.removed) {
-      change.deletions.push({ afterHeadLine: headLine, baseStart: baseLine + 1, baseEnd: baseLine + n });
+      change.deletions.push({ afterHeadLine: headLine, baseStart: baseLine + 1, baseEnd: baseLine + n, firstRemoved: part.value.split("\n")[0] ?? "" });
       baseLine += n;
     } else {
       headLine += n;
@@ -55,13 +55,17 @@ export const isChanged = (c: FileChange) => c.added.size > 0 || c.deletions.leng
 export function constructTouched(construct: Construct, change: FileChange): boolean {
   for (const line of change.added) if (line >= construct.startLine && line <= construct.endLine) return true;
   // A switch case has no closing brace, so removing its last statement leaves
-  // the removal exactly on its boundary; that still belongs to the case.
-  const lastInside = OPEN_ENDED.has(construct.kind) ? construct.endLine : construct.endLine - 1;
-  return change.deletions.some((d) => d.afterHeadLine >= construct.startLine && d.afterHeadLine <= lastInside);
+  // the removal exactly on its boundary; that still belongs to the case, unless
+  // what was removed is a whole following case (it starts with a case label).
+  return change.deletions.some((d) => {
+    if (d.afterHeadLine >= construct.startLine && d.afterHeadLine <= construct.endLine - 1) return true;
+    return OPEN_ENDED.has(construct.kind) && d.afterHeadLine === construct.endLine && !CASE_LABEL.test(d.firstRemoved);
+  });
 }
 
 /** Constructs that end with their last statement rather than a closing brace. */
 const OPEN_ENDED = new Set(["switch_entry", "switch_case", "switch_default"]);
+const CASE_LABEL = /^\s*(case\b|default\b|@unknown\s+default\b)/;
 
 /**
  * Stage 5: keep a finding when the pull request touched its innermost

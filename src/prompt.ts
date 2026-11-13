@@ -25,7 +25,8 @@ export function renderFiles(files: ReviewFile[], nonce = randomBytes(6).toString
       .split("\n")
       .map((line, i) => `${i + 1}: ${line}`)
       .join("\n");
-    const attrs = [`path="${f.path}"`, `changed_lines="${changed}"`];
+    const safePath = f.path.replace(/[<>"&]/g, (c) => `&#${c.charCodeAt(0)};`);
+    const attrs = [`path="${safePath}"`, `changed_lines="${changed}"`];
     if (removedAfter) attrs.push(`lines_removed_after="${removedAfter}"`);
     return `<${tag} ${attrs.join(" ")}>\n${numbered}\n</${tag}>`;
   });

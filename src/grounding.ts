@@ -22,13 +22,23 @@ const stripLineNumbers = (s: string) => s.replace(/^\s*\d+: ?/gm, "");
  * file. Used for the verifier, which may quote two places, such as a property
  * declaration and the closure that uses it. Requires at least one real line.
  */
-export function quotedLinesInFile(quote: string, content: string): boolean {
-  const fileLines = new Set(content.split("\n").map((l) => l.trim()).filter(Boolean));
+export function quotedLinesInFile(quote: string, content: string, near?: { line_start: number; line_end: number }): boolean {
+  const fileLines = content.split("\n").map((l) => l.trim());
   const lines = stripLineNumbers(quote)
     .split("\n")
     .map((l) => l.trim())
     .filter((l) => l && l !== "..." && l !== "…");
-  return lines.some((l) => l.replace(/\s/g, "").length >= MIN_EVIDENCE_CHARS) && lines.every((l) => fileLines.has(l));
+  // Each quoted line may be all or part of a file line.
+  const found = (q: string, from = 0, to = fileLines.length) => fileLines.slice(from, to).some((l) => l.includes(q));
+  if (!lines.every((q) => found(q))) return false;
+  const substantial = lines.filter((l) => l.replace(/\s/g, "").length >= MIN_EVIDENCE_CHARS);
+  if (!substantial.length) return false;
+  if (!near) return true;
+  // At least one substantial quoted line must sit at the finding, so a quote
+  // from an unrelated method cannot confirm it.
+  const from = Math.max(0, near.line_start - 1 - EVIDENCE_SLACK_LINES);
+  const to = Math.min(fileLines.length, near.line_end + EVIDENCE_SLACK_LINES);
+  return substantial.some((q) => found(q, from, to));
 }
 
 export function groundingError(f: ModelFinding, files: ReadonlyMap<string, string>): string | null {

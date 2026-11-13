@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process";
 import { appendFile, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { NON_RETRYABLE, type AuthMode, type FailureKind, type Runner } from "./claude.js";
-import { costFromUsage, addUsage } from "./cost.js";
+import type { AuthMode, ModelUsage, Runner } from "./claude.js";
+import { addUsage, costFromUsage } from "./cost.js";
 import { fileChange, isChanged } from "./diff.js";
 import {
   atLeast,
@@ -22,7 +22,6 @@ import {
 import { ParsedFile } from "./parse.js";
 import { languageOf, rulesFor, skipReason } from "./rules.js";
 import { isRuleId, type ModelFinding, type RuleId } from "./schema.js";
-import type { ModelUsage } from "./claude.js";
 import type { Case, CaseFile } from "../eval/cases.js";
 import { isConfigId, runConfig, type ConfigId } from "../eval/configs.js";
 
@@ -38,7 +37,7 @@ export interface ActionDeps {
 }
 
 export interface ActionResult {
-  outcome: "skipped" | "reviewed" | "failed";
+  outcome: "skipped" | "reviewed" | "partial" | "failed";
   posted: number;
   summary: string;
 }
@@ -48,7 +47,7 @@ const PURCHASE_HINT = /finishTransaction|Transaction\.(updates|unfinished|curren
 
 function input(env: ActionDeps["env"], name: string, fallback: string): string {
   const v = env[`INPUT_${name.toUpperCase()}`];
-  return v === undefined || v === "" ? fallback : v;
+  return v === undefined ? fallback : v;
 }
 
 async function jobSummary(env: ActionDeps["env"], text: string) {
@@ -65,28 +64,37 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
   const mode = input(env, "auth_mode", "api-key") as AuthMode;
   const credential = mode === "api-key" ? env.ANTHROPIC_API_KEY : env.CLAUDE_CODE_OAUTH_TOKEN;
   const token = input(env, "github_token", env.GITHUB_TOKEN ?? "");
+  // Markers are trusted only in comments this identity wrote (anyone can comment on a pull request).
+  const bot = input(env, "bot_login", "github-actions[bot]");
   const event = env.GITHUB_EVENT_PATH ? (JSON.parse(await readFile(env.GITHUB_EVENT_PATH, "utf8")) as Record<string, unknown>) : {};
   const pr = event.pull_request as
     | { number: number; draft?: boolean; base: { sha: string; repo: { full_name: string } }; head: { sha: string; repo: { full_name: string } | null } }
     | undefined;
 
-  if (!pr) {
-    const summary = "mobile-pr-reviewer runs on pull_request events only; nothing to do.";
+  const skip = async (summary: string): Promise<ActionResult> => {
     await jobSummary(env, summary);
     return { outcome: "skipped", posted: 0, summary };
-  }
+  };
+  if (!pr) return skip("mobile-pr-reviewer runs on pull_request events only; nothing to do.");
   // Forks and Dependabot get no secrets and a read-only token (plan section 6).
   const fromFork = pr.head.repo?.full_name !== pr.base.repo.full_name;
   if (!credential || !token || fromFork) {
-    const why = fromFork ? "the pull request comes from a fork" : !credential ? `no ${mode === "api-key" ? "ANTHROPIC_API_KEY" : "CLAUDE_CODE_OAUTH_TOKEN"} was provided (forks and Dependabot get no secrets)` : "no GitHub token was provided";
-    const summary = `mobile-pr-reviewer skipped this pull request: ${why}. Nothing was reviewed.`;
-    await jobSummary(env, summary);
-    return { outcome: "skipped", posted: 0, summary };
+    const why = fromFork
+      ? "the pull request comes from a fork"
+      : !credential
+        ? `no ${mode === "api-key" ? "ANTHROPIC_API_KEY" : "CLAUDE_CODE_OAUTH_TOKEN"} was provided (forks and Dependabot get no secrets)`
+        : "no GitHub token was provided";
+    return skip(`mobile-pr-reviewer skipped this pull request: ${why}. Nothing was reviewed.`);
   }
-  if (pr.draft) {
-    const summary = "mobile-pr-reviewer skips draft pull requests.";
-    await jobSummary(env, summary);
-    return { outcome: "skipped", posted: 0, summary };
+  if (pr.draft) return skip("mobile-pr-reviewer skips draft pull requests.");
+  // Plan section 2: a rule without 20 labelled real findings ships switched off.
+  // No rule has that yet, so every rule must be enabled explicitly.
+  const rules = input(env, "rules", "")
+    .split(",")
+    .map((r) => r.trim())
+    .filter(isRuleId) as RuleId[];
+  if (!rules.length) {
+    return skip("mobile-pr-reviewer has no rules enabled. Every rule is off by default until it has real-world evidence; list the ones you want in the `rules` input.");
   }
 
   const gh = new GitHub(token, pr.base.repo.full_name, deps.fetch);
@@ -114,9 +122,9 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
         return null;
       }
     };
-    const config = input(env, "config", "C3");
+    // Default from the decision rule on the development set (README); change with `config`.
+    const config = input(env, "config", "B1");
     if (!isConfigId(config)) return neutral(`Unknown configuration ${config}.`);
-    const rules = input(env, "rules", "SW-RETAIN-CYCLE,IAP-TXN-LIFECYCLE").split(",").map((r) => r.trim()).filter(isRuleId) as RuleId[];
     const minSeverity = input(env, "min_severity", "low") as "low" | "medium" | "high";
     const cap = Number(input(env, "comment_cap", "10"));
     const maxFiles = Number(input(env, "max_files", "40"));
@@ -130,10 +138,11 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       .filter((p) => !p[0]!.startsWith("D"))
       .map((p) => ({ status: p[0]!, oldPath: p[1]!, path: p[0]!.startsWith("R") ? p[2]! : p[1]! }));
 
-    // Re-review on push: only files changed since the last reviewed commit,
-    // unless that commit is gone (force-push) or there is no summary yet.
-    const comments = await gh.issueComments(pr.number);
-    const last = readLastReviewed(comments.find((c) => c.body.includes(SUMMARY_MARKER))?.body ?? "");
+    // Re-review on push: only files changed since the last fully reviewed commit,
+    // unless that commit is gone (force-push) or there is no summary of ours yet.
+    const ours = (await gh.issueComments(pr.number)).filter((c) => c.login === bot);
+    const previousSummary = ours.find((c) => c.body.includes(SUMMARY_MARKER))?.body ?? "";
+    const last = readLastReviewed(previousSummary);
     let sinceLast: Set<string> | null = null;
     if (last) {
       try {
@@ -145,15 +154,16 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     }
 
     const notReviewed: string[] = [];
+    let overCap = false;
     const candidates: { path: string; oldPath: string; status: string; head: string }[] = [];
     for (const f of prFiles) {
       if (!languageOf(f.path) || !rulesFor(f.path).some((r) => rules.includes(r))) continue;
       if (sinceLast && !sinceLast.has(f.path)) continue;
       const head = show(headSha, f.path);
       if (head === null) continue;
-      const skip = skipReason(f.path, Buffer.byteLength(head));
-      if (skip) {
-        notReviewed.push(`${f.path} (${skip})`);
+      const why = skipReason(f.path, Buffer.byteLength(head));
+      if (why) {
+        notReviewed.push(`${f.path} (${why})`);
         continue;
       }
       candidates.push({ ...f, head });
@@ -163,6 +173,7 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     for (const f of candidates) {
       if (files.length >= maxFiles) {
         notReviewed.push(`${f.path} (over the ${maxFiles}-file cap)`);
+        overCap = true;
         continue;
       }
       const baseText = f.status.startsWith("A") ? null : show(base, f.oldPath);
@@ -172,9 +183,26 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       files.push({ path: f.path, base: baseText, head: f.head, change, language, parsed: await ParsedFile.parse(f.head, language) });
     }
 
+    if (files.length === 0 && sinceLast) {
+      // Nothing new to review. Keep the earlier summary as it is, and keep the check
+      // neutral, since earlier findings may still stand.
+      const summary = "mobile-pr-reviewer: no source changes since the last review. The earlier summary still applies.";
+      await gh.checkRun(headSha, "neutral", "No new changes to review", summary);
+      await jobSummary(env, summary);
+      return { outcome: "reviewed", posted: 0, summary };
+    }
+
+    const byPath = new Map(files.map((f) => [f.path, f as PostFile]));
+    // Deduplication state lives only in our own inline comments (plan section 4).
+    const already = readFingerprints((await gh.reviewComments(pr.number)).filter((c) => c.login === bot).map((c) => c.body));
+    const keep = (f: ModelFinding) => {
+      const file = byPath.get(f.file);
+      return !!file && atLeast(f, minSeverity) && !suppressed(f, file) && !already.has(fingerprint(f, file));
+    };
+
     let findings: ModelFinding[] = [];
     let preExisting = 0;
-    let partial = false;
+    let partialReason = "";
     const usage: Record<string, ModelUsage> = {};
     if (files.length) {
       const c = { id: `pr-${pr.number}`, set: "dev", meta: { kind: "clean", rule: null, expected: [], lookalikes: [] }, files } as unknown as Case;
@@ -188,63 +216,65 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
         rules,
         runner: deps.runner,
         innerConcurrency: 4,
+        tokenBudget: { limit: Number(input(env, "max_run_tokens", "1000000")), used: 0 },
+        // Filter and deduplicate before verification, so nothing is paid for and then discarded.
+        beforeVerify: (fs) => fs.filter(keep),
       });
       for (const call of outcome.calls) addUsage(usage, call.usage);
       if (!outcome.ok) {
-        // A spent budget keeps nothing from this run (the review is one result);
-        // any other failure is an outage. Both are neutral.
-        partial = true;
-        if (!NON_RETRYABLE.has(outcome.failure as FailureKind)) {
+        if (outcome.failure === "budget-exceeded" || outcome.failure === "token-budget") {
+          partialReason = "the review stopped at its spend limit before any result came back";
+        } else {
           return neutral(`The review could not complete (${outcome.failure}). Nothing was posted; the check is neutral and does not block merging.`);
         }
       }
-      findings = outcome.findings;
+      if (outcome.partial) {
+        const parts = [];
+        if (outcome.partial.failedFiles.length) parts.push(`${outcome.partial.failedFiles.length} file(s) could not be reviewed`);
+        if (outcome.partial.verifierFailures) parts.push(`${outcome.partial.verifierFailures} finding(s) could not be verified and were not posted`);
+        if (outcome.partial.budgetExhausted) parts.push("the token budget ran out");
+        partialReason = parts.join("; ");
+        for (const f of outcome.partial.failedFiles) notReviewed.push(`${f} (the review call failed)`);
+      }
+      findings = outcome.findings.filter(keep);
       preExisting = outcome.preExisting.length;
     }
 
-    const byPath = new Map(files.map((f) => [f.path, f as PostFile]));
-    const already = readFingerprints([...(await gh.reviewCommentBodies(pr.number)), ...comments.map((c) => c.body)]);
-    const ready = findings
-      .filter((f) => atLeast(f, minSeverity))
-      .filter((f) => !suppressed(f, byPath.get(f.file)!))
-      .map((f) => ({ f, fp: fingerprint(f, byPath.get(f.file)!) }))
-      .filter(({ fp }) => !already.has(fp));
-    const toPost = ready.slice(0, cap);
-    const folded = ready.slice(cap);
-
+    const ready = findings.map((f) => ({ f, fp: fingerprint(f, byPath.get(f.file)!) }));
+    const toPost = dryRun ? [] : ready.slice(0, cap);
+    const inSummary = dryRun ? [...ready] : ready.slice(cap);
     let posted = 0;
-    const inSummary = [...folded];
-    if (!dryRun) {
-      for (const item of toPost) {
-        const file = byPath.get(item.f.file)!;
-        const where = await gh.postFindingComment(pr.number, headSha, item.f.file, commentBody(item.f, item.fp), placementCandidates(item.f, file));
-        if (where) posted++;
-        else inSummary.push(item);
-      }
-    } else {
-      inSummary.push(...toPost);
+    for (const item of toPost) {
+      const where = await gh.postFindingComment(pr.number, headSha, item.f.file, commentBody(item.f, item.fp), placementCandidates(item.f, byPath.get(item.f.file)!));
+      if (where) posted++;
+      else inSummary.push(item);
     }
 
+    // Move the last-reviewed marker only when every file was reviewed in full;
+    // otherwise keep the previous one, so the next push reviews what was missed.
+    const complete = !partialReason && !overCap;
+    const marker = complete ? LAST_MARKER(headSha) : last && sinceLast ? LAST_MARKER(last) : "";
     const cost = costFromUsage(usage);
-    const lines = [
+    const summary = [
       SUMMARY_MARKER,
-      LAST_MARKER(headSha),
+      marker,
       "### mobile-pr-reviewer",
       "",
       `${files.length} file(s) reviewed${sinceLast ? " (changed since the last review)" : ""} with ${config}; ${posted} new comment(s)${dryRun ? " (dry run: nothing posted inline)" : ""}.`,
       preExisting ? `${preExisting} finding(s) in code this pull request did not change were not posted.` : "",
-      partial ? "**Partial:** the review stopped at its spend limit; nothing from the stopped call was posted." : "",
-      inSummary.length
-        ? `\nNot posted inline:\n${inSummary.map(({ f, fp }) => `- ${f.rule_id} at \`${f.file}:${f.line_start}\` <!-- mpr:fp=${fp} -->`).join("\n")}`
-        : "",
+      partialReason ? `**Partial:** ${partialReason}. The next push reviews the missed files again.` : "",
+      // No fingerprints here: the summary holds no deduplication state.
+      inSummary.length ? `\nNot posted inline:\n${inSummary.map(({ f }) => `- ${f.rule_id} at \`${f.file}:${f.line_start}\``).join("\n")}` : "",
       notReviewed.length ? `\nNot reviewed:\n${notReviewed.map((n) => `- \`${n}\``).join("\n")}` : "",
       `\n<sub>API-equivalent cost ${cost.usd.toFixed(3)} USD. The check is neutral and never blocks merging.</sub>`,
-    ].filter(Boolean);
-    const summary = lines.join("\n");
-    await gh.upsertSummary(pr.number, summary);
-    await gh.checkRun(headSha, findings.length ? "neutral" : "success", `${findings.length} finding(s)`, summary);
+    ]
+      .filter(Boolean)
+      .join("\n");
+    await gh.upsertSummary(pr.number, summary, bot);
+    const clean = complete && findings.length === 0 && inSummary.length === 0;
+    await gh.checkRun(headSha, clean ? "success" : "neutral", partialReason ? "Partial review" : `${findings.length} finding(s)`, summary);
     await jobSummary(env, summary);
-    return { outcome: "reviewed", posted, summary };
+    return { outcome: partialReason ? "partial" : "reviewed", posted, summary };
   } catch (e) {
     return neutral(`The review could not complete: ${String(e).slice(0, 300)}. The check is neutral and does not block merging.`);
   }

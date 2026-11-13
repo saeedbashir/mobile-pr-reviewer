@@ -171,9 +171,12 @@ Tests: 91, all passing without a key.
 
 ### Measured
 
-- **Development set.** Every configuration reaches 100% recall on all four rules; B0's look-alike false positives disappear once the rule criteria are added. The cases are too easy to separate configurations, which the audit records.
-- **Real code.** 107 commits and 950 files from five private apps, with C3. 2 findings were posted: 1 true, a subtle nested-closure retain cycle, and 1 arguable, which led to a rule refinement. The verifier rejected 2 more, rightly. See `results/realworld-summary.md`.
-- **Injected bugs.** 24 of 24 found in real files, with no other findings in those files.
+- **Development set.** Every configuration that was run found every planted bug: all six on the two Swift and purchase rules, and B0, B1 and C3 on the two React Native rules. C1, B1V and C2 were not run on the React Native rules. B0's look-alike false positives disappear once the rule criteria are added. The cases are too easy to separate configurations, which the audit records. Two earlier verifier runs, at about 90% recall, were superseded after an evidence-check bug; `results/dev/README.md` lists every run.
+- **Real code.** 107 commits and 950 files from five private apps, with C3, some commits truncated.
+  - 2 findings were posted. The true one is an old retain cycle in a construct the commit touched, the change filter's stated cost, not a bug caught as it was introduced. The other was arguable, and led to a rule refinement.
+  - The verifier rejected 2 more, rightly.
+  - See `results/realworld-summary.md`.
+- **Injected bugs.** 24 of 24 found in real files, with no other findings in those files. They are blatant and templated, and B0 found them too.
 
 ### Claude Code features used
 
@@ -189,3 +192,33 @@ Tests: 91, all passing without a key.
 - An API key, for the bare-mode isolation reference and the API-key credential value.
 - A live run of the Action on a demo repository.
 - The pilot.
+
+## 13 November 2026, third review and fixes
+
+A fresh independent reviewer checked the second session's work. Its main findings, and the fixes:
+
+- **The Action could not start on a runner.** `node --import tsx` resolved from the workspace, where `tsx` is not installed. The step now runs from the Action's folder, and a test starts the entry point exactly that way.
+- **Anyone who can comment could switch review off or suppress findings** by planting marker comments. Markers are now read only from the Action's own login.
+- **A failed or partial run could end with a green check.** That covered a spent budget, a credential mismatch and a verifier outage. All now end neutral; partial reviews say what was missed and do not move the last-reviewed commit.
+- **The summary acted as deduplication state.** Findings folded into it by the comment cap disappeared on the next run. The summary now holds no fingerprints.
+- **A run with nothing new overwrote the summary and turned the check green.** It now leaves the summary alone and stays neutral.
+- **Deduplication ran after verification,** paying to re-verify posted findings. It now runs before, through a hook in the pipeline.
+- **My switch-case fix counted removing a whole neighbouring case,** and the Swift grammar's case boundaries overlapped. Cases are now clamped to their own lines, and a boundary removal counts only if it is not a whole case.
+- **The verifier's evidence check accepted quotes from anywhere in the file,** and rejected quotes of part of a line. It now accepts partial lines and requires a quote at the finding.
+- **The sanitiser let through some links and one-click changes:** `~~~suggestion` fences, `www.` links and HTML. Fixed.
+- **The Action had no spend cap.** It now has a token budget per review.
+- **Defaults contradicted the plan.** Rules are now off by default, because none has 20 labelled real findings (section 2), and the default configuration is B1, the development-set recommendation (section 7).
+- **The scripts could write into the reviewed repository** through `--out`. Both now refuse that and use read-only git only.
+- **Documents overclaimed** in three places, all corrected:
+  - the true real-code finding is an old bug in a touched construct;
+  - most development numbers were not committed;
+  - the injected bugs are blatant, and B0 found them too.
+- **A commit message described a client app's implementation.** It was reworded before any push.
+
+Tests: 107, all passing without a key.
+
+Not done, and stated in the plan's status:
+- Listing earlier findings that are no longer detected.
+- Rules read from the base branch of the reviewed repository. They ship with the Action instead, which is the stronger protection.
+- A bundled Action. Its dependencies are installed from the lockfile at run time.
+- The live run on a demo repository.

@@ -322,8 +322,8 @@ describe("harness end to end with a fake model", () => {
         const confirmed = { confirmed: true, evidence: stdin.includes("[weak self]") ? "nothing like this" : "source.sink { value in", reason: "r" };
         return out(init + JSON.stringify({ type: "result", subtype: "success", is_error: false, structured_output: confirmed }));
       }
-      if (stdin.includes("[weak self]")) return out(result([finding({ evidence: "source.sink { [weak self] value in" })]));
-      if (stdin.includes("source.sink")) return out(result([finding()]));
+      if (stdin.includes("[weak self]")) return out(result([finding({ evidence: "source.sink { [weak self] value in", explanation: "EXPLANATION-SENTINEL" })]));
+      if (stdin.includes("source.sink")) return out(result([finding({ explanation: "EXPLANATION-SENTINEL" })]));
       return out(result([]));
     };
     const r = await runHarness({ ...options(), config: "C3", runId: "c3", runner: verifying, repeats: 1, concurrency: 1, rulesDir });
@@ -335,7 +335,8 @@ describe("harness end to end with a fake model", () => {
     // The verifier never sees the reviewer's explanation, and the model never sees provenance.
     const verifierPrompts = prompts.filter((p) => p.includes("Finding to check:"));
     expect(verifierPrompts.length).toBe(2);
-    expect(verifierPrompts.every((p) => !p.includes("explanation"))).toBe(true);
+    expect(verifierPrompts.every((p) => !p.includes("EXPLANATION-SENTINEL"))).toBe(true);
+    expect(prompts.every((p) => !p.includes("secret"))).toBe(true);
     const cases = await loadCases(join(root, "cases"), "dev", ["SW-RETAIN-CYCLE"]);
     const s = scoreRun("C3", cases, r.outcomes, 1, ["SW-RETAIN-CYCLE"]);
     expect(s.perRule[0]!.recall?.value).toBe(1);
@@ -502,5 +503,28 @@ describe("prompt helpers", () => {
     const md = "# R\n\n## Report when\na\n\n## Examples\nx\ny\n\n## Severity\nhigh\n";
     expect(stripExamples(md)).toBe("# R\n\n## Report when\na\n\n## Severity\nhigh");
     expect(stripExamples("# R\n\n## Examples\nx\n")).toBe("# R");
+  });
+});
+
+describe("per-file pass with a failed file", () => {
+  it("keeps the other files' findings and marks the outcome partial", async () => {
+    const { runConfig } = await import("../eval/configs.js");
+    const { fileChange } = await import("../src/diff.js");
+    const { ParsedFile } = await import("../src/parse.js");
+    const mk = async (path: string, head: string) => ({ path, base: BASE, head, change: fileChange(BASE, head), language: "swift" as const, parsed: await ParsedFile.parse(head, "swift") });
+    const c = { id: "two-files", set: "dev", meta: { kind: "clean", rule: null, expected: [], lookalikes: [] }, files: [await mk("A.swift", POSITIVE), await mk("Model.swift", POSITIVE)] } as never;
+    const dir = await mkdtemp(join(tmpdir(), "mpr-rules-"));
+    await writeFile(join(dir, "sw-retain-cycle.md"), "# SW-RETAIN-CYCLE\n\n## Report when\nx\n");
+    const runner: Runner = async (_a, stdin) => {
+      if (stdin.includes('path="A.swift"')) return { exitCode: null, stdout: "", stderr: "", timedOut: true };
+      return { exitCode: 0, stdout: result([finding()]), stderr: "", timedOut: false };
+    };
+    const { outcome } = await runConfig("C2", c, 1, 1, {
+      mode: "subscription", model: "m", effort: "low", maxBudgetUsdPerCall: 1, timeoutMs: 1000, rulesDir: dir, rules: ["SW-RETAIN-CYCLE"], runner,
+    });
+    expect(outcome.ok).toBe(true);
+    expect(outcome.findings.map((f) => f.file)).toEqual(["Model.swift"]);
+    expect(outcome.partial?.failedFiles).toEqual(["A.swift"]);
+    await rm(dir, { recursive: true, force: true });
   });
 });

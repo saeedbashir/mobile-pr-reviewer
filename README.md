@@ -25,15 +25,15 @@ Two results side by side, because neither is credible alone:
 
 ```mermaid
 flowchart LR
-  A[Intake: changed files and lines] --> B[Per-file pass: model]
-  A --> C[Integration pass: model]
-  B --> D[Grounding: code]
-  C --> D
+  A[Intake: changed files and lines] --> B[Review: one call, or one per file: model]
+  B --> D[Grounding, one retry: code]
   D --> E[Change filter: code]
-  E --> F[Deduplication: code]
-  F --> G[Verification: model]
-  G --> H[Post: code]
+  E --> F[Severity, suppression, deduplication: code]
+  F --> G[Verification, in B1V and C3: model]
+  G --> H[Post, summary, neutral check: code]
 ```
+
+The cross-file integration pass is not built (plan, cut line 2).
 
 The model is used only for judgement. Routing, grounding, filtering, deduplication and posting are plain code with unit tests.
 
@@ -52,14 +52,14 @@ See [ADR 2](docs/adr/0002-auth-modes-and-isolation.md) for the measurements behi
 | CLI wrapper, grounding, change filter | Built and tested |
 | Configurations B0, B1, C1 (single call), B1V (with verifier), C2 (per file), C3 (per file with verifier) | Built and tested |
 | Evaluation harness, scorer, decision rule | Built and tested |
-| GitHub Action: posting, deduplication, re-review on push, neutral checks | Built and tested against a fake GitHub; not yet run on a live repository |
+| GitHub Action: posting, deduplication, re-review on push, neutral checks | Built and tested against a fake GitHub and a temporary git repository; **not yet run on a live repository**. Rules are off by default (plan section 2); the default configuration is B1, the development-set recommendation |
 | Development cases | 90, AI-assisted, for four rules |
 | Test cases | Not written. They are written by a person, in a private repository, and frozen before the one run |
 | Rule provenance notes | Not written. They are the author's own production experience |
 
 ## Development numbers (not results)
 
-These come from AI-assisted development cases that the rules were tuned on. Each rule has 10 positives and 10 look-alikes, run 3 times. The rows give recall, then the look-alike false-positive rate.
+These come from AI-assisted development cases that the rules were tuned on. Every run, including the superseded ones, is in [results/dev](results/dev/README.md). Each rule has 10 positives and 10 look-alikes, run 3 times. The rows give recall, then the look-alike false-positive rate.
 
 | Rule | B0 (names only) | B1 | C1 | B1V | C2 | C3 |
 |---|---|---|---|---|---|---|
@@ -72,7 +72,12 @@ These come from AI-assisted development cases that the rules were tuned on. Each
 
 ## Real code, first round
 
-On 107 commits from five private apps (950 files), C3 posted 2 findings: 1 true and 1 arguable. It also found 24 of 24 bugs injected into real files, with no other findings in those files. The [summary](results/realworld-summary.md) has the details and the caveats: one AI labeller, a tuning window, and very low yield.
+On 107 commits from five private apps (950 files, some commits truncated), C3 posted 2 findings, and neither was a bug the reviewed commit introduced:
+
+- **The true one** was an old retain cycle in a construct the commit touched.
+- **The other** was arguable, and led to a rule refinement.
+
+It found 24 of 24 bugs injected into real files, with no other findings in them. Those injections are blatant: B0, which has no criteria, found them all too. The [summary](results/realworld-summary.md) has the details and the caveats: one AI labeller, a tuning window, and very low yield.
 
 ## Prior art
 
@@ -103,7 +108,10 @@ To be filled in with sample sizes and intervals once there are results. Known no
 - Fork and Dependabot pull requests get no secrets, so they are not reviewed.
 - CLI 2.1.259 does not know the price of `claude-sonnet-5-5`. Cost is computed from token counts and published prices (`src/cost.ts`), and the CLI's own estimate is reported alongside it.
 - The CLI's `--max-budget-usd` marks a call over budget only after the model has done the work.
-- Spend is limited by a process timeout and by a per-run token cap: input plus output, 2 million by default. The cap can overshoot by up to the number of calls running at once.
+- **Spend limits in the Action:** a token budget per review (`max_run_tokens`, 1 million by default, input and output), checked before each call, plus a timeout per call. When the budget runs out, the review is marked partial and the check is neutral.
+- **Spend limit in the evaluation harness:** `--max-run-tokens`, 2 million by default.
+- **Overshoot:** both are checked before a call starts, so one review can overshoot by the calls already running.
+- **Real-world yield is very low**, so no rule yet has the evidence to be switched on by default.
 
 ## How it was built
 

@@ -1,6 +1,6 @@
 # Real-code testing, first round
 
-13 November 2026. Counts only. The apps are private, so no names, paths or code appear here (plan section 6, decision 16). The full findings and their labels are kept outside this repository.
+13 November 2026. Counts only. The apps are private, so no names, paths, code or descriptions of their implementation appear here (plan section 6, decision 16). The findings and their labels are kept outside this repository.
 
 **These are not the plan's tier B results.**
 
@@ -17,6 +17,7 @@ They answer two narrower questions: does the pipeline work on real code, and how
 - **Rules:** SW-RETAIN-CYCLE, IAP-TXN-LIFECYCLE, RN-EFFECT-CLEANUP and RN-ASYNC-RACE.
 - **What was reviewed:** each commit's diff against its first parent, as if it were a pull request.
 - **Read-only:** nothing in any reviewed repository was changed.
+- **Truncation:** files beyond 40 per commit or 400,000 characters were dropped. That happened in 9 of the 17 purchase commits, and in 1 commit of each other run, so those commits were reviewed only in part.
 
 ## Real commits
 
@@ -29,21 +30,21 @@ They answer two narrower questions: does the pipeline work on real code, and how
 | D | React Native (the owner's own app) | 20 | 86 | 0 | 0 | 0 | 0 |
 | **Total** | | **107** | **950** | **2** | **1** | **1** | **2** |
 
-- **The true finding** is a subtle retain cycle. `[weak self]` sits only on an inner closure, so the stored outer closure captures `self` strongly. It was posted once, in the commit that introduced it, and correctly treated as pre-existing in the 10 later commits that touched the same file.
-- **The arguable finding** flagged a restore flow that applies an entitlement from already-owned purchases. The purchase rule now names that as a look-alike, and the rerun no longer flags it.
+- **The true finding is an old bug, not a new one.** It is a SW-RETAIN-CYCLE, correct, but the code was already there. The commit (a merge) changed one line inside the construct that holds it, so the change filter attributed it to that commit. This is the stated cost of the change filter (plan section 4, ADR 8): an old bug in a construct the pull request touched is reported. It should be counted under that heading, not as a bug caught when it was introduced. The 10 later commits that touched the same file did not change that construct, and correctly treated it as pre-existing.
+- **The arguable finding** was an IAP-TXN-LIFECYCLE. The rule's look-alike list was extended, and the rerun no longer flags it.
 - **The verifier rejected two candidates** that the per-file pass raised. The labeller agreed with both rejections.
-- **Yield is very low:** 2 posted findings in 107 commits. The plan's threshold of 20 real findings per rule would need thousands of commits at this rate. That matches the yield spike on the public Swift candidate, and is the main open problem for tier B.
+- **Yield is very low:** 2 posted findings in 107 commits, and neither was a bug introduced by the commit reviewed. The plan's threshold of 20 real findings per rule would need thousands of commits at this rate. That matches the yield spike on the public Swift candidate, and is the main open problem for tier B.
 
 ## Bugs injected into real files
 
 Tier B2, recall on real code. 24 bugs were injected into real files from two of the apps; the injected copies were kept outside both repositories.
 
-| Shape | Cases | B0 | B1 | C3 | Extra findings in those files |
+| Shape | Cases | B0 (names only) | B1 | C3 | Other findings in those files |
 |---|---|---|---|---|---|
 | Retain cycle: stored closure, block observer, repeating timer (Swift) | 12 | 12 | 12 | 12 | 0 |
 | Repeating interval with no cleanup, inside a real `useEffect` (React Native) | 12 | not run | 12 | 12 | 0 |
 
-**The injected bugs are blatant.** They show that the pipeline finds bugs in real, long files with surrounding noise. They do not show that it catches subtle ones. The one subtle real bug it found is in the table above.
+**The injected bugs are blatant and templated:** four shapes, with obviously named properties. B0, which has no rule criteria, found all of them too. They show that the pipeline finds bugs in real, long files with surrounding noise. They do not show that it catches subtle bugs, and they do not separate the configurations.
 
 ## Cost
 

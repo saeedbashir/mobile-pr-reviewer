@@ -41,6 +41,9 @@ const CONSTRUCTS: Record<Language, Set<string>> = {
   ]),
 };
 
+/** Switch cases, which end with their last statement rather than a closing brace. */
+const CASES = new Set(["switch_entry", "switch_case", "switch_default"]);
+
 export interface Construct {
   kind: string;
   /** 1-based, inclusive. */
@@ -78,12 +81,18 @@ export class ParsedFile {
     const types = CONSTRUCTS[language];
     const walk = (node: ParserType.SyntaxNode) => {
       if (types.has(node.type)) {
-        found.push({
-          kind: node.type,
-          startLine: node.startPosition.row + 1,
-          endLine: node.endPosition.row + 1,
-          name: node.childForFieldName("name")?.text ?? null,
-        });
+        const startLine = node.startPosition.row + 1;
+        let endLine = node.endPosition.row + 1;
+        if (CASES.has(node.type)) {
+          // tree-sitter can end a case on the next case's label line, or the
+          // last case on the switch's closing brace. Clamp to the case's own lines.
+          const next = node.nextNamedSibling;
+          if (next && CASES.has(next.type) && endLine >= next.startPosition.row + 1) endLine = next.startPosition.row;
+          const parentEnd = (node.parent?.endPosition.row ?? -2) + 1;
+          if (!next && endLine === parentEnd && endLine > startLine) endLine -= 1;
+          endLine = Math.max(startLine, endLine);
+        }
+        found.push({ kind: node.type, startLine, endLine, name: node.childForFieldName("name")?.text ?? null });
       }
       for (const child of node.namedChildren) walk(child);
     };

@@ -20,5 +20,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: <owner>/mobile-pr-reviewer@v1
+        with:
+          # Off by default until each rule has real-world evidence (plan section 2).
+          rules: SW-RETAIN-CYCLE,RN-EFFECT-CLEANUP
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

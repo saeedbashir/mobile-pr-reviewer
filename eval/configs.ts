@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { callClaude, type AuthMode, type CallResult, type ModelUsage, type Runner } from "../src/claude.js";
+import { allTokens } from "../src/cost.js";
 import { keepFinding } from "../src/diff.js";
 import { ground, quotedLinesInFile, retryMessage } from "../src/grounding.js";
 import { renderFiles, systemPromptB0, systemPromptVerifier, systemPromptWithRules, type ReviewFile } from "../src/prompt.js";
@@ -40,6 +41,18 @@ export interface RunSettings {
   runner?: Runner;
   /** Parallel calls inside one case (per-file pass, verification). */
   innerConcurrency?: number;
+  /**
+   * A token budget shared by every call in the case (input plus output). Once
+   * spent, no further call starts and the outcome is marked partial. This is
+   * the spend limit for one review; --max-budget-usd does not limit spend.
+   */
+  tokenBudget?: { limit: number; used: number };
+  /**
+   * Called on findings after the change filter and before verification, so
+   * the Action can drop already-posted or suppressed findings before paying
+   * to verify them (plan section 4: filter, deduplicate, then verify).
+   */
+  beforeVerify?: (findings: ModelFinding[]) => ModelFinding[];
 }
 
 export interface CallRecord {
@@ -70,6 +83,12 @@ export interface Outcome {
   droppedGrounding: { finding: ModelFinding; error: string }[];
   /** Passed the change filter but the verifier did not confirm it. */
   rejectedByVerifier?: { finding: ModelFinding; reason: string }[];
+  /**
+   * Set when some, but not all, of the work failed: per-file calls or
+   * verifier calls that failed, or the token budget ran out. What did succeed
+   * is kept; unverified findings are never posted.
+   */
+  partial?: { failedFiles: string[]; verifierFailures: number; budgetExhausted: boolean };
   other: ModelFinding[];
   outOfScope: ModelFinding[];
   calls: Omit<CallRecord, "rawStdout">[];
@@ -137,6 +156,8 @@ class CallLog {
     await rm(this.dir, { recursive: true, force: true });
   }
   async call(systemPrompt: string, jsonSchema: string, prompt: string): Promise<{ output?: unknown; failure?: string; error?: string }> {
+    const budget = this.s.tokenBudget;
+    if (budget && budget.used >= budget.limit) return { failure: "token-budget", error: "token-budget: the review's token budget is spent" };
     const systemPromptFile = join(this.dir, `system-${this.calls.length}-${Math.random().toString(36).slice(2)}.md`);
     await writeFile(systemPromptFile, systemPrompt);
     const r = await callClaude(
@@ -153,6 +174,7 @@ class CallLog {
       this.s.runner,
     );
     this.calls.push(toRecord(r));
+    if (budget) budget.used += allTokens(r.usage);
     return r.ok ? { output: r.output } : { failure: r.failure, error: `${r.failure}: ${r.reason}` };
   }
 }
@@ -213,18 +235,23 @@ async function verify(log: CallLog, c: Case, findings: ModelFinding[], s: RunSet
     const system = await systemPromptVerifier(s.rulesDir, f.rule_id as RuleId, tag);
     const prompt = `${text}\n\nFinding to check:\n- rule: ${f.rule_id}\n- file: ${f.file}\n- lines: ${f.line_start}-${f.line_end}\n- quoted code:\n\`\`\`\n${f.evidence}\n\`\`\``;
     const r = await log.call(system, verifierJsonSchema(), prompt);
-    if (r.failure) return { f, ok: false, reason: `verifier call failed: ${r.error}` };
+    if (r.failure) return { f, ok: false, failed: true, reason: `verifier call failed: ${r.error}` };
     const v = VerifierOutput.safeParse(r.output);
     if (!v.success) return { f, ok: false, reason: "verifier output did not match the schema" };
     if (!v.data.confirmed) return { f, ok: false, reason: v.data.reason };
-    if (!quotedLinesInFile(v.data.evidence, file.head)) return { f, ok: false, reason: "verifier confirmed but its evidence is not in the file" };
+    if (!quotedLinesInFile(v.data.evidence, file.head, f)) {
+      return { f, ok: false, reason: "verifier confirmed but its evidence is not in the file at this finding" };
+    }
     return { f, ok: true, reason: v.data.reason };
   });
+  let failures = 0;
   for (const r of results) {
     if (r.ok) kept.push(r.f);
+    else if ("failed" in r && r.failed) failures++;
     else rejected.push({ finding: r.f, reason: r.reason });
   }
-  return { kept, rejected };
+  // A failed verifier call is an outage, not a rejection: it is counted, and the finding is not posted.
+  return { kept, rejected, failures };
 }
 
 /** Runs one configuration on one case and returns the outcome and every raw CLI output. */
@@ -271,14 +298,21 @@ export async function runConfig(config: ConfigId, c: Case, repeat: number, attem
         s.innerConcurrency ?? 4,
         (f) => reviewOnce(log, [f], applicable.filter((r) => rulesFor(f.path).includes(r)), "C1", s),
       );
-      const failed = perFile.find((r) => r.failure);
-      review = failed
-        ? { passed: [], other: [], dropped: [], failure: failed.failure, error: failed.error }
-        : {
-            passed: perFile.flatMap((r) => r.passed),
-            other: perFile.flatMap((r) => r.other),
-            dropped: perFile.flatMap((r) => r.dropped),
-          };
+      // One file's failure does not throw away the other files' results.
+      const reviewed = c.files.filter((f) => applicable.some((r) => rulesFor(f.path).includes(r)));
+      const failedFiles = reviewed.filter((_, i) => perFile[i]!.failure).map((f) => f.path);
+      const firstFailure = perFile.find((r) => r.failure);
+      review =
+        firstFailure && failedFiles.length === perFile.length
+          ? { passed: [], other: [], dropped: [], failure: firstFailure.failure, error: firstFailure.error }
+          : {
+              passed: perFile.flatMap((r) => r.passed),
+              other: perFile.flatMap((r) => r.other),
+              dropped: perFile.flatMap((r) => r.dropped),
+            };
+      if (failedFiles.length && !review.failure) {
+        outcome.partial = { failedFiles, verifierFailures: 0, budgetExhausted: perFile.some((r) => r.failure === "token-budget") };
+      }
     }
     if (review.failure) {
       outcome.failure = review.failure;
@@ -288,10 +322,18 @@ export async function runConfig(config: ConfigId, c: Case, repeat: number, attem
     outcome.other = review.other;
     outcome.droppedGrounding = review.dropped;
     Object.assign(outcome, applyChangeFilter(c, review.passed, s.rules));
+    if (s.beforeVerify) outcome.findings = s.beforeVerify(outcome.findings);
     if (CONFIGS[config].verifier && outcome.findings.length) {
       const v = await verify(log, c, outcome.findings, s);
       outcome.findings = v.kept;
       outcome.rejectedByVerifier = v.rejected;
+      if (v.failures) {
+        outcome.partial = {
+          failedFiles: outcome.partial?.failedFiles ?? [],
+          verifierFailures: v.failures,
+          budgetExhausted: (outcome.partial?.budgetExhausted ?? false) || (s.tokenBudget ? s.tokenBudget.used >= s.tokenBudget.limit : false),
+        };
+      }
     }
     outcome.ok = true;
     return finish();

@@ -14,9 +14,9 @@
  *     [--config C3] [--count 30] [--rules SW-RETAIN-CYCLE,IAP-TXN-LIFECYCLE] \
  *     [--match "finishTransaction|Transaction\\.updates"] [--since 2025-01-01] [--all]
  */
-import { execFileSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { assertSafeOut, readOnlyGit } from "./safe-paths.js";
 import { fileURLToPath } from "node:url";
 import { parseAuthMode } from "../src/claude.js";
 import { costFromUsage, addUsage } from "../src/cost.js";
@@ -34,7 +34,7 @@ const arg = (n: string, d?: string) => (process.argv.includes(`--${n}`) ? proces
 const repo = resolve(arg("repo") ?? "");
 const out = resolve(arg("out") ?? "");
 if (!arg("repo") || !arg("out")) throw new Error("--repo and --out are required");
-if (!relative(ROOT, out).startsWith("..")) throw new Error("--out must be outside the mobile-pr-reviewer repository");
+assertSafeOut(ROOT, repo, out);
 const config = arg("config", "C3")!;
 if (!isConfigId(config)) throw new Error(`unknown config ${config}`);
 const rules = arg("rules", "SW-RETAIN-CYCLE,IAP-TXN-LIFECYCLE")!.split(",").filter(isRuleId) as RuleId[];
@@ -42,12 +42,7 @@ const count = Number(arg("count", "30"));
 const maxFiles = Number(arg("max-files", "40"));
 const maxChars = Number(arg("max-chars", "400000"));
 
-/** Read-only git: the only subcommands this script ever runs. */
-const READ_ONLY = new Set(["log", "diff", "show", "rev-parse", "rev-list"]);
-function git(args: string[]): string {
-  if (!READ_ONLY.has(args[0]!)) throw new Error(`refusing a git command that is not read-only: ${args[0]}`);
-  return execFileSync("git", ["-C", repo, "--no-optional-locks", ...args], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-}
+const git = readOnlyGit(repo);
 const showAt = (rev: string, path: string): string | null => {
   try {
     return git(["show", `${rev}:${path}`]);

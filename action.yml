@@ -7,12 +7,15 @@ inputs:
   github_token:
     description: Token for comments and the check. Never passed to the Claude CLI.
     default: ${{ github.token }}
+  bot_login:
+    description: The login that writes this Action's comments. Markers in anyone else's comments are ignored
+    default: github-actions[bot]
   config:
-    description: B1, C1, B1V, C2 or C3
-    default: C3
+    description: B1 (default, the development-set recommendation), C1, B1V, C2 or C3
+    default: B1
   rules:
-    description: Comma-separated rule ids to run
-    default: SW-RETAIN-CYCLE,IAP-TXN-LIFECYCLE
+    description: Comma-separated rule ids. Empty by default, because no rule has the 20 labelled real findings plan section 2 requires to ship switched on
+    default: ""
   model:
     default: claude-sonnet-5-5
   effort:
@@ -26,7 +29,14 @@ inputs:
   max_files:
     default: "40"
   max_budget_usd_per_call:
+    description: Passed to the CLI, which only marks a call over budget after the fact; max_run_tokens is the real limit
     default: "1"
+  max_run_tokens:
+    description: Input plus output tokens for the whole review; once spent, no further call starts and the review is marked partial
+    default: "1000000"
+  timeout_ms:
+    description: Per call
+    default: "600000"
   dry_run:
     description: Write the summary only, no inline comments
     default: "false"
@@ -52,6 +62,12 @@ runs:
         INPUT_COMMENT_CAP: ${{ inputs.comment_cap }}
         INPUT_MAX_FILES: ${{ inputs.max_files }}
         INPUT_MAX_BUDGET_USD_PER_CALL: ${{ inputs.max_budget_usd_per_call }}
+        INPUT_MAX_RUN_TOKENS: ${{ inputs.max_run_tokens }}
+        INPUT_TIMEOUT_MS: ${{ inputs.timeout_ms }}
+        INPUT_BOT_LOGIN: ${{ inputs.bot_login }}
         INPUT_DRY_RUN: ${{ inputs.dry_run }}
         MPR_CLAUDE_BIN: ${{ github.action_path }}/node_modules/.bin/claude
-      run: node --import tsx "$GITHUB_ACTION_PATH/src/action-main.ts"
+      # Run from the Action's own folder, where tsx is installed; the entry point
+      # reads the checked-out repository from GITHUB_WORKSPACE.
+      working-directory: ${{ github.action_path }}
+      run: node --import tsx src/action-main.ts

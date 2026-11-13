@@ -21,18 +21,18 @@ export interface PostFile {
 const normalise = (s: string) => s.replace(/\s+/g, " ").trim();
 
 /**
- * Rule, file, enclosing construct, the normalised text of the anchored line,
- * and an occurrence index when that text repeats inside the construct. The
- * model's quoted snippet is not used: it varies between runs.
+ * Rule, file, and the construct holding the finding, identified by its kind,
+ * name and the normalised text of its first line. Neither the anchor line the
+ * model chose nor its quote is used, because both vary between runs; line
+ * numbers are not used because they shift between pushes. Two findings of one
+ * rule in one construct therefore share a fingerprint, and only one is posted.
  */
 export function fingerprint(f: ModelFinding, file: PostFile): string {
   const construct = file.parsed.constructAt(f.line_start);
   const lines = file.head.split("\n");
-  const text = normalise(lines[f.line_start - 1] ?? "");
-  let occurrence = 0;
-  for (let i = construct.startLine; i < f.line_start; i++) if (normalise(lines[i - 1] ?? "") === text) occurrence++;
-  const owner = construct.name ?? construct.kind;
-  return createHash("sha256").update([f.rule_id, f.file, owner, text, occurrence].join("\u0000")).digest("hex").slice(0, 16);
+  const first = normalise(lines[construct.startLine - 1] ?? "");
+  const owner = `${construct.kind}:${construct.name ?? ""}:${construct.kind === "file" ? "" : first}`;
+  return createHash("sha256").update([f.rule_id, f.file, owner].join("\u0000")).digest("hex").slice(0, 16);
 }
 
 export const FP_MARKER = (fp: string) => `<!-- mpr:fp=${fp} -->`;
@@ -51,12 +51,19 @@ export const readLastReviewed = (body: string) => body.match(/<!-- mpr:last=([0-
  * into plain code blocks (plan section 6).
  */
 export function sanitise(text: string): string {
-  return text
-    .replace(/```\s*suggestion/gi, "```text")
-    // Markdown links first, so their URL is not half-replaced by the bare-link rule.
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\bhttps?:\/\/\S+/gi, "[link removed]")
-    .replace(/(^|[^\w`])@([A-Za-z0-9-]+)/g, "$1@​$2");
+  return (
+    text
+      // Any fence opening a suggestion block, with backticks or tildes of any length.
+      .replace(/(^|\n)([ \t]*)(`{3,}|~{3,})[ \t]*suggestion\b/gi, "$1$2$3text")
+      // HTML is shown as text, never rendered (no <a href>, no <img>).
+      .replace(/</g, "&lt;")
+      // Markdown links first, so their URL is not half-replaced by the bare-link rule.
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/\b(https?:)?\/\/[^\s)]+/gi, "[link removed]")
+      .replace(/(^|[^\w/])\/\/[^\s)]+/g, "$1[link removed]")
+      .replace(/\bwww\.[^\s)]+/gi, "[link removed]")
+      .replace(/(^|[^\w`])@([A-Za-z0-9-]+)/g, "$1@\u200b$2")
+  );
 }
 
 const SECRET_PATTERNS: RegExp[] = [
@@ -147,7 +154,8 @@ export function placementCandidates(f: ModelFinding, file: PostFile): Placement[
       if (nearest !== f.line_start) out.push({ kind: "line", line: nearest, side: "RIGHT", note: `about line ${f.line_start}` });
     }
     for (const c of chain) {
-      const d = file.change.deletions.find((x) => x.afterHeadLine >= c.startLine && x.afterHeadLine <= c.endLine);
+      // Same boundary as the change filter: inside the construct, not after its closing line.
+      const d = file.change.deletions.find((x) => x.afterHeadLine >= c.startLine && x.afterHeadLine <= c.endLine - 1);
       if (d) {
         out.push({ kind: "line", line: d.baseStart, side: "LEFT", note: `a removed line; the finding is about line ${f.line_start}` });
         break;
@@ -164,6 +172,7 @@ export type Fetch = (url: string, init: { method: string; headers: Record<string
   status: number;
   json: () => Promise<unknown>;
   text: () => Promise<string>;
+  headers?: { get?: (k: string) => string | null };
 }>;
 
 export class GitHub {
@@ -187,7 +196,8 @@ export class GitHub {
         },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
-      if ((r.status === 429 || r.status >= 500) && attempt < 4) {
+      const secondaryLimit = r.status === 403 && (r as { headers?: { get?: (k: string) => string | null } }).headers?.get?.("retry-after") != null;
+      if ((r.status === 429 || r.status >= 500 || secondaryLimit) && attempt < 4) {
         await new Promise((res) => setTimeout(res, 500 * 2 ** attempt));
         continue;
       }
@@ -214,11 +224,18 @@ export class GitHub {
     return out;
   }
 
-  reviewCommentBodies = async (pr: number) =>
-    (await this.paginate(`/repos/${this.repo}/pulls/${pr}/comments`)).map((c) => String(c.body ?? ""));
+  private static author = (c: Record<string, unknown>) => String((c.user as { login?: unknown } | undefined)?.login ?? "");
+
+  /** Inline review comments with their authors. Markers count only from the bot's own comments. */
+  reviewComments = async (pr: number) =>
+    (await this.paginate(`/repos/${this.repo}/pulls/${pr}/comments`)).map((c) => ({ body: String(c.body ?? ""), login: GitHub.author(c) }));
 
   issueComments = async (pr: number) =>
-    (await this.paginate(`/repos/${this.repo}/issues/${pr}/comments`)).map((c) => ({ id: Number(c.id), body: String(c.body ?? "") }));
+    (await this.paginate(`/repos/${this.repo}/issues/${pr}/comments`)).map((c) => ({
+      id: Number(c.id),
+      body: String(c.body ?? ""),
+      login: GitHub.author(c),
+    }));
 
   /** Tries each placement in order; returns which one GitHub accepted, or null. */
   async postFindingComment(pr: number, commit: string, path: string, body: string, placements: Placement[]): Promise<Placement | null> {
@@ -234,8 +251,8 @@ export class GitHub {
     return null;
   }
 
-  async upsertSummary(pr: number, body: string): Promise<void> {
-    const existing = (await this.issueComments(pr)).find((c) => c.body.includes(SUMMARY_MARKER));
+  async upsertSummary(pr: number, body: string, botLogin: string): Promise<void> {
+    const existing = (await this.issueComments(pr)).find((c) => c.login === botLogin && c.body.includes(SUMMARY_MARKER));
     const r = existing
       ? await this.request("PATCH", `/repos/${this.repo}/issues/comments/${existing.id}`, { body })
       : await this.request("POST", `/repos/${this.repo}/issues/${pr}/comments`, { body });
