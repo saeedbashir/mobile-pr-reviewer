@@ -1973,7 +1973,8 @@ function fileChange(base, head) {
       for (let i = 1; i <= n; i++) change.added.add(headLine + i);
       headLine += n;
     } else if (part.removed) {
-      change.deletions.push({ afterHeadLine: headLine, baseStart: baseLine + 1, baseEnd: baseLine + n, firstRemoved: part.value.split("\n")[0] ?? "" });
+      const code = part.value.split("\n").find((l) => l.trim() && !/^\s*(\/\/|\/\*|\*)/.test(l)) ?? "";
+      change.deletions.push({ afterHeadLine: headLine, baseStart: baseLine + 1, baseEnd: baseLine + n, firstRemoved: code });
       baseLine += n;
     } else {
       headLine += n;
@@ -2031,9 +2032,21 @@ var FP_MARKER = (fp) => `<!-- mpr:fp=${fp} -->`;
 var readFingerprints = (bodies) => new Set(bodies.flatMap((b) => [...b.matchAll(/<!-- mpr:fp=([0-9a-f]{16}) -->/g)].map((m) => m[1])));
 var SUMMARY_MARKER = "<!-- mpr:summary -->";
 var LAST_MARKER = (sha) => `<!-- mpr:last=${sha} -->`;
-var readLastReviewed = (body2) => body2.match(/<!-- mpr:last=([0-9a-f]{7,40}) -->/)?.[1] ?? null;
+var readLastReviewed = (body2) => body2.match(/^<!-- mpr:summary -->\n<!-- mpr:last=([0-9a-f]{7,40}) -->/)?.[1] ?? null;
+var PENDING_MARKER = (paths) => paths.length ? `<!-- mpr:pending=${Buffer.from(JSON.stringify(paths)).toString("base64")} -->` : "";
+function readPending(body2) {
+  const m = body2.match(/^<!-- mpr:summary -->\n(?:<!-- mpr:last=[0-9a-f]{7,40} -->\n)?<!-- mpr:pending=([A-Za-z0-9+/=]+) -->/);
+  if (!m) return [];
+  try {
+    const v = JSON.parse(Buffer.from(m[1], "base64").toString("utf8"));
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+var shownPath = (p) => p.replace(/[<>`]/g, "_");
 function sanitise(text) {
-  return text.replace(/(^|\n)([ \t]*)(`{3,}|~{3,})[ \t]*suggestion\b/gi, "$1$2$3text").replace(/</g, "&lt;").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\b(https?:)?\/\/[^\s)]+/gi, "[link removed]").replace(/(^|[^\w/])\/\/[^\s)]+/g, "$1[link removed]").replace(/\bwww\.[^\s)]+/gi, "[link removed]").replace(/(^|[^\w`])@([A-Za-z0-9-]+)/g, "$1@\u200B$2");
+  return text.replace(/(`{3,}|~{3,})[ \t]*suggestion\b/gi, "$1text").replace(/</g, "&lt;").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\b(https?:)?\/\/[^\s)]+/gi, "[link removed]").replace(/(^|[^\w/])\/\/[^\s)]+/g, "$1[link removed]").replace(/\bwww\.[^\s)]+/gi, "[link removed]").replace(/(^|[^\w`])@([A-Za-z0-9-]+)/g, "$1@\u200B$2");
 }
 var SECRET_PATTERNS = [
   /\bsk-ant-[A-Za-z0-9_-]{10,}/g,
@@ -2112,16 +2125,18 @@ function placementCandidates(f, file2) {
   return out2;
 }
 var GitHub = class _GitHub {
-  constructor(token, repo, fetchImpl = fetch, api = "https://api.github.com") {
+  constructor(token, repo, fetchImpl = fetch, api = "https://api.github.com", maxWaitMs = 6e4) {
     this.token = token;
     this.repo = repo;
     this.fetchImpl = fetchImpl;
     this.api = api;
+    this.maxWaitMs = maxWaitMs;
   }
   token;
   repo;
   fetchImpl;
   api;
+  maxWaitMs;
   async request(method, path, body2) {
     for (let attempt = 1; ; attempt++) {
       const r2 = await this.fetchImpl(`${this.api}${path}`, {
@@ -2135,9 +2150,14 @@ var GitHub = class _GitHub {
         },
         body: body2 === void 0 ? void 0 : JSON.stringify(body2)
       });
-      const secondaryLimit = r2.status === 403 && r2.headers?.get?.("retry-after") != null;
-      if ((r2.status === 429 || r2.status >= 500 || secondaryLimit) && attempt < 4) {
-        await new Promise((res) => setTimeout(res, 500 * 2 ** attempt));
+      const header = (k) => r2.headers?.get?.(k) ?? null;
+      const limited = r2.status === 429 || r2.status === 403 && (header("retry-after") !== null || header("x-ratelimit-remaining") === "0");
+      const retryable = limited || r2.status >= 500 && method !== "POST";
+      if (retryable && attempt < 4) {
+        const after = Number(header("retry-after"));
+        const reset = Number(header("x-ratelimit-reset"));
+        const wait = Number.isFinite(after) && after > 0 ? after * 1e3 : Number.isFinite(reset) && reset > 0 ? reset * 1e3 - Date.now() : 500 * 2 ** attempt;
+        await new Promise((res) => setTimeout(res, Math.min(Math.max(wait, 0), this.maxWaitMs)));
         continue;
       }
       const text = await r2.text();
@@ -2183,19 +2203,22 @@ var GitHub = class _GitHub {
     }
     return null;
   }
+  /** Writes the summary and returns the login GitHub recorded as its author. */
   async upsertSummary(pr, body2, botLogin) {
-    const existing = (await this.issueComments(pr)).find((c) => c.login === botLogin && c.body.includes(SUMMARY_MARKER));
+    const existing = (await this.issueComments(pr)).find((c) => c.login === botLogin && c.body.startsWith(SUMMARY_MARKER));
     const r2 = existing ? await this.request("PATCH", `/repos/${this.repo}/issues/comments/${existing.id}`, { body: body2 }) : await this.request("POST", `/repos/${this.repo}/issues/${pr}/comments`, { body: body2 });
     if (r2.status !== 200 && r2.status !== 201) throw new Error(`writing the summary failed: ${r2.status}`);
+    return r2.data?.user?.login ?? null;
   }
   async checkRun(headSha, conclusion, title, summary) {
-    await this.request("POST", `/repos/${this.repo}/check-runs`, {
+    const r2 = await this.request("POST", `/repos/${this.repo}/check-runs`, {
       name: "mobile-pr-reviewer",
       head_sha: headSha,
       status: "completed",
       conclusion,
       output: { title, summary: summary.slice(0, 6e4) }
     });
+    if (r2.status !== 201) throw new Error(`writing the check failed: ${r2.status}`);
   }
 };
 
@@ -2262,6 +2285,7 @@ var ParsedFile = class _ParsedFile {
   constructs;
   static async parse(source, language) {
     const tree = (await parsers())[language].parse(source);
+    const sourceLines = source.split("\n");
     const found = [];
     const types = CONSTRUCTS[language];
     const walk = (node2) => {
@@ -2269,10 +2293,12 @@ var ParsedFile = class _ParsedFile {
         const startLine = node2.startPosition.row + 1;
         let endLine = node2.endPosition.row + 1;
         if (CASES.has(node2.type)) {
-          const next = node2.nextNamedSibling;
+          let next = node2.nextNamedSibling;
+          while (next && /comment/.test(next.type)) next = next.nextNamedSibling;
           if (next && CASES.has(next.type) && endLine >= next.startPosition.row + 1) endLine = next.startPosition.row;
           const parentEnd = (node2.parent?.endPosition.row ?? -2) + 1;
           if (!next && endLine === parentEnd && endLine > startLine) endLine -= 1;
+          while (endLine > startLine && /^\s*(\/\/.*|\/\*.*|\*.*)?$/.test(sourceLines[endLine - 1] ?? "")) endLine--;
           endLine = Math.max(startLine, endLine);
         }
         found.push({ kind: node2.type, startLine, endLine, name: node2.childForFieldName("name")?.text ?? null });
@@ -22591,6 +22617,8 @@ var CallLog = class _CallLog {
   dir;
   s;
   calls = [];
+  /** Set when any call ran under the wrong credential: the whole run is then a failure. */
+  authMismatch = false;
   static async open(s) {
     return new _CallLog(await mkdtemp2(join4(tmpdir2(), "mpr-eval-")), s);
   }
@@ -22617,6 +22645,7 @@ var CallLog = class _CallLog {
     );
     this.calls.push(toRecord(r2));
     if (budget) budget.used += allTokens(r2.usage);
+    if (!r2.ok && r2.failure === "auth-mismatch") this.authMismatch = true;
     return r2.ok ? { output: r2.output } : { failure: r2.failure, error: `${r2.failure}: ${r2.reason}` };
   }
 };
@@ -22758,6 +22787,18 @@ async function runConfig(config2, c, repeat, attempt, s) {
         };
       }
     }
+    if (log.authMismatch) {
+      outcome.ok = false;
+      outcome.failure = "auth-mismatch";
+      outcome.reason = "a call ran under a credential that does not match the mode";
+      return finish();
+    }
+    if (outcome.partial && !s.keepPartial) {
+      outcome.ok = false;
+      outcome.failure = "partial";
+      outcome.reason = `partial: ${outcome.partial.failedFiles.length} file(s) failed, ${outcome.partial.verifierFailures} verifier call(s) failed`;
+      return finish();
+    }
     outcome.ok = true;
     return finish();
   } finally {
@@ -22824,16 +22865,33 @@ async function runAction(deps) {
       }
     };
     const config2 = input2(env, "config", "B1");
-    if (!isConfigId(config2)) return neutral(`Unknown configuration ${config2}.`);
+    if (!isConfigId(config2)) return neutral(`Invalid input: config "${config2}" is not one of B0, B1, C1, B1V, C2, C3.`);
     const minSeverity = input2(env, "min_severity", "low");
-    const cap = Number(input2(env, "comment_cap", "10"));
-    const maxFiles = Number(input2(env, "max_files", "40"));
+    if (minSeverity !== "low" && minSeverity !== "medium" && minSeverity !== "high") {
+      return neutral(`Invalid input: min_severity "${minSeverity}" must be low, medium or high.`);
+    }
+    const count = (name, fallback) => {
+      const raw = input2(env, name, fallback).trim();
+      return /^\d+$/.test(raw) ? Number(raw) : `Invalid input: ${name} "${raw}" must be a whole number.`;
+    };
+    const numbers = {
+      cap: count("comment_cap", "10"),
+      maxFiles: count("max_files", "40"),
+      maxRunTokens: count("max_run_tokens", "1000000"),
+      timeoutMs: count("timeout_ms", "600000")
+    };
+    const bad = Object.values(numbers).find((v) => typeof v === "string");
+    if (typeof bad === "string") return neutral(bad);
+    const { cap, maxFiles, maxRunTokens, timeoutMs } = numbers;
+    const budgetPerCall = Number(input2(env, "max_budget_usd_per_call", "1"));
+    if (!Number.isFinite(budgetPerCall) || budgetPerCall <= 0) return neutral("Invalid input: max_budget_usd_per_call must be a positive number.");
     const dryRun = input2(env, "dry_run", "false") === "true";
     const base = git(["merge-base", pr.base.sha, headSha]).trim();
     const prFiles = git(["diff", "--name-status", "-M", base, headSha]).split("\n").filter(Boolean).map((l) => l.split("	")).filter((p) => !p[0].startsWith("D")).map((p) => ({ status: p[0], oldPath: p[1], path: p[0].startsWith("R") ? p[2] : p[1] }));
     const ours = (await gh.issueComments(pr.number)).filter((c) => c.login === bot);
-    const previousSummary = ours.find((c) => c.body.includes(SUMMARY_MARKER))?.body ?? "";
+    const previousSummary = ours.find((c) => c.body.startsWith(SUMMARY_MARKER))?.body ?? "";
     const last = readLastReviewed(previousSummary);
+    const carried = new Set(readPending(previousSummary));
     let sinceLast = null;
     if (last) {
       try {
@@ -22844,11 +22902,11 @@ async function runAction(deps) {
       }
     }
     const notReviewed = [];
-    let overCap = false;
+    const pending = /* @__PURE__ */ new Set();
     const candidates = [];
     for (const f of prFiles) {
       if (!languageOf(f.path) || !rulesFor(f.path).some((r2) => rules.includes(r2))) continue;
-      if (sinceLast && !sinceLast.has(f.path)) continue;
+      if (sinceLast && !sinceLast.has(f.path) && !carried.has(f.path)) continue;
       const head = show(headSha, f.path);
       if (head === null) continue;
       const why = skipReason(f.path, Buffer.byteLength(head));
@@ -22862,8 +22920,8 @@ async function runAction(deps) {
     const files = [];
     for (const f of candidates) {
       if (files.length >= maxFiles) {
-        notReviewed.push(`${f.path} (over the ${maxFiles}-file cap)`);
-        overCap = true;
+        notReviewed.push(`${f.path} (over the ${maxFiles}-file cap; reviewed on a later push)`);
+        pending.add(f.path);
         continue;
       }
       const baseText = f.status.startsWith("A") ? null : show(base, f.oldPath);
@@ -22872,15 +22930,20 @@ async function runAction(deps) {
       const language = languageOf(f.path);
       files.push({ path: f.path, base: baseText, head: f.head, change, language, parsed: await ParsedFile.parse(f.head, language) });
     }
+    const ourInline = (await gh.reviewComments(pr.number)).filter((c) => c.login === bot);
+    const fpOf = (body2) => body2.match(/<!-- mpr:fp=([0-9a-f]{16}) -->/)?.[1];
+    const already = readFingerprints(ourInline.map((c) => c.body));
     if (files.length === 0 && sinceLast) {
       const summary2 = "mobile-pr-reviewer: no source changes since the last review. The earlier summary still applies.";
-      await gh.checkRun(headSha, "neutral", "No new changes to review", summary2);
+      await gh.checkRun(headSha, ourInline.length || carried.size ? "neutral" : "success", "No new changes to review", summary2);
       await jobSummary(env, summary2);
       return { outcome: "reviewed", posted: 0, summary: summary2 };
     }
     const byPath = new Map(files.map((f) => [f.path, f]));
-    const ourInline = (await gh.reviewComments(pr.number)).filter((c) => c.login === bot);
-    const already = readFingerprints(ourInline.map((c) => c.body));
+    const keep = (f) => {
+      const file2 = byPath.get(f.file);
+      return !!file2 && atLeast(f, minSeverity) && !suppressed(f, file2) && !already.has(fingerprint(f, file2));
+    };
     const detected = /* @__PURE__ */ new Set();
     const note = (fs2) => {
       for (const f of fs2) {
@@ -22888,13 +22951,10 @@ async function runAction(deps) {
         if (file2) detected.add(fingerprint(f, file2));
       }
     };
-    const keep = (f) => {
-      const file2 = byPath.get(f.file);
-      return !!file2 && atLeast(f, minSeverity) && !suppressed(f, file2) && !already.has(fingerprint(f, file2));
-    };
     let findings = [];
     let preExisting = 0;
     let partialReason = "";
+    let reviewedInFull = new Set(files.map((f) => f.path));
     const usage = {};
     if (files.length) {
       const c = { id: `pr-${pr.number}`, set: "dev", meta: { kind: "clean", rule: null, expected: [], lookalikes: [] }, files };
@@ -22902,13 +22962,14 @@ async function runAction(deps) {
         mode,
         model: input2(env, "model", "claude-sonnet-5-5"),
         effort: input2(env, "effort", "medium"),
-        maxBudgetUsdPerCall: Number(input2(env, "max_budget_usd_per_call", "1")),
-        timeoutMs: Number(input2(env, "timeout_ms", "600000")),
+        maxBudgetUsdPerCall: budgetPerCall,
+        timeoutMs,
         rulesDir: join5(ROOT, "rules"),
         rules,
         runner: deps.runner,
         innerConcurrency: 4,
-        tokenBudget: { limit: Number(input2(env, "max_run_tokens", "1000000")), used: 0 },
+        tokenBudget: { limit: maxRunTokens, used: 0 },
+        keepPartial: true,
         // Filter and deduplicate before verification, so nothing is paid for and then discarded.
         beforeVerify: (fs2) => {
           note(fs2);
@@ -22919,24 +22980,35 @@ async function runAction(deps) {
       if (!outcome.ok) {
         if (outcome.failure === "budget-exceeded" || outcome.failure === "token-budget") {
           partialReason = "the review stopped at its spend limit before any result came back";
+          reviewedInFull = /* @__PURE__ */ new Set();
+          for (const f of files) pending.add(f.path);
         } else {
           return neutral(`The review could not complete (${outcome.failure}). Nothing was posted; the check is neutral and does not block merging.`);
         }
+      } else {
+        if (outcome.partial) {
+          const parts = [];
+          if (outcome.partial.failedFiles.length) parts.push(`${outcome.partial.failedFiles.length} file(s) could not be reviewed`);
+          if (outcome.partial.verifierFailures) parts.push(`${outcome.partial.verifierFailures} finding(s) could not be verified and were not posted`);
+          if (outcome.partial.budgetExhausted) parts.push("the token budget ran out");
+          partialReason = parts.join("; ");
+          for (const f of outcome.partial.failedFiles) {
+            notReviewed.push(`${f} (the review call failed; reviewed again on the next push)`);
+            pending.add(f);
+            reviewedInFull.delete(f);
+          }
+          if (outcome.partial.verifierFailures) {
+            for (const f of files) pending.add(f.path);
+            reviewedInFull = /* @__PURE__ */ new Set();
+          }
+        }
+        findings = outcome.findings.filter(keep);
+        preExisting = outcome.preExisting.length;
+        note(outcome.preExisting);
       }
-      if (outcome.partial) {
-        const parts = [];
-        if (outcome.partial.failedFiles.length) parts.push(`${outcome.partial.failedFiles.length} file(s) could not be reviewed`);
-        if (outcome.partial.verifierFailures) parts.push(`${outcome.partial.verifierFailures} finding(s) could not be verified and were not posted`);
-        if (outcome.partial.budgetExhausted) parts.push("the token budget ran out");
-        partialReason = parts.join("; ");
-        for (const f of outcome.partial.failedFiles) notReviewed.push(`${f} (the review call failed)`);
-      }
-      findings = outcome.findings.filter(keep);
-      preExisting = outcome.preExisting.length;
-      note(outcome.preExisting);
-      for (const f of outcome.partial?.failedFiles ?? []) byPath.delete(f);
     }
-    const ready2 = findings.map((f) => ({ f, fp: fingerprint(f, byPath.get(f.file)) }));
+    const seen = /* @__PURE__ */ new Set();
+    const ready2 = findings.map((f) => ({ f, fp: fingerprint(f, byPath.get(f.file)) })).filter(({ fp }) => seen.has(fp) ? false : (seen.add(fp), true));
     const toPost = dryRun ? [] : ready2.slice(0, cap);
     const inSummary = dryRun ? [...ready2] : ready2.slice(cap);
     let posted = 0;
@@ -22945,34 +23017,42 @@ async function runAction(deps) {
       if (where) posted++;
       else inSummary.push(item);
     }
-    const complete = !partialReason && !overCap;
-    const marker = complete ? LAST_MARKER(headSha) : last && sinceLast ? LAST_MARKER(last) : "";
-    const gone = ourInline.filter((c) => byPath.has(c.path) && !partialReason.includes("token budget")).map((c) => ({ path: c.path, fp: c.body.match(/<!-- mpr:fp=([0-9a-f]{16}) -->/)?.[1], rule: c.body.match(/\*\*([A-Z][A-Z0-9-]+)\*\*/)?.[1] ?? "a finding" })).filter((c) => c.fp && !detected.has(c.fp));
+    for (const { f } of inSummary) pending.add(f.file);
+    const gone = ourInline.filter((c) => reviewedInFull.has(c.path)).map((c) => ({ path: c.path, fp: fpOf(c.body), rule: c.body.match(/\*\*([A-Z][A-Z0-9-]+)\*\*/)?.[1] ?? "a finding" })).filter((c) => c.fp && !detected.has(c.fp));
+    const goneFps = new Set(gone.map((g) => g.fp));
+    const standing = ourInline.filter((c) => fpOf(c.body) && !goneFps.has(fpOf(c.body)));
+    for (const p of carried) if (!reviewedInFull.has(p) && prFiles.some((f) => f.path === p)) pending.add(p);
+    const moved = !(partialReason && reviewedInFull.size === 0 && files.length > 0);
+    const marker = moved ? LAST_MARKER(headSha) : last && sinceLast ? LAST_MARKER(last) : "";
+    const clean = !partialReason && pending.size === 0 && ready2.length === 0 && standing.length === 0;
+    const conclusion = clean ? "success" : "neutral";
     const cost = costFromUsage(usage);
     const summary = [
       SUMMARY_MARKER,
       marker,
+      PENDING_MARKER([...pending].sort()),
       "### mobile-pr-reviewer",
       "",
-      `${files.length} file(s) reviewed${sinceLast ? " (changed since the last review)" : ""} with ${config2}; ${posted} new comment(s)${dryRun ? " (dry run: nothing posted inline)" : ""}.`,
+      `${files.length} file(s) reviewed${sinceLast ? " (changed since the last review, or left pending by it)" : ""} with ${config2}; ${posted} new comment(s)${dryRun ? " (dry run: nothing posted inline)" : ""}.`,
       preExisting ? `${preExisting} finding(s) in code this pull request did not change were not posted.` : "",
-      partialReason ? `**Partial:** ${partialReason}. The next push reviews the missed files again.` : "",
-      // No fingerprints here: the summary holds no deduplication state.
+      partialReason ? `**Partial:** ${partialReason}. Those files are reviewed again on the next push.` : "",
       inSummary.length ? `
 Not posted inline:
-${inSummary.map(({ f }) => `- ${f.rule_id} at \`${f.file}:${f.line_start}\``).join("\n")}` : "",
+${inSummary.map(({ f }) => `- ${f.rule_id} at \`${shownPath(f.file)}:${f.line_start}\``).join("\n")}` : "",
       notReviewed.length ? `
 Not reviewed:
-${notReviewed.map((n) => `- \`${n}\``).join("\n")}` : "",
+${notReviewed.map((n) => `- \`${shownPath(n)}\``).join("\n")}` : "",
       gone.length ? `
 Earlier findings no longer detected (their comments are left open for a person to resolve):
-${gone.map((g) => `- ${g.rule} in \`${g.path}\``).join("\n")}` : "",
+${gone.map((g) => `- ${g.rule} in \`${shownPath(g.path)}\``).join("\n")}` : "",
       `
-<sub>API-equivalent cost ${cost.usd.toFixed(3)} USD. The check is neutral and never blocks merging.</sub>`
+<sub>API-equivalent cost ${cost.usd.toFixed(3)} USD. The check is ${conclusion === "success" ? "green: nothing to report" : "neutral"}; it never blocks merging.</sub>`
     ].filter(Boolean).join("\n");
-    await gh.upsertSummary(pr.number, summary, bot);
-    const clean = complete && findings.length === 0 && inSummary.length === 0;
-    await gh.checkRun(headSha, clean ? "success" : "neutral", partialReason ? "Partial review" : `${findings.length} finding(s)`, summary);
+    const author = await gh.upsertSummary(pr.number, summary, bot);
+    if (author && author !== bot) {
+      await jobSummary(env, `Warning: comments are posted as "${author}" but bot_login is "${bot}". Set bot_login to "${author}", or deduplication and re-review will not work.`);
+    }
+    await gh.checkRun(headSha, conclusion, partialReason ? "Partial review" : `${ready2.length} finding(s)`, summary);
     await jobSummary(env, summary);
     return { outcome: partialReason ? "partial" : "reviewed", posted, summary };
   } catch (e) {

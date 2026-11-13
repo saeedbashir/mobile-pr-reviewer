@@ -17,7 +17,7 @@ They answer two narrower questions: does the pipeline work on real code, and how
 - **Rules:** SW-RETAIN-CYCLE, IAP-TXN-LIFECYCLE, RN-EFFECT-CLEANUP and RN-ASYNC-RACE.
 - **What was reviewed:** each commit's diff against its first parent, as if it were a pull request.
 - **Read-only:** nothing in any reviewed repository was changed.
-- **Truncation:** files beyond 40 per commit or 400,000 characters were dropped. That happened in 9 of the 17 purchase commits, and in 1 commit of each other run, so those commits were reviewed only in part.
+- **Truncation:** files beyond 40 per commit or 400,000 characters were dropped. That happened in 9 of the 17 purchase commits and in 1 commit of each of the three other React Native runs (none in the iOS run), so those commits were reviewed only in part.
 
 ## Real commits
 
@@ -44,7 +44,7 @@ Tier B2, recall on real code. 24 bugs were injected into real files from two of 
 | Retain cycle: stored closure, block observer, repeating timer (Swift) | 12 | 12 | 12 | 12 | 0 |
 | Repeating interval with no cleanup, inside a real `useEffect` (React Native) | 12 | not run | 12 | 12 | 0 |
 
-**The injected bugs are blatant and templated:** four shapes, with obviously named properties. B0, which has no rule criteria, found all of them too. They show that the pipeline finds bugs in real, long files with surrounding noise. They do not show that it catches subtle bugs, and they do not separate the configurations.
+**The injected bugs are blatant and templated:** four shapes, with obviously named properties. B0, which has no rule criteria, found all 12 Swift ones too; it was not run on the React Native ones. They show that the pipeline finds bugs in real, long files with surrounding noise. They do not show that it catches subtle bugs, and they do not separate the configurations.
 
 ## Cost
 

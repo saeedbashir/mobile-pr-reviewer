@@ -91,6 +91,7 @@ export class ParsedFile {
 
   static async parse(source: string, language: Language): Promise<ParsedFile> {
     const tree = (await parsers())[language].parse(source);
+    const sourceLines = source.split("\n");
     const found: Construct[] = [];
     const types = CONSTRUCTS[language];
     const walk = (node: Parser.SyntaxNode) => {
@@ -100,10 +101,14 @@ export class ParsedFile {
         if (CASES.has(node.type)) {
           // tree-sitter can end a case on the next case's label line, or the
           // last case on the switch's closing brace. Clamp to the case's own lines.
-          const next = node.nextNamedSibling;
+          let next = node.nextNamedSibling;
+          while (next && /comment/.test(next.type)) next = next.nextNamedSibling;
           if (next && CASES.has(next.type) && endLine >= next.startPosition.row + 1) endLine = next.startPosition.row;
           const parentEnd = (node.parent?.endPosition.row ?? -2) + 1;
           if (!next && endLine === parentEnd && endLine > startLine) endLine -= 1;
+          // A comment or blank line before the next case belongs to that case, not this one,
+          // although the Swift grammar puts it inside this case's statements.
+          while (endLine > startLine && /^\s*(\/\/.*|\/\*.*|\*.*)?$/.test(sourceLines[endLine - 1] ?? "")) endLine--;
           endLine = Math.max(startLine, endLine);
         }
         found.push({ kind: node.type, startLine, endLine, name: node.childForFieldName("name")?.text ?? null });

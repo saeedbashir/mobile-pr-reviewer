@@ -41,7 +41,28 @@ export const readFingerprints = (bodies: string[]) =>
 
 export const SUMMARY_MARKER = "<!-- mpr:summary -->";
 export const LAST_MARKER = (sha: string) => `<!-- mpr:last=${sha} -->`;
-export const readLastReviewed = (body: string) => body.match(/<!-- mpr:last=([0-9a-f]{7,40}) -->/)?.[1] ?? null;
+/** Only the marker on the line right after the summary marker counts, so a file name cannot plant one. */
+export const readLastReviewed = (body: string) => body.match(/^<!-- mpr:summary -->\n<!-- mpr:last=([0-9a-f]{7,40}) -->/)?.[1] ?? null;
+
+/**
+ * Files to review again on the next run whatever it changes: those over the
+ * file cap, those whose review failed, and those with findings held back from
+ * inline comments. Encoded so no path can break out of the comment.
+ */
+export const PENDING_MARKER = (paths: string[]) => (paths.length ? `<!-- mpr:pending=${Buffer.from(JSON.stringify(paths)).toString("base64")} -->` : "");
+export function readPending(body: string): string[] {
+  const m = body.match(/^<!-- mpr:summary -->\n(?:<!-- mpr:last=[0-9a-f]{7,40} -->\n)?<!-- mpr:pending=([A-Za-z0-9+/=]+) -->/);
+  if (!m) return [];
+  try {
+    const v = JSON.parse(Buffer.from(m[1]!, "base64").toString("utf8")) as unknown;
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** A path as it appears in the summary: shown as code, with nothing that could become markup. */
+export const shownPath = (p: string) => p.replace(/[<>`]/g, "_");
 
 // ---------------------------------------------------------------- what is posted
 
@@ -54,7 +75,7 @@ export function sanitise(text: string): string {
   return (
     text
       // Any fence opening a suggestion block, with backticks or tildes of any length.
-      .replace(/(^|\n)([ \t]*)(`{3,}|~{3,})[ \t]*suggestion\b/gi, "$1$2$3text")
+      .replace(/(`{3,}|~{3,})[ \t]*suggestion\b/gi, "$1text")
       // HTML is shown as text, never rendered (no <a href>, no <img>).
       .replace(/</g, "&lt;")
       // Markdown links first, so their URL is not half-replaced by the bare-link rule.
@@ -181,6 +202,7 @@ export class GitHub {
     readonly repo: string,
     private readonly fetchImpl: Fetch = fetch as unknown as Fetch,
     private readonly api = "https://api.github.com",
+    private readonly maxWaitMs = 60_000,
   ) {}
 
   private async request(method: string, path: string, body?: unknown): Promise<{ status: number; data: unknown }> {
@@ -196,9 +218,15 @@ export class GitHub {
         },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
-      const secondaryLimit = r.status === 403 && (r as { headers?: { get?: (k: string) => string | null } }).headers?.get?.("retry-after") != null;
-      if ((r.status === 429 || r.status >= 500 || secondaryLimit) && attempt < 4) {
-        await new Promise((res) => setTimeout(res, 500 * 2 ** attempt));
+      const header = (k: string) => r.headers?.get?.(k) ?? null;
+      const limited = r.status === 429 || (r.status === 403 && (header("retry-after") !== null || header("x-ratelimit-remaining") === "0"));
+      // A POST that failed with 5xx may still have been applied, so it is not repeated.
+      const retryable = limited || (r.status >= 500 && method !== "POST");
+      if (retryable && attempt < 4) {
+        const after = Number(header("retry-after"));
+        const reset = Number(header("x-ratelimit-reset"));
+        const wait = Number.isFinite(after) && after > 0 ? after * 1000 : Number.isFinite(reset) && reset > 0 ? reset * 1000 - Date.now() : 500 * 2 ** attempt;
+        await new Promise((res) => setTimeout(res, Math.min(Math.max(wait, 0), this.maxWaitMs)));
         continue;
       }
       const text = await r.text();
@@ -255,21 +283,24 @@ export class GitHub {
     return null;
   }
 
-  async upsertSummary(pr: number, body: string, botLogin: string): Promise<void> {
-    const existing = (await this.issueComments(pr)).find((c) => c.login === botLogin && c.body.includes(SUMMARY_MARKER));
+  /** Writes the summary and returns the login GitHub recorded as its author. */
+  async upsertSummary(pr: number, body: string, botLogin: string): Promise<string | null> {
+    const existing = (await this.issueComments(pr)).find((c) => c.login === botLogin && c.body.startsWith(SUMMARY_MARKER));
     const r = existing
       ? await this.request("PATCH", `/repos/${this.repo}/issues/comments/${existing.id}`, { body })
       : await this.request("POST", `/repos/${this.repo}/issues/${pr}/comments`, { body });
     if (r.status !== 200 && r.status !== 201) throw new Error(`writing the summary failed: ${r.status}`);
+    return (r.data as { user?: { login?: string } } | null)?.user?.login ?? null;
   }
 
   async checkRun(headSha: string, conclusion: "success" | "neutral", title: string, summary: string): Promise<void> {
-    await this.request("POST", `/repos/${this.repo}/check-runs`, {
+    const r = await this.request("POST", `/repos/${this.repo}/check-runs`, {
       name: "mobile-pr-reviewer",
       head_sha: headSha,
       status: "completed",
       conclusion,
       output: { title, summary: summary.slice(0, 60_000) },
     });
+    if (r.status !== 201) throw new Error(`writing the check failed: ${r.status}`);
   }
 }

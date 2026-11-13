@@ -65,7 +65,7 @@ const reviewer = (findings: object[]): Runner => async (_args, stdin) =>
   stdin.includes("Finding to check:") ? ok({ confirmed: true, evidence: "self.refresh()\nhandler = {", reason: "r" }) : ok({ findings });
 
 const BOT = "github-actions[bot]";
-type Comment = { id?: number; body: string; user: { login: string } };
+type Comment = { id?: number; body: string; user: { login: string }; path?: string };
 
 /** An in-memory GitHub that records every call and who wrote each comment. */
 function fakeGitHub(opts: { review?: Comment[]; issue?: Comment[]; rejectRight?: boolean } = {}) {
@@ -255,7 +255,10 @@ describe("action: a review", () => {
   });
 
   it("keeps the earlier summary and a neutral check when nothing changed since the last review", async () => {
-    const gh = fakeGitHub({ issue: [{ id: 5, body: `<!-- mpr:summary -->\n<!-- mpr:last=${headSha} -->`, user: { login: BOT } }] });
+    const gh = fakeGitHub({
+      issue: [{ id: 5, body: `<!-- mpr:summary -->\n<!-- mpr:last=${headSha} -->`, user: { login: BOT } }],
+      review: [{ body: "**SW-RETAIN-CYCLE** x <!-- mpr:fp=0123456789abcdef -->", user: { login: BOT }, path: "App/Model.swift" } as Comment],
+    });
     let calls = 0;
     const counting: Runner = async (a, s2, o) => {
       calls++;
@@ -282,6 +285,38 @@ describe("action: a review", () => {
     expect(r.posted).toBe(0);
     expect(gh.calls.some((c) => c.method === "POST" && c.path.endsWith("/pulls/7/comments"))).toBe(false);
     expect(r.summary).toMatch(/Not posted inline:\n- SW-RETAIN-CYCLE at `App\/Model.swift:4`/);
+  });
+
+  it("does not call earlier findings gone when the review never ran (default B1, spent budget)", async () => {
+    const gh = fakeGitHub();
+    await run(gh, reviewer([finding()]));
+    const r = await run(staleCopy(gh), reviewer([finding()]), { INPUT_CONFIG: "B1", INPUT_MAX_RUN_TOKENS: "0" });
+    expect(r.outcome).toBe("partial");
+    expect(r.summary).not.toMatch(/no longer detected/);
+  });
+
+  it("stays neutral when a full re-review finds the posted finding again", async () => {
+    const gh = fakeGitHub();
+    await run(gh, reviewer([finding()]));
+    const again = staleCopy(gh);
+    await run(again, reviewer([finding()]));
+    expect(check(again)).toMatchObject({ conclusion: "neutral" });
+  });
+
+  it("posts one comment for two findings of one rule in one construct", async () => {
+    const gh = fakeGitHub();
+    const r = await run(gh, reviewer([finding(), finding({ line_start: 5, line_end: 5, evidence: "self.refresh()" })]));
+    expect(r.posted).toBe(1);
+  });
+
+  it("ends neutral, with a message, on invalid numeric or severity inputs", async () => {
+    for (const over of [{ INPUT_MAX_RUN_TOKENS: "1e3x" }, { INPUT_COMMENT_CAP: "ten" }, { INPUT_MAX_FILES: "-1" }, { INPUT_MIN_SEVERITY: "High" }]) {
+      const gh = fakeGitHub();
+      const r = await run(gh, reviewer([finding()]), over);
+      expect(r.outcome).toBe("failed");
+      expect(r.summary).toMatch(/Invalid input/);
+      expect(check(gh)).toMatchObject({ conclusion: "neutral" });
+    }
   });
 
   it("drops findings below the minimum severity", async () => {
@@ -346,6 +381,12 @@ describe("posting helpers", () => {
     expect(commentBody(finding({ explanation: "token sk-ant-abcdefghijklmnopq" }) as never, "0".repeat(16))).toContain("[redacted]");
   });
 
+  it("rewrites suggestion fences nested in quotes and lists", () => {
+    expect(sanitise("> ```suggestion\n> x")).not.toMatch(/suggestion/);
+    expect(sanitise("- ```suggestion\n  x")).not.toMatch(/suggestion/);
+    expect(sanitise("1. ~~~ suggestion\n   x")).not.toMatch(/suggestion/);
+  });
+
   it("strips every route to a one-click change, a link or rendered HTML", () => {
     expect(sanitise("~~~suggestion\nx\n~~~")).toBe("~~~text\nx\n~~~");
     expect(sanitise("  ````   suggestion\nx")).toBe("  ````text\nx");
@@ -385,5 +426,69 @@ describe("posting helpers", () => {
     const file = { path: "App/Model.swift", head, change: fileChange(BASE, head), parsed };
     expect(suppressed(finding({ line_start: 5 }) as never, file)).toBe(true);
     expect(suppressed(finding({ line_start: 5, rule_id: "IAP-TXN-LIFECYCLE" }) as never, file)).toBe(false);
+  });
+});
+
+describe("action: incremental review across real commits", () => {
+  it("re-reviews a file whose finding was held back, even when the next push touches only another file", async () => {
+    // A second repository: a PR with two in-scope files, then a push touching only one.
+    const r2 = await mkdtemp(join(tmpdir(), "mpr-action-inc-"));
+    const g = (args: string[]) => execFileSync("git", args, { cwd: r2, encoding: "utf8" }).trim();
+    try {
+      g(["init", "-q", "-b", "main"]);
+      g(["config", "user.email", "t@example.com"]);
+      g(["config", "user.name", "t"]);
+      await mkdir(join(r2, "App"));
+      await writeFile(join(r2, "App/Model.swift"), BASE);
+      await writeFile(join(r2, "App/Other.swift"), "final class Other {\n}\n");
+      g(["add", "."]);
+      g(["commit", "-qm", "base"]);
+      const base = g(["rev-parse", "HEAD"]);
+      await writeFile(join(r2, "App/Model.swift"), HEAD);
+      await writeFile(join(r2, "App/Other.swift"), "final class Other {\n    func x() {}\n}\n");
+      g(["commit", "-qam", "first push"]);
+      const first = g(["rev-parse", "HEAD"]);
+      await writeFile(join(r2, "App/Other.swift"), "final class Other {\n    func x() {}\n    func y() {}\n}\n");
+      g(["commit", "-qam", "second push"]);
+      const second = g(["rev-parse", "HEAD"]);
+      const envFor = async (headSha2: string, over: Record<string, string> = {}) => {
+        const eventPath = join(r2, "..", `event-inc-${Math.random().toString(36).slice(2)}.json`);
+        await writeFile(eventPath, JSON.stringify({ pull_request: { number: 7, base: { sha: base, repo: { full_name: "o/r" } }, head: { sha: headSha2, repo: { full_name: "o/r" } } } }));
+        return { GITHUB_EVENT_PATH: eventPath, INPUT_AUTH_MODE: "subscription", CLAUDE_CODE_OAUTH_TOKEN: "o", INPUT_GITHUB_TOKEN: "t", INPUT_CONFIG: "C3", INPUT_RULES: "SW-RETAIN-CYCLE", PATH: process.env.PATH, ...over };
+      };
+      const onlyModel: Runner = async (a, stdin, o) => (stdin.includes('path="App/Model.swift"') ? reviewer([finding()])(a, stdin, o) : ok({ findings: [] }));
+      const gh = fakeGitHub();
+      const r1 = await runAction({ env: await envFor(first, { INPUT_COMMENT_CAP: "0" }), cwd: r2, fetch: gh.fetchImpl, runner: onlyModel, log: () => {} });
+      expect(r1.posted).toBe(0);
+      expect(check(gh)).toMatchObject({ conclusion: "neutral" });
+      const next = fakeGitHub({ review: gh.review, issue: gh.issue });
+      const r2run = await runAction({ env: await envFor(second), cwd: r2, fetch: next.fetchImpl, runner: onlyModel, log: () => {} });
+      expect(r2run.posted).toBe(1);
+    } finally {
+      await rm(r2, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("GitHub client", () => {
+  it("waits as Retry-After says on a rate limit, and does not repeat a POST that failed with 5xx", async () => {
+    const { GitHub } = await import("../src/github.js");
+    let calls = 0;
+    const limited: Fetch = async () => {
+      calls++;
+      const headers = { get: (k: string) => (k === "retry-after" && calls === 1 ? "0.01" : null) };
+      return calls === 1
+        ? { status: 403, headers, json: async () => ({}), text: async () => "{}" }
+        : { status: 200, headers, json: async () => [], text: async () => "[]" };
+    };
+    expect(await new GitHub("t", "o/r", limited).issueComments(7)).toEqual([]);
+    expect(calls).toBe(2);
+    let posts = 0;
+    const flaky: Fetch = async () => {
+      posts++;
+      return { status: 502, json: async () => ({}), text: async () => "{}" };
+    };
+    await expect(new GitHub("t", "o/r", flaky).checkRun("abc", "neutral", "t", "s")).rejects.toThrow(/502/);
+    expect(posts).toBe(1);
   });
 });

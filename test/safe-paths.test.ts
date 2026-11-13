@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -25,6 +25,12 @@ describe("output paths for real-code results", () => {
   it("does not mistake a sibling whose name starts with two dots for a parent", () => {
     expect(isInside(join(root, "project"), join(root, "project", "..private"))).toBe(true);
     expect(isInside(join(root, "project"), join(root, "..private"))).toBe(false);
+  });
+
+  it("follows a symlink that points into the reviewed repository", async () => {
+    const link = join(root, "innocent-looking");
+    await symlink(join(root, "reviewed"), link);
+    expect(() => assertSafeOut(join(root, "project"), join(root, "reviewed"), join(link, "out"))).toThrow(/never written to/);
   });
 
   it("allows only read-only git subcommands", () => {

@@ -519,12 +519,16 @@ describe("per-file pass with a failed file", () => {
       if (stdin.includes('path="A.swift"')) return { exitCode: null, stdout: "", stderr: "", timedOut: true };
       return { exitCode: 0, stdout: result([finding()]), stderr: "", timedOut: false };
     };
-    const { outcome } = await runConfig("C2", c, 1, 1, {
-      mode: "subscription", model: "m", effort: "low", maxBudgetUsdPerCall: 1, timeoutMs: 1000, rulesDir: dir, rules: ["SW-RETAIN-CYCLE"], runner,
-    });
-    expect(outcome.ok).toBe(true);
-    expect(outcome.findings.map((f) => f.file)).toEqual(["Model.swift"]);
-    expect(outcome.partial?.failedFiles).toEqual(["A.swift"]);
+    const settings = { mode: "subscription" as const, model: "m", effort: "low", maxBudgetUsdPerCall: 1, timeoutMs: 1000, rulesDir: dir, rules: ["SW-RETAIN-CYCLE" as const], runner };
+    // The Action keeps what succeeded.
+    const kept = (await runConfig("C2", c, 1, 1, { ...settings, keepPartial: true })).outcome;
+    expect(kept.ok).toBe(true);
+    expect(kept.findings.map((f) => f.file)).toEqual(["Model.swift"]);
+    expect(kept.partial?.failedFiles).toEqual(["A.swift"]);
+    // The evaluation must not score a partial outcome as complete: it is a failed, retryable attempt.
+    const scored = (await runConfig("C2", c, 1, 1, settings)).outcome;
+    expect(scored.ok).toBe(false);
+    expect(scored.failure).toBe("partial");
     await rm(dir, { recursive: true, force: true });
   });
 });

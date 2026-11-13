@@ -10,6 +10,7 @@ export interface FileChange {
    * removal follows (0 = before the first line). `baseStart`/`baseEnd` are the
    * removed lines in the base file, which posting needs for left-side comments.
    */
+  /** `firstRemoved` is the first removed line that is not blank or a comment. */
   deletions: { afterHeadLine: number; baseStart: number; baseEnd: number; firstRemoved: string }[];
   isNewFile: boolean;
 }
@@ -34,7 +35,8 @@ export function fileChange(base: string | null, head: string): FileChange {
       for (let i = 1; i <= n; i++) change.added.add(headLine + i);
       headLine += n;
     } else if (part.removed) {
-      change.deletions.push({ afterHeadLine: headLine, baseStart: baseLine + 1, baseEnd: baseLine + n, firstRemoved: part.value.split("\n")[0] ?? "" });
+      const code = part.value.split("\n").find((l) => l.trim() && !/^\s*(\/\/|\/\*|\*)/.test(l)) ?? "";
+      change.deletions.push({ afterHeadLine: headLine, baseStart: baseLine + 1, baseEnd: baseLine + n, firstRemoved: code });
       baseLine += n;
     } else {
       headLine += n;

@@ -1,8 +1,8 @@
 # mobile-pr-reviewer
 
-Reviews React Native and Swift pull requests for five mobile bug classes that linters miss, and publishes how accurate it is.
+Reviews React Native and Swift pull requests for four mobile bug classes that linters miss, and publishes how accurate it is.
 
-> **Status, 13 November 2026:** the pipeline, the evaluation harness and the GitHub Action are built and tested: 91 keyless tests, development runs, and real-code runs. **There are no published accuracy numbers yet.** The frozen test set is written by a person and has not been run. The numbers below are development and first-round real-code numbers, labelled as such.
+> **Status, 13 November 2026:** the pipeline, the evaluation harness and the GitHub Action are built and tested: 119 keyless tests, development runs, and real-code runs. **There are no published accuracy numbers yet.** The frozen test set is written by a person and has not been run. The numbers below are development and first-round real-code numbers, labelled as such.
 
 ## What it will report
 
@@ -78,7 +78,7 @@ On 107 commits from five private apps (950 files, some commits truncated), C3 po
 - **The true one** was an old retain cycle in a construct the commit touched.
 - **The other** was arguable, and led to a rule refinement.
 
-It found 24 of 24 bugs injected into real files, with no other findings in them. Those injections are blatant: B0, which has no criteria, found them all too. The [summary](results/realworld-summary.md) has the details and the caveats: one AI labeller, a tuning window, and very low yield.
+It found 24 of 24 bugs injected into real files, with no other findings in them. Those injections are blatant: B0, which has no criteria, found all 12 Swift ones too (it was not run on the React Native ones). The [summary](results/realworld-summary.md) has the details and the caveats: one AI labeller, a tuning window, and very low yield.
 
 ## Prior art
 

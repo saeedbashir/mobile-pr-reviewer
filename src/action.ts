@@ -11,9 +11,12 @@ import {
   fingerprint,
   GitHub,
   LAST_MARKER,
+  PENDING_MARKER,
   placementCandidates,
   readFingerprints,
   readLastReviewed,
+  readPending,
+  shownPath,
   SUMMARY_MARKER,
   suppressed,
   type Fetch,
@@ -124,10 +127,27 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     };
     // Default from the decision rule on the development set (README); change with `config`.
     const config = input(env, "config", "B1");
-    if (!isConfigId(config)) return neutral(`Unknown configuration ${config}.`);
-    const minSeverity = input(env, "min_severity", "low") as "low" | "medium" | "high";
-    const cap = Number(input(env, "comment_cap", "10"));
-    const maxFiles = Number(input(env, "max_files", "40"));
+    if (!isConfigId(config)) return neutral(`Invalid input: config "${config}" is not one of B0, B1, C1, B1V, C2, C3.`);
+    const minSeverity = input(env, "min_severity", "low");
+    if (minSeverity !== "low" && minSeverity !== "medium" && minSeverity !== "high") {
+      return neutral(`Invalid input: min_severity "${minSeverity}" must be low, medium or high.`);
+    }
+    // Numeric inputs are validated: a typo must not silently remove a limit.
+    const count = (name: string, fallback: string): number | string => {
+      const raw = input(env, name, fallback).trim();
+      return /^\d+$/.test(raw) ? Number(raw) : `Invalid input: ${name} "${raw}" must be a whole number.`;
+    };
+    const numbers = {
+      cap: count("comment_cap", "10"),
+      maxFiles: count("max_files", "40"),
+      maxRunTokens: count("max_run_tokens", "1000000"),
+      timeoutMs: count("timeout_ms", "600000"),
+    };
+    const bad = Object.values(numbers).find((v) => typeof v === "string");
+    if (typeof bad === "string") return neutral(bad);
+    const { cap, maxFiles, maxRunTokens, timeoutMs } = numbers as Record<keyof typeof numbers, number>;
+    const budgetPerCall = Number(input(env, "max_budget_usd_per_call", "1"));
+    if (!Number.isFinite(budgetPerCall) || budgetPerCall <= 0) return neutral("Invalid input: max_budget_usd_per_call must be a positive number.");
     const dryRun = input(env, "dry_run", "false") === "true";
 
     const base = git(["merge-base", pr.base.sha, headSha]).trim();
@@ -138,11 +158,14 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       .filter((p) => !p[0]!.startsWith("D"))
       .map((p) => ({ status: p[0]!, oldPath: p[1]!, path: p[0]!.startsWith("R") ? p[2]! : p[1]! }));
 
-    // Re-review on push: only files changed since the last fully reviewed commit,
-    // unless that commit is gone (force-push) or there is no summary of ours yet.
+    // Re-review on push: files changed since the last review, plus files the last
+    // review left pending (over the cap, failed, or with findings held back). If
+    // the last-reviewed commit is gone (force-push), or there is no summary of
+    // ours yet, everything is reviewed.
     const ours = (await gh.issueComments(pr.number)).filter((c) => c.login === bot);
-    const previousSummary = ours.find((c) => c.body.includes(SUMMARY_MARKER))?.body ?? "";
+    const previousSummary = ours.find((c) => c.body.startsWith(SUMMARY_MARKER))?.body ?? "";
     const last = readLastReviewed(previousSummary);
+    const carried = new Set(readPending(previousSummary));
     let sinceLast: Set<string> | null = null;
     if (last) {
       try {
@@ -154,11 +177,11 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     }
 
     const notReviewed: string[] = [];
-    let overCap = false;
+    const pending = new Set<string>();
     const candidates: { path: string; oldPath: string; status: string; head: string }[] = [];
     for (const f of prFiles) {
       if (!languageOf(f.path) || !rulesFor(f.path).some((r) => rules.includes(r))) continue;
-      if (sinceLast && !sinceLast.has(f.path)) continue;
+      if (sinceLast && !sinceLast.has(f.path) && !carried.has(f.path)) continue;
       const head = show(headSha, f.path);
       if (head === null) continue;
       const why = skipReason(f.path, Buffer.byteLength(head));
@@ -172,8 +195,8 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     const files: CaseFile[] = [];
     for (const f of candidates) {
       if (files.length >= maxFiles) {
-        notReviewed.push(`${f.path} (over the ${maxFiles}-file cap)`);
-        overCap = true;
+        notReviewed.push(`${f.path} (over the ${maxFiles}-file cap; reviewed on a later push)`);
+        pending.add(f.path);
         continue;
       }
       const baseText = f.status.startsWith("A") ? null : show(base, f.oldPath);
@@ -183,19 +206,25 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       files.push({ path: f.path, base: baseText, head: f.head, change, language, parsed: await ParsedFile.parse(f.head, language) });
     }
 
+    // Our earlier inline comments: the deduplication state (plan section 4).
+    const ourInline = (await gh.reviewComments(pr.number)).filter((c) => c.login === bot);
+    const fpOf = (body: string) => body.match(/<!-- mpr:fp=([0-9a-f]{16}) -->/)?.[1];
+    const already = readFingerprints(ourInline.map((c) => c.body));
+
     if (files.length === 0 && sinceLast) {
-      // Nothing new to review. Keep the earlier summary as it is, and keep the check
-      // neutral, since earlier findings may still stand.
+      // Nothing new to review. Keep the earlier summary as it is; the check is
+      // neutral if any earlier comment of ours may still stand.
       const summary = "mobile-pr-reviewer: no source changes since the last review. The earlier summary still applies.";
-      await gh.checkRun(headSha, "neutral", "No new changes to review", summary);
+      await gh.checkRun(headSha, ourInline.length || carried.size ? "neutral" : "success", "No new changes to review", summary);
       await jobSummary(env, summary);
       return { outcome: "reviewed", posted: 0, summary };
     }
 
     const byPath = new Map(files.map((f) => [f.path, f as PostFile]));
-    // Deduplication state lives only in our own inline comments (plan section 4).
-    const ourInline = (await gh.reviewComments(pr.number)).filter((c) => c.login === bot);
-    const already = readFingerprints(ourInline.map((c) => c.body));
+    const keep = (f: ModelFinding) => {
+      const file = byPath.get(f.file);
+      return !!file && atLeast(f, minSeverity) && !suppressed(f, file) && !already.has(fingerprint(f, file));
+    };
     // Every fingerprint this run saw again, posted or not, to tell which earlier findings are gone.
     const detected = new Set<string>();
     const note = (fs: ModelFinding[]) => {
@@ -204,14 +233,11 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
         if (file) detected.add(fingerprint(f, file));
       }
     };
-    const keep = (f: ModelFinding) => {
-      const file = byPath.get(f.file);
-      return !!file && atLeast(f, minSeverity) && !suppressed(f, file) && !already.has(fingerprint(f, file));
-    };
 
     let findings: ModelFinding[] = [];
     let preExisting = 0;
     let partialReason = "";
+    let reviewedInFull = new Set(files.map((f) => f.path));
     const usage: Record<string, ModelUsage> = {};
     if (files.length) {
       const c = { id: `pr-${pr.number}`, set: "dev", meta: { kind: "clean", rule: null, expected: [], lookalikes: [] }, files } as unknown as Case;
@@ -219,13 +245,14 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
         mode,
         model: input(env, "model", "claude-sonnet-5-5"),
         effort: input(env, "effort", "medium"),
-        maxBudgetUsdPerCall: Number(input(env, "max_budget_usd_per_call", "1")),
-        timeoutMs: Number(input(env, "timeout_ms", "600000")),
+        maxBudgetUsdPerCall: budgetPerCall,
+        timeoutMs,
         rulesDir: join(ROOT, "rules"),
         rules,
         runner: deps.runner,
         innerConcurrency: 4,
-        tokenBudget: { limit: Number(input(env, "max_run_tokens", "1000000")), used: 0 },
+        tokenBudget: { limit: maxRunTokens, used: 0 },
+        keepPartial: true,
         // Filter and deduplicate before verification, so nothing is paid for and then discarded.
         beforeVerify: (fs) => {
           note(fs);
@@ -236,25 +263,40 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       if (!outcome.ok) {
         if (outcome.failure === "budget-exceeded" || outcome.failure === "token-budget") {
           partialReason = "the review stopped at its spend limit before any result came back";
+          reviewedInFull = new Set();
+          for (const f of files) pending.add(f.path);
         } else {
           return neutral(`The review could not complete (${outcome.failure}). Nothing was posted; the check is neutral and does not block merging.`);
         }
+      } else {
+        if (outcome.partial) {
+          const parts = [];
+          if (outcome.partial.failedFiles.length) parts.push(`${outcome.partial.failedFiles.length} file(s) could not be reviewed`);
+          if (outcome.partial.verifierFailures) parts.push(`${outcome.partial.verifierFailures} finding(s) could not be verified and were not posted`);
+          if (outcome.partial.budgetExhausted) parts.push("the token budget ran out");
+          partialReason = parts.join("; ");
+          for (const f of outcome.partial.failedFiles) {
+            notReviewed.push(`${f} (the review call failed; reviewed again on the next push)`);
+            pending.add(f);
+            reviewedInFull.delete(f);
+          }
+          if (outcome.partial.verifierFailures) {
+            // Which finding failed verification is not tracked per file, so every reviewed file is reviewed again.
+            for (const f of files) pending.add(f.path);
+            reviewedInFull = new Set();
+          }
+        }
+        findings = outcome.findings.filter(keep);
+        preExisting = outcome.preExisting.length;
+        note(outcome.preExisting);
       }
-      if (outcome.partial) {
-        const parts = [];
-        if (outcome.partial.failedFiles.length) parts.push(`${outcome.partial.failedFiles.length} file(s) could not be reviewed`);
-        if (outcome.partial.verifierFailures) parts.push(`${outcome.partial.verifierFailures} finding(s) could not be verified and were not posted`);
-        if (outcome.partial.budgetExhausted) parts.push("the token budget ran out");
-        partialReason = parts.join("; ");
-        for (const f of outcome.partial.failedFiles) notReviewed.push(`${f} (the review call failed)`);
-      }
-      findings = outcome.findings.filter(keep);
-      preExisting = outcome.preExisting.length;
-      note(outcome.preExisting);
-      for (const f of outcome.partial?.failedFiles ?? []) byPath.delete(f);
     }
 
-    const ready = findings.map((f) => ({ f, fp: fingerprint(f, byPath.get(f.file)!) }));
+    // One comment per fingerprint, also within a run.
+    const seen = new Set<string>();
+    const ready = findings
+      .map((f) => ({ f, fp: fingerprint(f, byPath.get(f.file)!) }))
+      .filter(({ fp }) => (seen.has(fp) ? false : (seen.add(fp), true)));
     const toPost = dryRun ? [] : ready.slice(0, cap);
     const inSummary = dryRun ? [...ready] : ready.slice(cap);
     let posted = 0;
@@ -263,39 +305,51 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       if (where) posted++;
       else inSummary.push(item);
     }
+    // Files with findings held back are reviewed again next time, so the findings are not lost.
+    for (const { f } of inSummary) pending.add(f.file);
 
-    // Move the last-reviewed marker only when every file was reviewed in full;
-    // otherwise keep the previous one, so the next push reviews what was missed.
-    const complete = !partialReason && !overCap;
-    const marker = complete ? LAST_MARKER(headSha) : last && sinceLast ? LAST_MARKER(last) : "";
-    // Plan section 4: list earlier findings no longer detected. Only files this
-    // run reviewed in full count; their threads are not resolved automatically.
+    // Plan section 4: earlier findings no longer detected. Only files this run
+    // reviewed in full count; their threads are not resolved automatically.
     const gone = ourInline
-      .filter((c) => byPath.has(c.path) && !partialReason.includes("token budget"))
-      .map((c) => ({ path: c.path, fp: c.body.match(/<!-- mpr:fp=([0-9a-f]{16}) -->/)?.[1], rule: c.body.match(/\*\*([A-Z][A-Z0-9-]+)\*\*/)?.[1] ?? "a finding" }))
+      .filter((c) => reviewedInFull.has(c.path))
+      .map((c) => ({ path: c.path, fp: fpOf(c.body), rule: c.body.match(/\*\*([A-Z][A-Z0-9-]+)\*\*/)?.[1] ?? "a finding" }))
       .filter((c) => c.fp && !detected.has(c.fp));
+    const goneFps = new Set(gone.map((g) => g.fp));
+    // Earlier comments that may still stand: re-detected, or on a file not reviewed in full now.
+    const standing = ourInline.filter((c) => fpOf(c.body) && !goneFps.has(fpOf(c.body)));
+
+    // The last-reviewed commit moves to the head unless the whole review failed;
+    // anything this run could not finish is carried forward as pending.
+    for (const p of carried) if (!reviewedInFull.has(p) && prFiles.some((f) => f.path === p)) pending.add(p);
+    const moved = !(partialReason && reviewedInFull.size === 0 && files.length > 0);
+    const marker = moved ? LAST_MARKER(headSha) : last && sinceLast ? LAST_MARKER(last) : "";
+    const clean = !partialReason && pending.size === 0 && ready.length === 0 && standing.length === 0;
+    const conclusion = clean ? "success" : "neutral";
     const cost = costFromUsage(usage);
     const summary = [
       SUMMARY_MARKER,
       marker,
+      PENDING_MARKER([...pending].sort()),
       "### mobile-pr-reviewer",
       "",
-      `${files.length} file(s) reviewed${sinceLast ? " (changed since the last review)" : ""} with ${config}; ${posted} new comment(s)${dryRun ? " (dry run: nothing posted inline)" : ""}.`,
+      `${files.length} file(s) reviewed${sinceLast ? " (changed since the last review, or left pending by it)" : ""} with ${config}; ${posted} new comment(s)${dryRun ? " (dry run: nothing posted inline)" : ""}.`,
       preExisting ? `${preExisting} finding(s) in code this pull request did not change were not posted.` : "",
-      partialReason ? `**Partial:** ${partialReason}. The next push reviews the missed files again.` : "",
-      // No fingerprints here: the summary holds no deduplication state.
-      inSummary.length ? `\nNot posted inline:\n${inSummary.map(({ f }) => `- ${f.rule_id} at \`${f.file}:${f.line_start}\``).join("\n")}` : "",
-      notReviewed.length ? `\nNot reviewed:\n${notReviewed.map((n) => `- \`${n}\``).join("\n")}` : "",
+      partialReason ? `**Partial:** ${partialReason}. Those files are reviewed again on the next push.` : "",
+      inSummary.length ? `\nNot posted inline:\n${inSummary.map(({ f }) => `- ${f.rule_id} at \`${shownPath(f.file)}:${f.line_start}\``).join("\n")}` : "",
+      notReviewed.length ? `\nNot reviewed:\n${notReviewed.map((n) => `- \`${shownPath(n)}\``).join("\n")}` : "",
       gone.length
-        ? `\nEarlier findings no longer detected (their comments are left open for a person to resolve):\n${gone.map((g) => `- ${g.rule} in \`${g.path}\``).join("\n")}`
+        ? `\nEarlier findings no longer detected (their comments are left open for a person to resolve):\n${gone.map((g) => `- ${g.rule} in \`${shownPath(g.path)}\``).join("\n")}`
         : "",
-      `\n<sub>API-equivalent cost ${cost.usd.toFixed(3)} USD. The check is neutral and never blocks merging.</sub>`,
+      `\n<sub>API-equivalent cost ${cost.usd.toFixed(3)} USD. The check is ${conclusion === "success" ? "green: nothing to report" : "neutral"}; it never blocks merging.</sub>`,
     ]
       .filter(Boolean)
       .join("\n");
-    await gh.upsertSummary(pr.number, summary, bot);
-    const clean = complete && findings.length === 0 && inSummary.length === 0;
-    await gh.checkRun(headSha, clean ? "success" : "neutral", partialReason ? "Partial review" : `${findings.length} finding(s)`, summary);
+    const author = await gh.upsertSummary(pr.number, summary, bot);
+    if (author && author !== bot) {
+      // Markers are trusted only from `bot_login`; a different author means they would all be ignored next time.
+      await jobSummary(env, `Warning: comments are posted as "${author}" but bot_login is "${bot}". Set bot_login to "${author}", or deduplication and re-review will not work.`);
+    }
+    await gh.checkRun(headSha, conclusion, partialReason ? "Partial review" : `${ready.length} finding(s)`, summary);
     await jobSummary(env, summary);
     return { outcome: partialReason ? "partial" : "reviewed", posted, summary };
   } catch (e) {

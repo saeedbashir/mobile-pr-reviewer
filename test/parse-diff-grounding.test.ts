@@ -270,3 +270,29 @@ describe("verifier quotes", () => {
     expect(quotedLinesInFile("doSomethingElseEntirely()", FILE, { line_start: 3, line_end: 3 })).toBe(false);
   });
 });
+
+describe("whole-case removals that start with a blank or comment line", () => {
+  const SWIFT = `final class O {
+    func f(_ s: S) {
+        switch s {
+        case .a:
+            a()
+        // legacy
+        case .b:
+            b()
+        default:
+            break
+        }
+    }
+}
+`;
+  it("clamps a case before a comment that precedes the next case, and ignores a removal of a whole commented case", async () => {
+    const parsed = await ParsedFile.parse(SWIFT, "swift");
+    expect(parsed.constructAt(5)).toMatchObject({ kind: "switch_entry", startLine: 4, endLine: 5 });
+    const removed = SWIFT.replace("        // legacy\n        case .b:\n            b()\n", "");
+    expect(keepFinding(await ParsedFile.parse(removed, "swift"), fileChange(SWIFT, removed), 5)).toBe(false);
+    const blank = SWIFT.replace("        case .a:\n            a()\n", "        case .a:\n            a()\n\n");
+    const removedBlank = blank.replace("\n        // legacy\n        case .b:\n            b()\n", "\n");
+    expect(keepFinding(await ParsedFile.parse(removedBlank, "swift"), fileChange(blank, removedBlank), 5)).toBe(false);
+  });
+});

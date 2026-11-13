@@ -176,7 +176,7 @@ Tests: 91, all passing without a key.
   - 2 findings were posted. The true one is an old retain cycle in a construct the commit touched, the change filter's stated cost, not a bug caught as it was introduced. The other was arguable, and led to a rule refinement.
   - The verifier rejected 2 more, rightly.
   - See `results/realworld-summary.md`.
-- **Injected bugs.** 24 of 24 found in real files, with no other findings in those files. They are blatant and templated, and B0 found them too.
+- **Injected bugs.** 24 of 24 found in real files, with no other findings in those files. They are blatant and templated; B0 found all 12 Swift ones too (it was not run on the React Native ones).
 
 ### Claude Code features used
 
@@ -212,7 +212,7 @@ A fresh independent reviewer checked the second session's work. Its main finding
 - **Documents overclaimed** in three places, all corrected:
   - the true real-code finding is an old bug in a touched construct;
   - most development numbers were not committed;
-  - the injected bugs are blatant, and B0 found them too.
+  - the injected bugs are blatant, and B0 found the 12 Swift ones too.
 - **A commit message described a client app's implementation.** It was reworded before any push.
 
 Tests: 107, all passing without a key.
@@ -233,3 +233,23 @@ Not done, and stated in the plan's status:
 - **Earlier findings no longer detected.** These are now listed in the summary, for files the run reviewed in full. Their comments are left open for a person.
 
 Tests: 110, all passing without a key.
+
+## 13 November 2026, fourth review and fixes
+
+A fourth independent review confirmed most earlier fixes and found the following, now fixed:
+
+- **A review that never ran listed every earlier finding as "no longer detected".** The list is now computed only from files reviewed in full.
+- **The check turned green while our earlier findings still stood.** It is green now only when nothing new was found, nothing is pending, and no earlier comment of ours may still stand.
+- **A finding held back by the comment cap could vanish on an incremental push.** It also cost a full review of the top 40 files on every push over the file cap. Files over the cap, files whose review failed, and files with held-back findings are now carried in the summary as pending (encoded, so a path cannot break out), and reviewed again on the next push. The last-reviewed commit moves to the head unless the whole review failed.
+- **The evaluation scored partial outcomes as complete and never retried them,** which would have biased the frozen run against C2 and C3. A partial outcome is now a failed, retryable attempt, unless the caller (the Action) asks to keep it.
+- **A credential mismatch in any one call** now fails the whole run.
+- **Two findings of one rule in one construct were both posted.** Deduplication now also applies within a run.
+- **Invalid inputs** (a non-numeric cap, budget or file limit, or a severity in the wrong case) silently removed limits or dropped findings. They now end neutral with a message.
+- **Rate limits.** `Retry-After` and `x-ratelimit-reset` are honoured, with a 60-second cap. A POST that failed with 5xx is not repeated. A refused check is reported.
+- **Suggestion fences** nested in quotes or lists are rewritten. Paths in the summary are escaped, and markers count only directly after the summary marker.
+- **Switch cases.** A case is clamped before a comment or blank line that precedes the next case, and a removed whole case starting with a comment no longer counts as an edit to the case above.
+- **`bot_login`.** When GitHub records a different author for the summary, the job summary says what to set it to.
+- **Build.** `esbuild` is pinned as a dev dependency, and `tsx` is no longer a runtime dependency.
+- **Documents.** B0 was run only on the 12 Swift injections; there are four bug classes, not five; the truncation counts are now precise; the plan's sections 1, 3, 4, 5, 7 and 14 are reconciled with decisions 14, 15 and 18.
+
+Tests: 119, all passing without a key.

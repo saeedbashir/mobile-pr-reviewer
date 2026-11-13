@@ -53,6 +53,12 @@ export interface RunSettings {
    * to verify them (plan section 4: filter, deduplicate, then verify).
    */
   beforeVerify?: (findings: ModelFinding[]) => ModelFinding[];
+  /**
+   * The Action posts what a partial review did verify. The evaluation must not:
+   * a partial outcome scored as complete would count the failed file's bugs as
+   * misses. Without this, a partial outcome is returned as a failed attempt.
+   */
+  keepPartial?: boolean;
 }
 
 export interface CallRecord {
@@ -148,6 +154,8 @@ async function mapLimit<T, R>(items: T[], limit: number, job: (item: T) => Promi
 /** Shared call plumbing for one case: a temp folder for prompt files and a log of every call. */
 class CallLog {
   readonly calls: CallRecord[] = [];
+  /** Set when any call ran under the wrong credential: the whole run is then a failure. */
+  authMismatch = false;
   private constructor(readonly dir: string, private readonly s: RunSettings) {}
   static async open(s: RunSettings) {
     return new CallLog(await mkdtemp(join(tmpdir(), "mpr-eval-")), s);
@@ -175,6 +183,7 @@ class CallLog {
     );
     this.calls.push(toRecord(r));
     if (budget) budget.used += allTokens(r.usage);
+    if (!r.ok && r.failure === "auth-mismatch") this.authMismatch = true;
     return r.ok ? { output: r.output } : { failure: r.failure, error: `${r.failure}: ${r.reason}` };
   }
 }
@@ -334,6 +343,19 @@ export async function runConfig(config: ConfigId, c: Case, repeat: number, attem
           budgetExhausted: (outcome.partial?.budgetExhausted ?? false) || (s.tokenBudget ? s.tokenBudget.used >= s.tokenBudget.limit : false),
         };
       }
+    }
+    if (log.authMismatch) {
+      // Every call shares one environment, so a wrong credential anywhere taints the run.
+      outcome.ok = false;
+      outcome.failure = "auth-mismatch";
+      outcome.reason = "a call ran under a credential that does not match the mode";
+      return finish();
+    }
+    if (outcome.partial && !s.keepPartial) {
+      outcome.ok = false;
+      outcome.failure = "partial";
+      outcome.reason = `partial: ${outcome.partial.failedFiles.length} file(s) failed, ${outcome.partial.verifierFailures} verifier call(s) failed`;
+      return finish();
     }
     outcome.ok = true;
     return finish();
