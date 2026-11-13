@@ -1,0 +1,183 @@
+/**
+ * Milestone 0 yield spike, part 2: run configuration B0 (rule ids and one-line
+ * names, no criteria) over the pull requests from spike-fetch, and count
+ * findings per rule in constructs each pull request changed.
+ *
+ * These are unlabelled model findings with no criteria, so the counts are an
+ * upper bound on true findings: they say whether 20 findings per rule is
+ * reachable at all, not how many are real (plan sections 7 and 9).
+ *
+ * Usage:
+ *   MPR_AUTH_MODE=subscription npm run spike:yield -- --repo openedx/openedx-app-ios [--limit 50] [--at merged|opening]
+ * Writes eval/realworld/<owner>__<name>/spike-yield-<at>.json with rule, file and
+ * line numbers only. Raw outputs and fetched source stay in the git-ignored cache.
+ */
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { parseAuthMode } from "../src/claude.js";
+import { fileChange, isChanged } from "../src/diff.js";
+import { ParsedFile } from "../src/parse.js";
+import { languageOf, rulesFor, skipReason } from "../src/rules.js";
+import { RULE_IDS, type RuleId } from "../src/schema.js";
+import type { Case, CaseFile } from "../eval/cases.js";
+import { runSingleCall, type Outcome } from "../eval/configs.js";
+import { fileAt, ghJson } from "./github.js";
+
+const arg = (n: string, d?: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : d);
+const repo = arg("repo")!;
+const limit = Number(arg("limit", "50"));
+const at = arg("at", "merged") as "merged" | "opening";
+const concurrency = Number(arg("concurrency", "3"));
+const MAX_FILES = 40;
+const MAX_CHARS = 300_000;
+
+const dir = join(process.cwd(), "eval", "realworld", repo.replace("/", "__"));
+const cacheDir = join(process.cwd(), "eval", "realworld", "cache");
+const { prs } = JSON.parse(await readFile(join(dir, "spike-prs.json"), "utf8")) as {
+  prs: { number: number; merged_head: string; base_ref: string; opening_commit: string | null; opening_fetchable: boolean }[];
+};
+
+interface Compare {
+  merge_base_commit: { sha: string };
+  files?: { filename: string; status: string; previous_filename?: string }[];
+}
+
+async function buildCase(pr: (typeof prs)[number], sha: string): Promise<{ c: Case | null; skipped: string[]; truncated: boolean }> {
+  const cmp = await ghJson<Compare>([`repos/${repo}/compare/${pr.base_ref}...${sha}`]);
+  const files: CaseFile[] = [];
+  const skipped: string[] = [];
+  let chars = 0;
+  let truncated = false;
+  for (const f of cmp.files ?? []) {
+    if (f.status === "removed" || !languageOf(f.filename) || skipReason(f.filename, 0) !== null) continue;
+    if (files.length >= MAX_FILES) {
+      truncated = true;
+      skipped.push(f.filename);
+      continue;
+    }
+    const head = await fileAt(cacheDir, repo, sha, f.filename);
+    if (head === null || skipReason(f.filename, Buffer.byteLength(head)) !== null || chars + head.length > MAX_CHARS) {
+      skipped.push(f.filename);
+      if (head !== null && chars + head.length > MAX_CHARS) truncated = true;
+      continue;
+    }
+    const basePath = f.status === "added" ? null : (f.previous_filename ?? f.filename);
+    const base = basePath ? await fileAt(cacheDir, repo, cmp.merge_base_commit.sha, basePath) : null;
+    const change = fileChange(base, head);
+    if (!isChanged(change)) continue;
+    const language = languageOf(f.filename)!;
+    files.push({ path: f.filename, base, head, change, language, parsed: await ParsedFile.parse(head, language) });
+    chars += head.length;
+  }
+  if (!files.length) return { c: null, skipped, truncated };
+  const meta = { kind: "clean", rule: null, expected: [], lookalikes: [] } as unknown as Case["meta"];
+  return { c: { id: `${repo}#${pr.number}@${at}`, set: "dev", meta, files }, skipped, truncated };
+}
+
+const mode = parseAuthMode(process.env.MPR_AUTH_MODE);
+const model = process.env.MPR_MODEL || "claude-sonnet-5-5";
+const effort = process.env.MPR_EFFORT || "medium";
+const rows: Record<string, unknown>[] = [];
+const queue = prs.slice(0, limit);
+let next = 0;
+await Promise.all(
+  Array.from({ length: concurrency }, async () => {
+    while (next < queue.length) {
+      const pr = queue[next++]!;
+      const sha = at === "merged" ? pr.merged_head : pr.opening_fetchable ? pr.opening_commit : null;
+      if (!sha) {
+        rows.push({ number: pr.number, skipped: "no recoverable opening commit" });
+        continue;
+      }
+      try {
+        const { c, skipped, truncated } = await buildCase(pr, sha);
+        if (!c) {
+          rows.push({ number: pr.number, sha, skipped: "no reviewable source files", files_skipped: skipped.length });
+          continue;
+        }
+        const rules = RULE_IDS.filter((r) => c.files.some((f) => rulesFor(f.path).includes(r)));
+        const { outcome, raw } = await runSingleCall("B0", c, 1, 1, {
+          mode,
+          model,
+          effort,
+          maxBudgetUsdPerCall: 2,
+          timeoutMs: 900_000,
+          rulesDir: "",
+          rules,
+        });
+        const rawDir = join(cacheDir, "raw", repo.replace("/", "__"), `${pr.number}-${at}`);
+        await mkdir(rawDir, { recursive: true });
+        await Promise.all(raw.map((r, i) => writeFile(join(rawDir, `call${i + 1}.json`), r)));
+        const strip = (fs: Outcome["findings"]) => fs.map((f) => ({ rule: f.rule_id, file: f.file, line_start: f.line_start, line_end: f.line_end, pattern: f.detected_pattern }));
+        rows.push({
+          number: pr.number,
+          sha,
+          files_reviewed: c.files.length,
+          files_skipped: skipped.length,
+          truncated,
+          ok: outcome.ok,
+          failure: outcome.failure,
+          findings_in_changed_constructs: strip(outcome.findings),
+          findings_pre_existing: strip(outcome.preExisting),
+          dropped_by_grounding: outcome.droppedGrounding.length,
+          cost_usd_reported: outcome.costUsd,
+          duration_ms: outcome.durationMs,
+          tokens: outcome.calls.map((x) => x.usage),
+        });
+        console.error(`#${pr.number}: ${outcome.ok ? `${outcome.findings.length} in changed constructs, ${outcome.preExisting.length} pre-existing` : `failed ${outcome.failure}`}`);
+      } catch (e) {
+        rows.push({ number: pr.number, sha, error: String(e).slice(0, 300) });
+        console.error(`#${pr.number}: error ${String(e).slice(0, 120)}`);
+      }
+    }
+  }),
+);
+
+rows.sort((a, b) => (b.number as number) - (a.number as number));
+const reviewed = rows.filter((r) => r.ok === true);
+const perRule = Object.fromEntries(
+  RULE_IDS.map((rule: RuleId) => {
+    const changed = reviewed.reduce((n, r) => n + (r.findings_in_changed_constructs as { rule: string }[]).filter((f) => f.rule === rule).length, 0);
+    const pre = reviewed.reduce((n, r) => n + (r.findings_pre_existing as { rule: string }[]).filter((f) => f.rule === rule).length, 0);
+    const perPr = reviewed.length ? changed / reviewed.length : 0;
+    // With zero findings, the rule of three gives a 95% upper bound of 3/N per pull request.
+    const upper = changed === 0 && reviewed.length ? 3 / reviewed.length : null;
+    return [
+      rule,
+      {
+        in_changed_constructs: changed,
+        pre_existing: pre,
+        per_pull_request: perPr,
+        pull_requests_for_20: perPr ? Math.ceil(20 / perPr) : null,
+        pull_requests_for_20_at_least: upper ? Math.ceil(20 / upper) : null,
+      },
+    ];
+  }),
+);
+const summary = {
+  repo,
+  at,
+  model,
+  effort,
+  mode,
+  ran_at: new Date().toISOString(),
+  pull_requests_considered: queue.length,
+  reviewed: reviewed.length,
+  failed: rows.filter((r) => r.ok === false || r.error).length,
+  skipped: rows.filter((r) => r.skipped).length,
+  truncated: rows.filter((r) => r.truncated).length,
+  per_rule: perRule,
+  reported_cost_usd_total: reviewed.reduce((n, r) => n + (r.cost_usd_reported as number), 0),
+  input_tokens_total: reviewed.reduce(
+    (n, r) =>
+      n +
+      (r.tokens as Record<string, { inputTokens: number; cacheCreationInputTokens: number; cacheReadInputTokens: number }>[])
+        .flatMap((c) => Object.values(c))
+        .reduce((a, u) => a + u.inputTokens + u.cacheCreationInputTokens + u.cacheReadInputTokens, 0),
+    0,
+  ),
+  caution:
+    "Configuration B0 has no criteria and nothing here is labelled. Counts are an upper bound on true findings, useful only to judge whether 20 findings per rule is reachable. Reported cost uses the CLI's estimate, whose cost basis may be unknown for this model.",
+};
+await writeFile(join(dir, `spike-yield-${at}.json`), JSON.stringify({ summary, pull_requests: rows }, null, 2) + "\n");
+console.log(JSON.stringify(summary, null, 2));
