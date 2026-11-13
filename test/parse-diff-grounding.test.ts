@@ -122,6 +122,21 @@ describe("change filter for a listener whose callback spans lines", () => {
     expect(keepFinding(parsed, fileChange(BEFORE, after), 3)).toBe(true);
   });
 
+  it("does not count an unrelated edit elsewhere in the owning function", async () => {
+    const SINK = `final class Model {
+  init() {
+    pub.sink { v in
+      self.v = v
+    }.store(in: &bag)
+    a()
+  }
+}
+`;
+    const after = SINK.replace("    a()\n", "    a2()\n");
+    const parsed = await ParsedFile.parse(after, "swift");
+    expect(keepFinding(parsed, fileChange(SINK, after), 3)).toBe(false);
+  });
+
   it("still drops a finding inside the listener body when nothing there or around it changed", async () => {
     const after = BEFORE.replace("  return null;\n", "  return <View />;\n");
     const parsed = await ParsedFile.parse(after, "tsx");

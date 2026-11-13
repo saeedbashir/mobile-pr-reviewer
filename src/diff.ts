@@ -58,12 +58,27 @@ export function constructTouched(construct: Construct, change: FileChange): bool
 }
 
 /**
- * Stage 5: keep a finding when the pull request touched its construct or, for
- * a construct that starts on the finding's line, the code that owns it.
+ * Stage 5: keep a finding when the pull request touched its innermost
+ * construct (plan section 4).
+ *
+ * One extension, for removals only: when that construct starts on the
+ * finding's line (a closure the line creates), a line removed from the code
+ * that owns it also counts. That keeps a removed cleanup return in an effect
+ * whose listener callback spans lines, without counting every unrelated edit
+ * elsewhere in the enclosing function, which would report old bugs as new.
  * Shared by the pipeline and the scorer, so a rescore applies the current rule.
  */
 export function keepFinding(parsed: ParsedFile, change: FileChange, line: number): boolean {
-  return parsed.filterChain(line).some((c) => constructTouched(c, change));
+  const [inner, ...owners] = parsed.filterChain(line);
+  if (inner && constructTouched(inner, change)) return true;
+  // Pure removals only: an edited line is a removal followed by an addition at
+  // the same place, and an edit elsewhere in the owner must not count.
+  const removalsOnly: FileChange = {
+    ...change,
+    added: new Set(),
+    deletions: change.deletions.filter((d) => !change.added.has(d.afterHeadLine + 1)),
+  };
+  return owners.some((c) => constructTouched(c, removalsOnly));
 }
 
 /** Compact description for the prompt, e.g. "3-7, 12" and removals "after 20". */

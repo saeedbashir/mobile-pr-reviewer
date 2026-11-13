@@ -122,11 +122,21 @@ export interface ModelUsage {
   outputTokens: number;
   cacheReadInputTokens: number;
   cacheCreationInputTokens: number;
+  /**
+   * The part of cacheCreationInputTokens written with the one-hour cache, which
+   * is priced higher than the five-minute one. Taken from the result's usage
+   * split; 0 when the split is not reported.
+   */
+  cacheCreation1hInputTokens: number;
   costUSD: number;
   costBasis: string;
 }
 
-function readUsage(raw: unknown): Record<string, ModelUsage> {
+function readUsage(raw: unknown, split?: unknown): Record<string, ModelUsage> {
+  const s = (split ?? {}) as { ephemeral_1h_input_tokens?: number; ephemeral_5m_input_tokens?: number };
+  const h1 = s.ephemeral_1h_input_tokens ?? 0;
+  const m5 = s.ephemeral_5m_input_tokens ?? 0;
+  const share1h = h1 + m5 > 0 ? h1 / (h1 + m5) : 0;
   const out: Record<string, ModelUsage> = {};
   if (!raw || typeof raw !== "object") return out;
   for (const [model, u] of Object.entries(raw as Record<string, Record<string, unknown>>)) {
@@ -136,6 +146,7 @@ function readUsage(raw: unknown): Record<string, ModelUsage> {
       outputTokens: n("outputTokens"),
       cacheReadInputTokens: n("cacheReadInputTokens"),
       cacheCreationInputTokens: n("cacheCreationInputTokens"),
+      cacheCreation1hInputTokens: Math.round(n("cacheCreationInputTokens") * share1h),
       costUSD: n("costUSD"),
       costBasis: typeof u?.costBasis === "string" ? u.costBasis : "unreported",
     };
@@ -156,6 +167,7 @@ export const EXPECTED_KEY_SOURCE: Record<AuthMode, string> = {
 export type FailureKind =
   | "spawn-error"
   | "auth-mismatch"
+  | "no-init"
   | "timeout"
   | "no-result"
   | "budget-exceeded"
@@ -217,11 +229,7 @@ export function apiKeySourceOf(stdout: string): string | null {
 }
 
 /** Failures that would repeat on retry: the harness records them and moves on. */
-export const NON_RETRYABLE: ReadonlySet<FailureKind> = new Set<FailureKind>([
-  "budget-exceeded",
-  "structured-output-retries-exhausted",
-  "auth-mismatch",
-]);
+export const NON_RETRYABLE: ReadonlySet<FailureKind> = new Set<FailureKind>(["budget-exceeded", "auth-mismatch"]);
 
 /** Turns CLI stdout into a CallResult. Pure, so recorded outputs can be replayed in tests. */
 export function interpret(
@@ -241,8 +249,17 @@ export function interpret(
   if (meta.spawnError) return { ...base, ok: false, failure: "spawn-error", reason: meta.spawnError };
   if (meta.timedOut) return { ...base, ok: false, failure: "timeout", reason: `killed after ${meta.wallMs} ms` };
 
+  const r = parseResult(stdout);
+  if (!r) {
+    return { ...base, ok: false, failure: "no-result", reason: `no result object (exit ${meta.exitCode})` };
+  }
   const expected = EXPECTED_KEY_SOURCE[meta.mode];
-  if (base.apiKeySource !== null && base.apiKeySource !== expected) {
+  if (base.apiKeySource === null) {
+    // stream-json with --verbose always starts with an init event; without it
+    // the credential used is unknown, so the result is not used.
+    return { ...base, ok: false, failure: "no-init", reason: "no init event, so the credential used is unknown" };
+  }
+  if (base.apiKeySource !== expected) {
     return {
       ...base,
       ok: false,
@@ -250,16 +267,12 @@ export function interpret(
       reason: `the CLI used credential source "${base.apiKeySource}" in ${meta.mode} mode; expected "${expected}"`,
     };
   }
-  const r = parseResult(stdout);
-  if (!r) {
-    return { ...base, ok: false, failure: "no-result", reason: `no result object (exit ${meta.exitCode})` };
-  }
   const common: Common = {
     ...base,
     costUsd: typeof r.total_cost_usd === "number" ? r.total_cost_usd : 0,
     durationMs: typeof r.duration_ms === "number" ? r.duration_ms : meta.wallMs,
     numTurns: typeof r.num_turns === "number" ? r.num_turns : null,
-    usage: readUsage(r.modelUsage),
+    usage: readUsage(r.modelUsage, (r.usage as { cache_creation?: unknown } | undefined)?.cache_creation),
   };
   const subtype = String(r.subtype ?? "");
   if (subtype === "error_max_budget_usd") {

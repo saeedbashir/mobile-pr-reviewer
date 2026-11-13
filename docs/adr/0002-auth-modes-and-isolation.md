@@ -23,7 +23,11 @@ Three facts constrain the design:
 
 1. **The mode is an explicit input**, `api-key` or `subscription`, and never inferred.
 2. **The child process gets an allowlisted environment.** It contains basic process variables, proxy and certificate settings, and only the credential the mode needs. `GITHUB_TOKEN` never reaches it, and in subscription mode no API key or auth token does either.
-3. **The credential actually used is checked on every call.** The CLI runs with `--output-format stream-json --verbose`, because only its init event reports `apiKeySource`. Every call must report `ANTHROPIC_API_KEY` in api-key mode and `none` in subscription mode, or it fails as `auth-mismatch`. The source is recorded with each call.
+3. **The credential actually used is checked on every call.** The CLI runs with `--output-format stream-json --verbose`, because only its init event reports `apiKeySource`.
+   - A call with no init event fails as `no-init`.
+   - A call whose source does not match the mode fails as `auth-mismatch`. The expected values are `ANTHROPIC_API_KEY` in api-key mode and `none` in subscription mode.
+   - The source is recorded with each call.
+   - **Only `none` with a local subscription login has been observed.** `ANTHROPIC_API_KEY` under `--bare`, and `none` with `CLAUDE_CODE_OAUTH_TOKEN` in CI, are expected values that have not been seen. If either is wrong, every call in that mode fails as `auth-mismatch`, which is not retried. Confirm both with the bare-mode reference run and one OAuth-token run before relying on them.
 4. **Both modes:**
    - The working directory is an empty temporary folder, never the checkout.
    - `--tools ""` and `--strict-mcp-config` are set.
@@ -32,7 +36,9 @@ Three facts constrain the design:
    - `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` and `DISABLE_AUTOUPDATER=1` are set.
 5. **API key:** `--bare`.
 6. **Subscription:** `--setting-sources ""` and `--safe-mode`.
-7. **Limits:** the process timeout, and the harness's cap on input tokens per run. `--max-turns` is not used. `--max-budget-usd` is passed, but it is not a spend limit; see below.
+7. **Limits:** the process timeout, and the harness's cap on tokens per run. `--max-turns` is not used. `--max-budget-usd` is passed, but it is not a spend limit; see below.
+   - The cap counts input and output tokens, and defaults to 2 million (`--max-run-tokens`).
+   - It is checked before each job starts, so a run can overshoot by up to the concurrency, four calls by default.
 
 ## Evidence
 
@@ -60,6 +66,8 @@ From the contract test (`results/contract/contract-2.1.259.json`, with redacted 
 - **No side model.** With `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, only the requested model is called, and the contract test fails if any other appears. During development, before that variable was set, calls also sent about 900 tokens to `claude-haiku-4-5`. That was observed in a contract run whose output was later overwritten, so it is not recorded.
 - **`--max-budget-usd` is not a spend limit.** A call capped far below its cost spent the same 52 output tokens as the uncapped call, and was then marked `error_max_budget_usd` with its output discarded. The CLI checks the budget after the model call. So the harness does not retry a budget failure (it would only pay again), and spend is limited by its token cap and the process timeout.
 - **Unrecognised model.** CLI 2.1.259 does not recognise `claude-sonnet-5-5`: it prints `unrecognized_model` and reports the cost basis as `unknown`. The CLI's `total_cost_usd` is therefore not a reliable cost. `src/cost.ts` computes cost from token counts and published prices, and the scorer reports both figures.
+  - Cache writes are priced separately for five-minute and one-hour entries, using the split in the result's usage, because the CLI was seen writing one-hour entries.
+  - The cache-write prices are derived from the input price, not published. `PRICES_SOURCE` says where each price came from.
 
 ## Options rejected
 

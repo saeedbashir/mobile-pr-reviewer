@@ -78,6 +78,8 @@ const outcome = (caseId: string, over: Partial<Outcome> = {}): Outcome => ({
 });
 
 const result = (findings: object[]) =>
+  JSON.stringify({ type: "system", subtype: "init", apiKeySource: "none" }) +
+  "\n" +
   JSON.stringify({
     type: "result",
     subtype: "success",
@@ -265,6 +267,7 @@ describe("harness end to end with a fake model", () => {
     maxBudgetUsdPerCall: 0.1,
     timeoutMs: 5000,
     maxAttempts: 3,
+    maxRunTokens: 1e9,
     frozenRun: false,
     runner: fake,
     cliVersion: "test",
@@ -322,13 +325,30 @@ describe("harness end to end with a fake model", () => {
     await expect(readOutcomes(dir, () => {})).rejects.toThrow(/line 1 is damaged/);
   });
 
+  it("resumes cleanly after an interrupted write, and the file stays readable", async () => {
+    const opts = { ...options(), runId: "interrupted", repeats: 1, concurrency: 1 };
+    const first = await runHarness(opts);
+    const path = join(first.runDir, "outcomes.jsonl");
+    const text = await readFile(path, "utf8");
+    const lines = text.trim().split("\n");
+    // Simulate a crash mid-append: drop the last outcome and leave half a line.
+    await writeFile(path, lines.slice(0, -1).join("\n") + "\n" + lines.at(-1)!.slice(0, 15));
+    const second = await runHarness(opts);
+    expect(second.outcomes.filter((o) => o.ok)).toHaveLength(lines.length - 1 + 1);
+    const third = await runHarness(opts);
+    expect(third.outcomes.length).toBe(second.outcomes.length);
+  });
+
   it("does not retry a budget stop, and stops starting work at the token cap", async () => {
     let calls = 0;
     const budget: Runner = async () => {
       calls++;
       return {
         exitCode: 1,
-        stdout: JSON.stringify({ type: "result", subtype: "error_max_budget_usd", is_error: true, modelUsage: { m: { inputTokens: 500, outputTokens: 5 } } }),
+        stdout:
+          JSON.stringify({ type: "system", subtype: "init", apiKeySource: "none" }) +
+          "\n" +
+          JSON.stringify({ type: "result", subtype: "error_max_budget_usd", is_error: true, modelUsage: { m: { inputTokens: 500, outputTokens: 5 } } }),
         stderr: "",
         timedOut: false,
       };
@@ -343,7 +363,7 @@ describe("harness end to end with a fake model", () => {
       capped++;
       return { exitCode: 0, stdout: result([]), stderr: "", timedOut: false };
     };
-    await runHarness({ ...options(), runId: "cap", runner: counting, repeats: 1, concurrency: 1, maxRunInputTokens: 1500 });
+    await runHarness({ ...options(), runId: "cap", runner: counting, repeats: 1, concurrency: 1, maxRunTokens: 1500 });
     expect(capped).toBe(2);
   });
 });
@@ -432,7 +452,8 @@ describe("decision rule", () => {
     ];
     const r = recommend({ C1: build(925, 125), C2: build(900, 100) }, 1);
     expect(r.ties).toEqual([["C1", "C2"]]);
-    expect(r.recommended).toBe("C1");
+    // The plan has no tie-break (decision 12), so nothing is recommended.
+    expect(r.recommended).toBeNull();
   });
 
   it("refuses to compare different case sets", () => {

@@ -86,7 +86,8 @@ To be filled in with sample sizes and intervals once there are results. Known no
 
 - Fork and Dependabot pull requests get no secrets, so they are not reviewed.
 - CLI 2.1.259 does not know the price of `claude-sonnet-5-5`. Cost is computed from token counts and published prices (`src/cost.ts`), and the CLI's own estimate is reported alongside it.
-- The CLI's `--max-budget-usd` marks a call over budget only after the model has done the work. Spend is bounded by a per-run token cap and a process timeout.
+- The CLI's `--max-budget-usd` marks a call over budget only after the model has done the work.
+- Spend is limited by a process timeout and by a per-run token cap: input plus output, 2 million by default. The cap can overshoot by up to the number of calls running at once.
 
 ## How it was built
 

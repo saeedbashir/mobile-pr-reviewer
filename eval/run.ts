@@ -18,7 +18,7 @@ import { appendFile, mkdir, readdir, readFile, writeFile } from "node:fs/promise
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cliVersion, NON_RETRYABLE, parseAuthMode, type AuthMode, type FailureKind, type Runner } from "../src/claude.js";
-import { inputTokens } from "../src/cost.js";
+import { allTokens } from "../src/cost.js";
 import { isRuleId, RULE_IDS, type RuleId } from "../src/schema.js";
 import { caseSetHash, loadCases, type Case, type CaseSet } from "./cases.js";
 import { CONFIGS, isConfigId, runConfig, type ConfigId, type Outcome } from "./configs.js";
@@ -42,11 +42,12 @@ export interface HarnessOptions {
   timeoutMs: number;
   maxAttempts: number;
   /**
-   * Stop starting new work once the run's input tokens pass this. The real
-   * spend limit: --max-budget-usd only marks a call over budget after the
-   * model has already done the work (see docs/adr/0002).
+   * Stop starting new work once the run's input plus output tokens pass this.
+   * The spend limit that works: --max-budget-usd only marks a call over budget
+   * after the model has done the work (docs/adr/0002). It is checked before
+   * each job, so a run can overshoot by up to `concurrency` calls.
    */
-  maxRunInputTokens?: number;
+  maxRunTokens: number;
   /** The signed freeze tag for this set, recorded with the run. */
   freezeTag?: string;
   /** Required for the test set, which is run once (plan section 7). */
@@ -151,17 +152,33 @@ export async function readOutcomes(runDir: string, warn: (m: string) => void = c
   return out;
 }
 
-/** Appends one outcome, starting a fresh line if an interrupted write left the file without one. */
-async function appendOutcome(runDir: string, outcome: Outcome) {
+/**
+ * Before a resume appends anything, cut a damaged last line off the file.
+ * Otherwise the next append would turn it into a middle line, and every later
+ * read would refuse the file.
+ */
+export async function repairOutcomes(runDir: string, warn: (m: string) => void = console.error): Promise<void> {
   const path = join(runDir, "outcomes.jsonl");
-  let prefix = "";
+  let text: string;
   try {
-    const text = await readFile(path, "utf8");
-    if (text.length && !text.endsWith("\n")) prefix = "\n";
+    text = await readFile(path, "utf8");
   } catch {
-    // first write
+    return;
   }
-  await appendFile(path, prefix + JSON.stringify(outcome) + "\n");
+  const lines = text.split("\n").filter((l) => l.trim());
+  const last = lines.at(-1);
+  if (last === undefined) return;
+  try {
+    JSON.parse(last);
+    if (!text.endsWith("\n")) await writeFile(path, lines.join("\n") + "\n");
+  } catch {
+    warn(`${path}: removing a damaged last line (an interrupted write); that work will run again`);
+    await writeFile(path, lines.slice(0, -1).map((l) => l + "\n").join(""));
+  }
+}
+
+async function appendOutcome(runDir: string, outcome: Outcome) {
+  await appendFile(join(runDir, "outcomes.jsonl"), JSON.stringify(outcome) + "\n");
 }
 
 /** Runs a pool of async jobs, at most `limit` at a time. */
@@ -207,10 +224,14 @@ export async function runHarness(o: HarnessOptions): Promise<{ runDir: string; m
       return s === null ? null : s.length > 0;
     })(),
     freeze_tag: o.freezeTag ?? null,
-    freeze_commit: o.freezeTag ? git(["rev-list", "-n", "1", o.freezeTag]) : null,
+    // Only a tag whose signature verifies counts as the freeze (plan section 7).
+    freeze_commit: o.freezeTag && git(["tag", "-v", o.freezeTag]) !== null ? git(["rev-list", "-n", "1", o.freezeTag]) : null,
     started_at: new Date().toISOString(),
   };
-  if (o.set === "test" && !meta.freeze_commit) throw new Error("A test-set run must name the signed freeze tag with --freeze-tag.");
+  if (o.set === "test" && !meta.freeze_commit) {
+    throw new Error("A test-set run must name the freeze tag with --freeze-tag, and its signature must verify (git tag -v).");
+  }
+  if (o.freezeTag && !meta.freeze_commit) throw new Error(`Tag ${o.freezeTag} is missing or its signature does not verify.`);
 
   const metaPath = join(runDir, "meta.json");
   try {
@@ -238,12 +259,13 @@ export async function runHarness(o: HarnessOptions): Promise<{ runDir: string; m
     await writeFile(metaPath, JSON.stringify(meta, null, 2) + "\n");
   }
 
+  await repairOutcomes(runDir, log);
   const previous = await readOutcomes(runDir, log);
   // Done: succeeded, or failed in a way a retry would only repeat (and pay for again).
   const done = new Set(
     previous.filter((x) => x.ok || NON_RETRYABLE.has(x.failure as FailureKind)).map((x) => outcomeKey(x.caseId, x.repeat)),
   );
-  let tokensSoFar = previous.reduce((a, x) => a + x.calls.reduce((b, c) => b + inputTokens(c.usage), 0), 0);
+  let tokensSoFar = previous.reduce((a, x) => a + x.calls.reduce((b, c) => b + allTokens(c.usage), 0), 0);
   let stoppedForTokens = false;
   const attempts = new Map<string, number>();
   for (const x of previous) attempts.set(outcomeKey(x.caseId, x.repeat), Math.max(attempts.get(outcomeKey(x.caseId, x.repeat)) ?? 0, x.attempt));
@@ -258,8 +280,8 @@ export async function runHarness(o: HarnessOptions): Promise<{ runDir: string; m
 
   let finished = 0;
   await pool(jobs, o.concurrency, async ({ c, repeat }) => {
-    if (o.maxRunInputTokens !== undefined && tokensSoFar >= o.maxRunInputTokens) {
-      if (!stoppedForTokens) log(`stopping: ${tokensSoFar} input tokens reached the cap of ${o.maxRunInputTokens}; resume to continue`);
+    if (tokensSoFar >= o.maxRunTokens) {
+      if (!stoppedForTokens) log(`stopping: ${tokensSoFar} tokens reached the run's cap of ${o.maxRunTokens}; raise --max-run-tokens and resume to continue`);
       stoppedForTokens = true;
       return;
     }
@@ -279,7 +301,7 @@ export async function runHarness(o: HarnessOptions): Promise<{ runDir: string; m
     await mkdir(rawDir, { recursive: true });
     await Promise.all(raw.map((r, i) => writeFile(join(rawDir, `r${repeat}-a${attempt}-call${i + 1}.json`), r)));
     await appendOutcome(runDir, outcome);
-    tokensSoFar += outcome.calls.reduce((b, x) => b + inputTokens(x.usage), 0);
+    tokensSoFar += outcome.calls.reduce((b, x) => b + allTokens(x.usage), 0);
     finished++;
     log(`[${finished}/${jobs.length}] ${key} ${outcome.ok ? `${outcome.findings.length} finding(s)` : `failed: ${outcome.failure}`}`);
   });
@@ -317,7 +339,8 @@ async function main() {
     maxBudgetUsdPerCall: Number(arg("budget-per-call", "0.5")),
     timeoutMs: Number(arg("timeout-ms", "300000")),
     maxAttempts: Number(arg("max-attempts", "3")),
-    maxRunInputTokens: arg("max-run-input-tokens") ? Number(arg("max-run-input-tokens")) : undefined,
+    // About 2 million tokens: some 40 to 100 development cases at observed sizes. Raise it deliberately.
+    maxRunTokens: Number(arg("max-run-tokens", "2000000")),
     freezeTag: arg("freeze-tag"),
     frozenRun: process.argv.includes("--frozen-run"),
   });

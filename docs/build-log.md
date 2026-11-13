@@ -44,7 +44,7 @@ Done in one Claude Code session (model Claude Opus 5.5, CLI 2.1.259), from the a
 - **Yield spike tooling** (`spike-fetch`, `spike-yield`) and a **pre-commit identifier check** (`npm run hooks:install`; the list lives outside the repository).
 - **Documents.** ADR 2 draft, case format, rule file layout, and a guideline template for milestone 0.
 
-Tests: 70, all passing without a key.
+Tests: 74, all passing without a key.
 
 ### Measured
 
@@ -90,7 +90,25 @@ Gaps closed:
 - Machine details in committed outputs.
 
 Open for the owner:
-- A tie-break rule for two configurations that beat each other. The plan has none, so the code reports ties and does not resolve them.
+- A tie-break rule for two configurations that beat each other. The plan has none. When the configuration that would be recommended is in a tie, the code recommends nothing and reports the tie.
+
+### Second review pass
+
+The same reviewer checked those fixes. 16 findings were fixed and 7 were partly fixed, and the fixes had introduced nine new problems. All nine are addressed:
+
+- **N1.** A resume after an interrupted write turned the damaged line into a middle line and made the file unreadable. A resume now cuts the damaged tail off first, and a test damages the file, resumes, and reads it again.
+- **N2.** The first filter fix widened every closure finding to its whole enclosing function, which would report old bugs as new. Now the owner of a construct counts only for pure removals (a line deleted with nothing added in its place). An edit elsewhere in the function no longer keeps the finding. This is a deliberate, narrow extension of plan section 4's "innermost construct", and decision record 8 must state it.
+- **N3.** Ties were resolved by cost while the documents said they were not. Nothing is recommended now when the candidate is in a tie.
+- **N4.** A call with no init event passed. It now fails. ADR 2 says the API-key and OAuth-token expected credential values are unverified.
+- **N5.** Cache writes were priced at the five-minute rate, but the CLI writes one-hour entries. They are now priced separately.
+- **N6.** The token cap was optional and counted input only. It now counts output too, defaults to 2 million, and its overshoot is documented.
+- **N7.** The scorer and `eval:score --force` now say what a rescore cannot redo.
+- **N8.** The history check ignored message bodies and tags. It now reads full messages, merges and tag messages, and a commit-msg hook checks new messages.
+- **N9.** Two smaller fixes:
+  - A structured-output retry failure is retried again, since it may be chance.
+  - A freeze tag counts only if `git tag -v` verifies its signature.
+
+Not done, for the owner to decide: two earlier commits hold the unredacted isolation probe and contract recordings, which include local paths and the local tool list. The repository has no remote yet, so the history can be rewritten before the first push.
 
 ### Claude Code features used
 

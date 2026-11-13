@@ -59,7 +59,9 @@ for (const dir of dirs) {
   if (meta.scorer_hash !== currentScorer) {
     const msg = `${dir}: the scoring code changed since this run (grounding, the change filter or the scorer).`;
     if (!force) throw new Error(`${msg} Rerun with --force to score it with the current code, and say so wherever the score is used.`);
-    console.error(`${msg} Scoring with the current code because of --force.`);
+    console.error(
+      `${msg} Scoring with the current code because of --force. A rescore re-applies grounding and the change filter, but cannot redo the grounding retry or restore findings dropped at run time.`,
+    );
   }
   const outcomes = await readOutcomes(dir);
   const score = scoreRun(meta.config, cases, outcomes, meta.repeats, meta.rules);
@@ -75,7 +77,7 @@ for (const dir of dirs) {
 if (dirs.length > 1) {
   const { recommended, comparisons, ties } = recommend(values);
   for (const c of comparisons) for (const w of c.warnings) console.log(`- warning (${c.a} vs ${c.b}): ${w}`);
-  for (const [x, y] of ties) console.log(`- tie: ${x} and ${y} beat each other. The plan does not settle this; the owner decides.`);
+  for (const [x, y] of ties) console.log(`- tie: ${x} and ${y} beat each other. The plan does not settle this (decision 12); the owner decides.`);
   console.log("## Comparisons (paired bootstrap over cases)\n");
   for (const c of comparisons.filter((x) => x.aBeatsB)) {
     console.log(

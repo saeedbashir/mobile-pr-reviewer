@@ -73,6 +73,13 @@ export function matches(c: Case, f: ModelFinding, e: Case["meta"]["expected"][nu
 }
 
 /** Scores one case and repeat from its outcomes (the last successful attempt is used). */
+/**
+ * A rescore is not the same as a rerun. It re-applies the current grounding to
+ * what passed at run time, but it cannot redo the grounding retry (so stricter
+ * grounding may drop findings a rerun would have corrected), and it never
+ * revisits findings dropped at run time (so looser grounding cannot restore
+ * them). Score a run with the code it ran on whenever possible.
+ */
 export function scoreCaseRun(c: Case, repeat: number, outcomes: Outcome[], rules: RuleId[]): CaseRun {
   const mine = outcomes.filter((o) => o.caseId === c.id && o.repeat === repeat);
   const usage: Record<string, ModelUsage> = {};
@@ -331,9 +338,10 @@ export function compare(a: ConfigId, va: CaseValues[], b: ConfigId, vb: CaseValu
  * The README's recommendation: the cheapest configuration that no other
  * configuration beats. B0 is the floor and is never recommended.
  *
- * Two configurations that beat each other are a tie the plan does not settle.
- * Ties are reported, not resolved: mutual wins are not counted as beats for
- * the recommendation, and the owner decides (plan section 13).
+ * Two configurations that beat each other are a tie the plan does not settle
+ * (plan section 13, decision 12). If the configuration that would be
+ * recommended is in a tie, nothing is recommended and the tie is reported
+ * for the owner to decide.
  */
 export function recommend(
   values: Partial<Record<ConfigId, CaseValues[]>>,
@@ -345,7 +353,7 @@ export function recommend(
   const beats = (a: ConfigId, b: ConfigId) => comparisons.some((c) => c.a === a && c.b === b && c.aBeatsB);
   const ties: [ConfigId, ConfigId][] = [];
   for (const a of ids) for (const b of ids) if (CONFIGS[a].costRank < CONFIGS[b].costRank && beats(a, b) && beats(b, a)) ties.push([a, b]);
-  const recommended =
-    ids.filter((id) => id !== "B0").find((id) => !ids.some((other) => other !== id && beats(other, id) && !beats(id, other))) ?? null;
-  return { recommended, comparisons, ties };
+  const unbeaten = ids.filter((id) => id !== "B0").find((id) => !ids.some((other) => other !== id && beats(other, id) && !beats(id, other))) ?? null;
+  const inTie = unbeaten !== null && ties.some(([x, y]) => x === unbeaten || y === unbeaten);
+  return { recommended: inTie ? null : unbeaten, comparisons, ties };
 }

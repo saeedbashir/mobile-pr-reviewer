@@ -7,7 +7,10 @@ let input = "";
 process.stdin.on("data", (d) => (input += d));
 process.stdin.on("end", () => {
   const mode = input.trim().split(/\s+/)[0];
+  // Every real stream-json run starts with an init event naming the credential.
+  const init = () => process.stdout.write(JSON.stringify({ type: "system", subtype: "init", apiKeySource: "none" }) + "\n");
   const result = (extra) =>
+    init() &&
     process.stdout.write(
       JSON.stringify({
         type: "result",
@@ -30,12 +33,18 @@ process.stdin.on("end", () => {
       setTimeout(() => result({ structured_output: { late: true } }), 60_000);
       return;
     case "WRONGKEY":
-      // stream-json: an init event naming an API key, then a result.
       process.stdout.write(JSON.stringify({ type: "system", subtype: "init", apiKeySource: "ANTHROPIC_API_KEY" }) + "\n");
-      return result({ structured_output: { findings: [] } });
+      process.stdout.write(JSON.stringify({ type: "result", subtype: "success", is_error: false, structured_output: { findings: [] } }));
+      return;
+    case "NOINIT":
+      process.stdout.write(JSON.stringify({ type: "result", subtype: "success", is_error: false, structured_output: { findings: [] } }));
+      return;
     case "UTF8": {
       // A multi-byte character split across two writes.
-      const text = JSON.stringify({ type: "result", subtype: "success", is_error: false, structured_output: { text: "café é" } });
+      const text =
+        JSON.stringify({ type: "system", subtype: "init", apiKeySource: "none" }) +
+        "\n" +
+        JSON.stringify({ type: "result", subtype: "success", is_error: false, structured_output: { text: "café é" } });
       const bytes = Buffer.from(text, "utf8");
       const cut = bytes.indexOf(Buffer.from("é", "utf8")) + 1;
       process.stdout.write(bytes.subarray(0, cut));

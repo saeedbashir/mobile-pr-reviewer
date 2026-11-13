@@ -153,8 +153,11 @@ describe("interpreting recorded CLI output", () => {
   });
 
   it("classifies the other failures", () => {
+    const initLine = `{"type":"system","subtype":"init","apiKeySource":"none"}\n`;
     const res = (extra: object) => JSON.stringify({ type: "result", subtype: "success", is_error: false, ...extra });
-    const kind = (out: string, m = meta) => {
+    const kind = (raw: string, m = meta) => {
+      // Garbage and empty output are tested as they are; everything else gets an init event.
+      const out = raw.startsWith("{\"type\":\"result\"") && !raw.includes("structured_output\":{\"a\":1}}") ? initLine + raw : raw;
       const r = interpret(out, m);
       return r.ok ? "ok" : r.failure;
     };
@@ -169,19 +172,37 @@ describe("interpreting recorded CLI output", () => {
     expect(kind("")).toBe("no-result");
     expect(kind("", { ...meta, timedOut: true })).toBe("timeout");
     expect(kind("", { ...meta, exitCode: null })).toBe("no-result");
-    expect(kind(`[{"type":"system"},${res({ structured_output: { a: 1 } })}]`)).toBe("ok");
-    expect(kind(`{"type":"system"}\n${res({ structured_output: { a: 1 } })}\n`)).toBe("ok");
+    const init = `{"type":"system","subtype":"init","apiKeySource":"none"}`;
+    expect(kind(`[${init},${res({ structured_output: { a: 1 } })}]`)).toBe("ok");
+    expect(kind(`${init}\n${res({ structured_output: { a: 1 } })}\n`)).toBe("ok");
+    expect(kind(res({ structured_output: { a: 1 } }))).toBe("no-init");
   });
 });
 
 describe("cost from tokens", () => {
   it("prices known models and names the rest", () => {
     const c = costFromUsage({
-      "claude-sonnet-5-5": { inputTokens: 1_000_000, outputTokens: 100_000, cacheReadInputTokens: 0, cacheCreationInputTokens: 0, costUSD: 0, costBasis: "unknown" },
-      other: { inputTokens: 5, outputTokens: 5, cacheReadInputTokens: 0, cacheCreationInputTokens: 0, costUSD: 0, costBasis: "unknown" },
+      "claude-sonnet-5-5": { inputTokens: 1_000_000, outputTokens: 100_000, cacheReadInputTokens: 0, cacheCreationInputTokens: 0, cacheCreation1hInputTokens: 0, costUSD: 0, costBasis: "unknown" },
+      other: { inputTokens: 5, outputTokens: 5, cacheReadInputTokens: 0, cacheCreationInputTokens: 0, cacheCreation1hInputTokens: 0, costUSD: 0, costBasis: "unknown" },
     });
     expect(c.usd).toBeCloseTo(3);
     expect(c.unpriced).toEqual(["other"]);
+  });
+
+  it("prices one-hour cache writes higher than five-minute ones, using the result's split", () => {
+    const init = JSON.stringify({ type: "system", subtype: "init", apiKeySource: "none" });
+    const res = JSON.stringify({
+      type: "result",
+      subtype: "success",
+      is_error: false,
+      structured_output: {},
+      usage: { cache_creation: { ephemeral_1h_input_tokens: 750_000, ephemeral_5m_input_tokens: 250_000 } },
+      modelUsage: { "claude-sonnet-5-5": { inputTokens: 0, outputTokens: 0, cacheReadInputTokens: 0, cacheCreationInputTokens: 1_000_000 } },
+    });
+    const r = interpret(`${init}\n${res}\n`, meta);
+    expect(r.usage["claude-sonnet-5-5"]?.cacheCreation1hInputTokens).toBe(750_000);
+    // 0.75M at $4 plus 0.25M at $2.50.
+    expect(costFromUsage(r.usage).usd).toBeCloseTo(3.625);
   });
 });
 
@@ -203,6 +224,12 @@ describe("running a CLI process (fake executable, no key)", () => {
     expect(out.cwdEntries).toEqual([]);
     expect(out.env.every((k) => allowedEnvKeys("subscription").includes(k) || k === "__CF_USER_TEXT_ENCODING")).toBe(true);
     expect(out.argv).not.toContain("ENV");
+  });
+
+  it("fails a call with no init event, since the credential is then unknown", async () => {
+    const r = await run("NOINIT");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.failure).toBe("no-init");
   });
 
   it("fails a call that used the wrong credential", async () => {
