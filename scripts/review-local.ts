@@ -12,7 +12,7 @@
  *   MPR_AUTH_MODE=subscription npx tsx scripts/review-local.ts \
  *     --repo ../some-app --out ../private-results/some-app \
  *     [--config C3] [--count 30] [--rules SW-RETAIN-CYCLE,IAP-TXN-LIFECYCLE] \
- *     [--match "finishTransaction|Transaction\\.updates"] [--since 2025-01-01]
+ *     [--match "finishTransaction|Transaction\\.updates"] [--since 2025-01-01] [--all]
  */
 import { execFileSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -58,7 +58,8 @@ const showAt = (rev: string, path: string): string | null => {
 
 // Candidate commits: first-parent history of the current branch, newest first,
 // keeping those that change a source file an in-scope rule applies to.
-const logArgs = ["log", "--first-parent", "--format=%H%x09%P%x09%cs%x09%s", `-n`, "2000"];
+// --all takes commits from every branch (feature-branch work before it was squashed or merged).
+const logArgs = ["log", process.argv.includes("--all") ? "--all" : "--first-parent", "--format=%H%x09%P%x09%cs%x09%s", `-n`, "2000"];
 if (arg("since")) logArgs.push(`--since=${arg("since")}`);
 if (arg("match")) logArgs.push(`-G${arg("match")}`);
 const commits = git(logArgs)
