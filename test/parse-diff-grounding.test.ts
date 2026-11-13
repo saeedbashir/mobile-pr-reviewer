@@ -144,6 +144,31 @@ describe("change filter for a listener whose callback spans lines", () => {
   });
 });
 
+describe("removing the last statement of a switch case", () => {
+  const BEFORE = `final class O {
+    func handle(_ t: T) {
+        switch t.state {
+        case .failed:
+            report(t.error)
+            finish(t)
+        default:
+            break
+        }
+    }
+}
+`;
+  it("counts as touching that case, whichever line of the case the finding names", async () => {
+    const after = BEFORE.replace("            finish(t)\n", "");
+    const parsed = await ParsedFile.parse(after, "swift");
+    const change = fileChange(BEFORE, after);
+    expect(parsed.constructAt(5)).toMatchObject({ kind: "switch_entry", startLine: 4, endLine: 5 });
+    expect(keepFinding(parsed, change, 5)).toBe(true);
+    expect(keepFinding(parsed, change, 4)).toBe(true);
+    // The next case is not touched by that removal.
+    expect(keepFinding(parsed, change, 7)).toBe(false);
+  });
+});
+
 describe("grounding", () => {
   const files = new Map([["Model.swift", SWIFT]]);
   const f = (over: Partial<ModelFinding> = {}): ModelFinding => ({

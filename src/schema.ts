@@ -49,6 +49,21 @@ export const Finding = ModelFinding.extend({
 });
 export type Finding = z.infer<typeof Finding>;
 
+/** What the independent verifier returns for one finding (plan section 4, stage 7). */
+export const VerifierOutput = z.object({
+  confirmed: z.boolean(),
+  /** Code quoted from the file that proves the defect; checked in code. Empty when rejected. */
+  evidence: z.string(),
+  reason: z.string(),
+});
+export type VerifierOutput = z.infer<typeof VerifierOutput>;
+
+export function verifierJsonSchema(): string {
+  const schema = z.toJSONSchema(VerifierOutput, { target: "draft-7" }) as Record<string, unknown>;
+  delete schema.$schema;
+  return JSON.stringify(schema);
+}
+
 /**
  * JSON Schema for `--json-schema`. The CLI validates with draft-07, and Zod
  * defaults to 2020-12, so the draft-07 target is set explicitly (plan section 5).

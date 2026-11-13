@@ -303,7 +303,43 @@ describe("harness end to end with a fake model", () => {
     await expect(runHarness({ ...options(), model: "other" })).rejects.toThrow(/different model/);
     await expect(runHarness({ ...options(), maxBudgetUsdPerCall: 9 })).rejects.toThrow(/different max_budget_usd_per_call/);
     await expect(runHarness({ ...options(), set: "test", runId: "t2" })).rejects.toThrow(/run once/);
-    await expect(runHarness({ ...options(), config: "C3" as never, runId: "t3" })).rejects.toThrow(/not built yet/);
+    await expect(
+      runHarness({ ...options(), config: "C2" as never, runId: "t3", rules: ["SW-RETAIN-CYCLE", "IAP-UNVERIFIED-UNLOCK"] as never }),
+    ).rejects.toThrow(/integration pass/);
+  });
+
+  it("runs the per-file pass and the verifier (C3), keeping only confirmed findings with real evidence", async () => {
+    const rulesDir = join(root, "rules");
+    await mkdir(rulesDir, { recursive: true });
+    await writeFile(join(rulesDir, "sw-retain-cycle.md"), "# SW-RETAIN-CYCLE\n\n## Report when\nx\n\n## Examples\ny\n\n## Provenance\nsecret\n");
+    const prompts: string[] = [];
+    const verifying: Runner = async (_args, stdin) => {
+      prompts.push(stdin);
+      const out = (s: string) => ({ exitCode: 0, stdout: s, stderr: "", timedOut: false });
+      const init = JSON.stringify({ type: "system", subtype: "init", apiKeySource: "none" }) + "\n";
+      if (stdin.includes("Finding to check:")) {
+        // Confirm the positive with real evidence; "confirm" the look-alike with invented evidence.
+        const confirmed = { confirmed: true, evidence: stdin.includes("[weak self]") ? "nothing like this" : "source.sink { value in", reason: "r" };
+        return out(init + JSON.stringify({ type: "result", subtype: "success", is_error: false, structured_output: confirmed }));
+      }
+      if (stdin.includes("[weak self]")) return out(result([finding({ evidence: "source.sink { [weak self] value in" })]));
+      if (stdin.includes("source.sink")) return out(result([finding()]));
+      return out(result([]));
+    };
+    const r = await runHarness({ ...options(), config: "C3", runId: "c3", runner: verifying, repeats: 1, concurrency: 1, rulesDir });
+    const pos = r.outcomes.find((o) => o.caseId.includes("pos-1"))!;
+    const look = r.outcomes.find((o) => o.caseId.includes("look-1"))!;
+    expect(pos.findings).toHaveLength(1);
+    expect(look.findings).toHaveLength(0);
+    expect(look.rejectedByVerifier?.[0]?.reason).toMatch(/evidence is not in the file/);
+    // The verifier never sees the reviewer's explanation, and the model never sees provenance.
+    const verifierPrompts = prompts.filter((p) => p.includes("Finding to check:"));
+    expect(verifierPrompts.length).toBe(2);
+    expect(verifierPrompts.every((p) => !p.includes("explanation"))).toBe(true);
+    const cases = await loadCases(join(root, "cases"), "dev", ["SW-RETAIN-CYCLE"]);
+    const s = scoreRun("C3", cases, r.outcomes, 1, ["SW-RETAIN-CYCLE"]);
+    expect(s.perRule[0]!.recall?.value).toBe(1);
+    expect(s.perRule[0]!.lookalikeFalsePositiveRate?.value).toBe(0);
   });
 
   it("keeps the meta needed to reproduce a score", async () => {

@@ -54,8 +54,14 @@ export const isChanged = (c: FileChange) => c.added.size > 0 || c.deletions.leng
  */
 export function constructTouched(construct: Construct, change: FileChange): boolean {
   for (const line of change.added) if (line >= construct.startLine && line <= construct.endLine) return true;
-  return change.deletions.some((d) => d.afterHeadLine >= construct.startLine && d.afterHeadLine + 1 <= construct.endLine);
+  // A switch case has no closing brace, so removing its last statement leaves
+  // the removal exactly on its boundary; that still belongs to the case.
+  const lastInside = OPEN_ENDED.has(construct.kind) ? construct.endLine : construct.endLine - 1;
+  return change.deletions.some((d) => d.afterHeadLine >= construct.startLine && d.afterHeadLine <= lastInside);
 }
+
+/** Constructs that end with their last statement rather than a closing brace. */
+const OPEN_ENDED = new Set(["switch_entry", "switch_case", "switch_default"]);
 
 /**
  * Stage 5: keep a finding when the pull request touched its innermost

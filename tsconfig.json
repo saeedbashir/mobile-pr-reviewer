@@ -8,7 +8,19 @@
     "noImplicitOverride": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src", "eval", "scripts", "test"]
+  "include": [
+    "src",
+    "eval",
+    "scripts",
+    "test"
+  ],
+  "exclude": [
+    "eval/cases",
+    "eval/realworld/cache",
+    "node_modules"
+  ]
 }

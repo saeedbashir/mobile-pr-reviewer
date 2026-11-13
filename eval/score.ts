@@ -90,7 +90,10 @@ export function scoreCaseRun(c: Case, repeat: number, outcomes: Outcome[], rules
   // Re-derive what would be posted from everything that passed grounding at
   // run time, with the current grounding and change filter.
   const files = new Map(c.files.map((f) => [f.path, f.head]));
-  const grounded = [...ok.findings, ...ok.preExisting].filter((f) => groundingError(f, files) === null);
+  // For verifier configurations only the verified findings may be posted;
+  // pre-existing ones were never verified, so they are not reconsidered.
+  const pool = CONFIGS[ok.config]?.verifier ? ok.findings : [...ok.findings, ...ok.preExisting];
+  const grounded = pool.filter((f) => groundingError(f, files) === null);
   const { findings } = applyChangeFilter(c, grounded, rules);
 
   const hit = new Set<number>();

@@ -3,7 +3,8 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["node_modules/", "results/", "eval/recorded/", "eval/realworld/cache/"] },
+  // eval/cases holds example app code under test, not project code.
+  { ignores: ["node_modules/", "results/", "eval/recorded/", "eval/realworld/cache/", "eval/cases/"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { languageOptions: { globals: { ...globals.node } } },
