@@ -228,7 +228,11 @@ export class GitHub {
 
   /** Inline review comments with their authors. Markers count only from the bot's own comments. */
   reviewComments = async (pr: number) =>
-    (await this.paginate(`/repos/${this.repo}/pulls/${pr}/comments`)).map((c) => ({ body: String(c.body ?? ""), login: GitHub.author(c) }));
+    (await this.paginate(`/repos/${this.repo}/pulls/${pr}/comments`)).map((c) => ({
+      body: String(c.body ?? ""),
+      login: GitHub.author(c),
+      path: String(c.path ?? ""),
+    }));
 
   issueComments = async (pr: number) =>
     (await this.paginate(`/repos/${this.repo}/issues/${pr}/comments`)).map((c) => ({

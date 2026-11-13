@@ -52,7 +52,8 @@ See [ADR 2](docs/adr/0002-auth-modes-and-isolation.md) for the measurements behi
 | CLI wrapper, grounding, change filter | Built and tested |
 | Configurations B0, B1, C1 (single call), B1V (with verifier), C2 (per file), C3 (per file with verifier) | Built and tested |
 | Evaluation harness, scorer, decision rule | Built and tested |
-| GitHub Action: posting, deduplication, re-review on push, neutral checks | Built and tested against a fake GitHub and a temporary git repository; **not yet run on a live repository**. Rules are off by default (plan section 2); the default configuration is B1, the development-set recommendation |
+| GitHub Action: posting, deduplication, re-review on push, earlier findings no longer detected, neutral checks | Bundled (`dist/`): only the pinned Claude Code CLI is installed at run time. Tested against a fake GitHub and a temporary git repository; **not yet run on a live repository**. Rules are off by default (plan section 2); the default configuration is B1, the development-set recommendation |
+| Linter baseline | Run on the development cases: SwiftLint and ESLint caught 2 of 40 positives, both incidentally ([results](results/dev/linter-baseline.md)) |
 | Development cases | 90, AI-assisted, for four rules |
 | Test cases | Not written. They are written by a person, in a private repository, and frozen before the one run |
 | Rule provenance notes | Not written. They are the author's own production experience |

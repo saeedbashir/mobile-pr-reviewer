@@ -194,7 +194,16 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
 
     const byPath = new Map(files.map((f) => [f.path, f as PostFile]));
     // Deduplication state lives only in our own inline comments (plan section 4).
-    const already = readFingerprints((await gh.reviewComments(pr.number)).filter((c) => c.login === bot).map((c) => c.body));
+    const ourInline = (await gh.reviewComments(pr.number)).filter((c) => c.login === bot);
+    const already = readFingerprints(ourInline.map((c) => c.body));
+    // Every fingerprint this run saw again, posted or not, to tell which earlier findings are gone.
+    const detected = new Set<string>();
+    const note = (fs: ModelFinding[]) => {
+      for (const f of fs) {
+        const file = byPath.get(f.file);
+        if (file) detected.add(fingerprint(f, file));
+      }
+    };
     const keep = (f: ModelFinding) => {
       const file = byPath.get(f.file);
       return !!file && atLeast(f, minSeverity) && !suppressed(f, file) && !already.has(fingerprint(f, file));
@@ -218,7 +227,10 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
         innerConcurrency: 4,
         tokenBudget: { limit: Number(input(env, "max_run_tokens", "1000000")), used: 0 },
         // Filter and deduplicate before verification, so nothing is paid for and then discarded.
-        beforeVerify: (fs) => fs.filter(keep),
+        beforeVerify: (fs) => {
+          note(fs);
+          return fs.filter(keep);
+        },
       });
       for (const call of outcome.calls) addUsage(usage, call.usage);
       if (!outcome.ok) {
@@ -238,6 +250,8 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       }
       findings = outcome.findings.filter(keep);
       preExisting = outcome.preExisting.length;
+      note(outcome.preExisting);
+      for (const f of outcome.partial?.failedFiles ?? []) byPath.delete(f);
     }
 
     const ready = findings.map((f) => ({ f, fp: fingerprint(f, byPath.get(f.file)!) }));
@@ -254,6 +268,12 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     // otherwise keep the previous one, so the next push reviews what was missed.
     const complete = !partialReason && !overCap;
     const marker = complete ? LAST_MARKER(headSha) : last && sinceLast ? LAST_MARKER(last) : "";
+    // Plan section 4: list earlier findings no longer detected. Only files this
+    // run reviewed in full count; their threads are not resolved automatically.
+    const gone = ourInline
+      .filter((c) => byPath.has(c.path) && !partialReason.includes("token budget"))
+      .map((c) => ({ path: c.path, fp: c.body.match(/<!-- mpr:fp=([0-9a-f]{16}) -->/)?.[1], rule: c.body.match(/\*\*([A-Z][A-Z0-9-]+)\*\*/)?.[1] ?? "a finding" }))
+      .filter((c) => c.fp && !detected.has(c.fp));
     const cost = costFromUsage(usage);
     const summary = [
       SUMMARY_MARKER,
@@ -266,6 +286,9 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       // No fingerprints here: the summary holds no deduplication state.
       inSummary.length ? `\nNot posted inline:\n${inSummary.map(({ f }) => `- ${f.rule_id} at \`${f.file}:${f.line_start}\``).join("\n")}` : "",
       notReviewed.length ? `\nNot reviewed:\n${notReviewed.map((n) => `- \`${n}\``).join("\n")}` : "",
+      gone.length
+        ? `\nEarlier findings no longer detected (their comments are left open for a person to resolve):\n${gone.map((g) => `- ${g.rule} in \`${g.path}\``).join("\n")}`
+        : "",
       `\n<sub>API-equivalent cost ${cost.usd.toFixed(3)} USD. The check is neutral and never blocks merging.</sub>`,
     ]
       .filter(Boolean)

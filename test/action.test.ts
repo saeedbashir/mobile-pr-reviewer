@@ -81,7 +81,7 @@ function fakeGitHub(opts: { review?: Comment[]; issue?: Comment[]; rejectRight?:
     if (init.method === "GET" && path.endsWith("/issues/7/comments")) return res(200, issue);
     if (init.method === "POST" && path.endsWith("/pulls/7/comments")) {
       if (opts.rejectRight && body?.side === "RIGHT") return res(422, { message: "line not in diff" });
-      review.push({ body: String(body?.body), user: { login: BOT } });
+      review.push({ body: String(body?.body), user: { login: BOT }, path: String(body?.path) } as Comment);
       return res(201, {});
     }
     if (init.method === "POST" && path.endsWith("/issues/7/comments")) {
@@ -243,6 +243,15 @@ describe("action: a review", () => {
     expect(r.outcome).toBe("reviewed");
     expect(r.posted).toBe(1);
     expect(planted.calls.some((c) => c.method === "PATCH")).toBe(false);
+  });
+
+  it("lists an earlier finding that is no longer detected, and not one that still is", async () => {
+    const gh = fakeGitHub();
+    await run(gh, reviewer([finding()]));
+    const gone = await run(staleCopy(gh), reviewer([]));
+    expect(gone.summary).toMatch(/no longer detected[^\n]*\n- SW-RETAIN-CYCLE in `App\/Model.swift`/);
+    const still = await run(staleCopy(gh), reviewer([finding()]));
+    expect(still.summary).not.toMatch(/no longer detected/);
   });
 
   it("keeps the earlier summary and a neutral check when nothing changed since the last review", async () => {

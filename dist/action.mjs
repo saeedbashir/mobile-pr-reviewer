@@ -2163,7 +2163,11 @@ var GitHub = class _GitHub {
   }
   static author = (c) => String(c.user?.login ?? "");
   /** Inline review comments with their authors. Markers count only from the bot's own comments. */
-  reviewComments = async (pr) => (await this.paginate(`/repos/${this.repo}/pulls/${pr}/comments`)).map((c) => ({ body: String(c.body ?? ""), login: _GitHub.author(c) }));
+  reviewComments = async (pr) => (await this.paginate(`/repos/${this.repo}/pulls/${pr}/comments`)).map((c) => ({
+    body: String(c.body ?? ""),
+    login: _GitHub.author(c),
+    path: String(c.path ?? "")
+  }));
   issueComments = async (pr) => (await this.paginate(`/repos/${this.repo}/issues/${pr}/comments`)).map((c) => ({
     id: Number(c.id),
     body: String(c.body ?? ""),
@@ -22875,7 +22879,15 @@ async function runAction(deps) {
       return { outcome: "reviewed", posted: 0, summary: summary2 };
     }
     const byPath = new Map(files.map((f) => [f.path, f]));
-    const already = readFingerprints((await gh.reviewComments(pr.number)).filter((c) => c.login === bot).map((c) => c.body));
+    const ourInline = (await gh.reviewComments(pr.number)).filter((c) => c.login === bot);
+    const already = readFingerprints(ourInline.map((c) => c.body));
+    const detected = /* @__PURE__ */ new Set();
+    const note = (fs2) => {
+      for (const f of fs2) {
+        const file2 = byPath.get(f.file);
+        if (file2) detected.add(fingerprint(f, file2));
+      }
+    };
     const keep = (f) => {
       const file2 = byPath.get(f.file);
       return !!file2 && atLeast(f, minSeverity) && !suppressed(f, file2) && !already.has(fingerprint(f, file2));
@@ -22898,7 +22910,10 @@ async function runAction(deps) {
         innerConcurrency: 4,
         tokenBudget: { limit: Number(input2(env, "max_run_tokens", "1000000")), used: 0 },
         // Filter and deduplicate before verification, so nothing is paid for and then discarded.
-        beforeVerify: (fs2) => fs2.filter(keep)
+        beforeVerify: (fs2) => {
+          note(fs2);
+          return fs2.filter(keep);
+        }
       });
       for (const call of outcome.calls) addUsage(usage, call.usage);
       if (!outcome.ok) {
@@ -22918,6 +22933,8 @@ async function runAction(deps) {
       }
       findings = outcome.findings.filter(keep);
       preExisting = outcome.preExisting.length;
+      note(outcome.preExisting);
+      for (const f of outcome.partial?.failedFiles ?? []) byPath.delete(f);
     }
     const ready2 = findings.map((f) => ({ f, fp: fingerprint(f, byPath.get(f.file)) }));
     const toPost = dryRun ? [] : ready2.slice(0, cap);
@@ -22930,6 +22947,7 @@ async function runAction(deps) {
     }
     const complete = !partialReason && !overCap;
     const marker = complete ? LAST_MARKER(headSha) : last && sinceLast ? LAST_MARKER(last) : "";
+    const gone = ourInline.filter((c) => byPath.has(c.path) && !partialReason.includes("token budget")).map((c) => ({ path: c.path, fp: c.body.match(/<!-- mpr:fp=([0-9a-f]{16}) -->/)?.[1], rule: c.body.match(/\*\*([A-Z][A-Z0-9-]+)\*\*/)?.[1] ?? "a finding" })).filter((c) => c.fp && !detected.has(c.fp));
     const cost = costFromUsage(usage);
     const summary = [
       SUMMARY_MARKER,
@@ -22946,6 +22964,9 @@ ${inSummary.map(({ f }) => `- ${f.rule_id} at \`${f.file}:${f.line_start}\``).jo
       notReviewed.length ? `
 Not reviewed:
 ${notReviewed.map((n) => `- \`${n}\``).join("\n")}` : "",
+      gone.length ? `
+Earlier findings no longer detected (their comments are left open for a person to resolve):
+${gone.map((g) => `- ${g.rule} in \`${g.path}\``).join("\n")}` : "",
       `
 <sub>API-equivalent cost ${cost.usd.toFixed(3)} USD. The check is neutral and never blocks merging.</sub>`
     ].filter(Boolean).join("\n");

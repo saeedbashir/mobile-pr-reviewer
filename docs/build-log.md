@@ -222,3 +222,14 @@ Not done, and stated in the plan's status:
 - Rules read from the base branch of the reviewed repository. They ship with the Action instead, which is the stronger protection.
 - A bundled Action. Its dependencies are installed from the lockfile at run time.
 - The live run on a demo repository.
+
+## 13 November 2026, the remaining build items
+
+- **Linter baseline** (`scripts/linter-baseline.ts`, `results/dev/linter-baseline.md`).
+  - SwiftLint, limited to its capture, delegate, observer and timer rules, and ESLint with `@react-native/eslint-config`, run over the development positives and look-alikes and counted generously.
+  - They caught 2 of 40 positives, both through `no-unused-vars` on an unused listener handle, and flagged 1 look-alike.
+  - The first run hid a silent ESLint configuration failure, which read as "nothing caught". The script now stops whenever a linter fails to run.
+- **Bundled Action.** `dist/action.mjs` is built with esbuild, with the parser's WebAssembly files in `dist/wasm`. Only Claude Code 2.1.259 is installed at run time, from `dist/package-lock.json`. A test and CI check that the committed bundle matches the source and runs from a foreign folder with a working parser. Installing from the lockfile in a clean folder gave the pinned CLI.
+- **Earlier findings no longer detected.** These are now listed in the summary, for files the run reviewed in full. Their comments are left open for a person.
+
+Tests: 110, all passing without a key.
