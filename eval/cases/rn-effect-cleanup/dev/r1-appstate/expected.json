@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "RN-EFFECT-CLEANUP",
+  "composite": false,
+  "covers": "1, AppState listener, no cleanup",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "RN-EFFECT-CLEANUP",
+      "file": "src/screens/HomeScreen.tsx",
+      "anchor_line": 7,
+      "line_start": 7,
+      "line_end": 7
+    }
+  ],
+  "lookalikes": []
+}
