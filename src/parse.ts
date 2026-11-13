@@ -1,13 +1,27 @@
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import type ParserType from "web-tree-sitter";
+import { fileURLToPath } from "node:url";
+// A static import, so the Action's bundle includes the runtime. The prebuilt
+// grammars in tree-sitter-wasms 0.1.13 were built with tree-sitter 0.20.8, so
+// the runtime is pinned to the same version; newer runtimes refuse them.
+import Parser from "web-tree-sitter";
 import type { Language } from "./rules.js";
 
-const require = createRequire(import.meta.url);
-// The prebuilt grammars in tree-sitter-wasms 0.1.13 were built with tree-sitter
-// 0.20.8, so the runtime is pinned to the same version. Newer runtimes refuse them.
-const Parser = require("web-tree-sitter") as typeof ParserType;
-const GRAMMARS = join(dirname(require.resolve("tree-sitter-wasms/package.json")), "out");
+type ParserType = Parser;
+
+/**
+ * Where the WebAssembly files are. In the bundled Action they sit in a `wasm`
+ * folder next to the bundle; in development they come from node_modules.
+ */
+function wasmPath(file: string): string {
+  const bundled = join(dirname(fileURLToPath(import.meta.url)), "wasm", file);
+  if (existsSync(bundled)) return bundled;
+  const require = createRequire(import.meta.url);
+  return file === "tree-sitter.wasm"
+    ? join(dirname(require.resolve("web-tree-sitter/package.json")), file)
+    : join(dirname(require.resolve("tree-sitter-wasms/package.json")), "out", file);
+}
 
 /**
  * Node types that count as a construct for the change filter and the scorer
@@ -56,10 +70,10 @@ let ready: Promise<Record<Language, ParserType>> | null = null;
 
 function parsers(): Promise<Record<Language, ParserType>> {
   ready ??= (async () => {
-    await Parser.init();
+    await Parser.init({ locateFile: (file: string) => wasmPath(file) });
     const make = async (file: string) => {
       const p = new Parser();
-      p.setLanguage(await Parser.Language.load(join(GRAMMARS, file)));
+      p.setLanguage(await Parser.Language.load(wasmPath(file)));
       return p;
     };
     return { swift: await make("tree-sitter-swift.wasm"), tsx: await make("tree-sitter-tsx.wasm") };
@@ -79,7 +93,7 @@ export class ParsedFile {
     const tree = (await parsers())[language].parse(source);
     const found: Construct[] = [];
     const types = CONSTRUCTS[language];
-    const walk = (node: ParserType.SyntaxNode) => {
+    const walk = (node: Parser.SyntaxNode) => {
       if (types.has(node.type)) {
         const startLine = node.startPosition.row + 1;
         let endLine = node.endPosition.row + 1;

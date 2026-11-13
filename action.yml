@@ -46,10 +46,11 @@ runs:
     - uses: actions/setup-node@v5
       with:
         node-version: 22
-    # Runtime dependencies, including the pinned Claude Code CLI, come from the
-    # lockfile, so npm verifies each package's integrity hash.
+    # The Action's code is bundled in dist/action.mjs. The only thing installed
+    # at run time is the pinned Claude Code CLI, from dist/package-lock.json,
+    # so npm verifies its integrity hash.
     - shell: bash
-      run: npm ci --omit=dev --prefix "$GITHUB_ACTION_PATH" --no-audit --no-fund
+      run: npm ci --prefix "$GITHUB_ACTION_PATH/dist" --no-audit --no-fund
     - shell: bash
       env:
         INPUT_AUTH_MODE: ${{ inputs.auth_mode }}
@@ -66,8 +67,6 @@ runs:
         INPUT_TIMEOUT_MS: ${{ inputs.timeout_ms }}
         INPUT_BOT_LOGIN: ${{ inputs.bot_login }}
         INPUT_DRY_RUN: ${{ inputs.dry_run }}
-        MPR_CLAUDE_BIN: ${{ github.action_path }}/node_modules/.bin/claude
-      # Run from the Action's own folder, where tsx is installed; the entry point
-      # reads the checked-out repository from GITHUB_WORKSPACE.
-      working-directory: ${{ github.action_path }}
-      run: node --import tsx src/action-main.ts
+        MPR_CLAUDE_BIN: ${{ github.action_path }}/dist/node_modules/.bin/claude
+      # The bundle reads the checked-out repository from GITHUB_WORKSPACE.
+      run: node "$GITHUB_ACTION_PATH/dist/action.mjs"

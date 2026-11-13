@@ -10,7 +10,8 @@
     "noEmit": true,
     "types": [
       "node"
-    ]
+    ],
+    "esModuleInterop": true
   },
   "include": [
     "src",

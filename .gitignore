@@ -8,3 +8,5 @@ results/runs/
 eval/realworld/cache/
 # The test set lives in a private companion repository until the frozen run (plan section 7).
 eval/cases/*/test/
+# The bundle is committed; its installed CLI is not.
+dist/node_modules/

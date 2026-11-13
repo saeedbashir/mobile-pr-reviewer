@@ -22,3 +22,5 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # The committed Action bundle must match the source.
+      - run: npm run build:action && git diff --exit-code -- dist/
