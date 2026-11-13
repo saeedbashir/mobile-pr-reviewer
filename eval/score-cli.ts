@@ -33,7 +33,7 @@ function markdown(meta: RunMeta, s: RunScore): string {
     "",
     `- Failed runs: ${s.failedRuns}. Flip rate between repeats: ${pct(s.flipRate)}.`,
     `- All rules, false positives per clean diff: ${s.allRulesFalsePositivesPerCleanDiff?.toFixed(2) ?? "–"}.`,
-    `- Cost: ${s.cost.totalUsd.toFixed(2)} USD in total as the CLI reports it, median ${s.cost.medianPerCaseUsd.toFixed(4)} per case. Check the cost basis before relying on it.`,
+    `- Cost from token counts: ${s.cost.totalUsd.toFixed(2)} USD in total, median ${s.cost.medianPerCaseUsd.toFixed(4)} per case${s.cost.unpricedModels.length ? ` (no price for ${s.cost.unpricedModels.join(", ")})` : ""}. The CLI's own estimate was ${s.cost.cliReportedUsd.toFixed(2)} USD.`,
     `- Time per case: median ${(s.time.medianPerCaseMs / 1000).toFixed(1)} s, 95th percentile ${(s.time.p95PerCaseMs / 1000).toFixed(1)} s.`,
     "",
     s.thresholdFlags.length ? `Section 2 thresholds missed:\n\n${s.thresholdFlags.map((f) => `- ${f}`).join("\n")}` : "No section 2 threshold missed.",
@@ -41,7 +41,8 @@ function markdown(meta: RunMeta, s: RunScore): string {
   ].join("\n");
 }
 
-const dirs = process.argv.slice(2);
+const force = process.argv.includes("--force");
+const dirs = process.argv.slice(2).filter((a) => a !== "--force");
 if (dirs.length === 0) {
   console.error("usage: npm run eval:score -- <run-dir> [<run-dir> ...]");
   process.exit(2);
@@ -56,7 +57,9 @@ for (const dir of dirs) {
     throw new Error(`${dir}: the cases changed since this run. Score it against the cases it ran on.`);
   }
   if (meta.scorer_hash !== currentScorer) {
-    console.error(`${dir}: note, the scoring code changed since this run; scores below use the current code.`);
+    const msg = `${dir}: the scoring code changed since this run (grounding, the change filter or the scorer).`;
+    if (!force) throw new Error(`${msg} Rerun with --force to score it with the current code, and say so wherever the score is used.`);
+    console.error(`${msg} Scoring with the current code because of --force.`);
   }
   const outcomes = await readOutcomes(dir);
   const score = scoreRun(meta.config, cases, outcomes, meta.repeats, meta.rules);
@@ -70,7 +73,9 @@ for (const dir of dirs) {
   values[meta.config] = caseValues(cases, outcomes, meta.repeats, meta.rules);
 }
 if (dirs.length > 1) {
-  const { recommended, comparisons } = recommend(values);
+  const { recommended, comparisons, ties } = recommend(values);
+  for (const c of comparisons) for (const w of c.warnings) console.log(`- warning (${c.a} vs ${c.b}): ${w}`);
+  for (const [x, y] of ties) console.log(`- tie: ${x} and ${y} beat each other. The plan does not settle this; the owner decides.`);
   console.log("## Comparisons (paired bootstrap over cases)\n");
   for (const c of comparisons.filter((x) => x.aBeatsB)) {
     console.log(

@@ -90,7 +90,7 @@ export class ParsedFile {
     walk(tree.rootNode);
     const hasError = tree.rootNode.hasError();
     tree.delete();
-    return new ParsedFile(source.split("\n").length, hasError, found);
+    return new ParsedFile(countLines(source), hasError, found);
   }
 
   /** The whole file, used when no construct holds a line. */
@@ -115,6 +115,39 @@ export class ParsedFile {
     if (holding.length) return holding.reduce((a, b) => (span(b) > span(a) ? b : a), holding[0]!);
     return this.file;
   }
+
+  /**
+   * The constructs the change filter tests for a finding at `line`, innermost
+   * first: the construct at the line, then each enclosing construct up to and
+   * including the first that starts before the line, then the file if none
+   * does. A closure that starts on the anchor line is something the line
+   * creates, so the code that owns it is tested too. That keeps a removed
+   * cleanup return in an effect, when the listener's callback spans lines.
+   */
+  filterChain(line: number): Construct[] {
+    const first = this.constructAt(line);
+    if (first.kind === "file") return [first];
+    const chain = [first];
+    if (first.startLine < line) return chain;
+    const outer = this.constructs
+      .filter((c) => c.endLine - c.startLine > 0 && c.startLine <= first.startLine && c.endLine >= first.endLine && !sameConstruct(c, first))
+      .sort((a, b) => a.endLine - a.startLine - (b.endLine - b.startLine));
+    for (const c of outer) {
+      chain.push(c);
+      if (c.startLine < line) return chain;
+    }
+    chain.push(this.file);
+    return chain;
+  }
+}
+
+/**
+ * Lines in a file, not counting the empty string after a final newline, so a
+ * finding cannot cite a line past the last real one.
+ */
+export function countLines(source: string): number {
+  const n = source.split("\n").length;
+  return source.endsWith("\n") ? n - 1 : n;
 }
 
 export const sameConstruct = (a: Construct, b: Construct) =>

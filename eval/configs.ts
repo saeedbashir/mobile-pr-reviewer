@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { callClaude, type AuthMode, type CallResult, type ModelUsage, type Runner } from "../src/claude.js";
-import { constructTouched } from "../src/diff.js";
+import { keepFinding } from "../src/diff.js";
 import { ground, retryMessage } from "../src/grounding.js";
 import { renderFiles, systemPromptB0, systemPromptWithRules } from "../src/prompt.js";
 import { rulesFor } from "../src/rules.js";
@@ -41,6 +41,7 @@ export interface CallRecord {
   durationMs: number;
   numTurns: number | null;
   usage: Record<string, ModelUsage>;
+  apiKeySource: string | null;
   rawStdout: string;
 }
 
@@ -73,8 +74,31 @@ const toRecord = (r: CallResult): CallRecord => ({
   durationMs: r.durationMs,
   numTurns: r.numTurns,
   usage: r.usage,
+  apiKeySource: r.apiKeySource,
   rawStdout: r.rawStdout,
 });
+
+const findingKey = (f: ModelFinding) => `${f.rule_id}|${f.file}|${f.line_start}|${f.line_end}`;
+
+/**
+ * Splits grounded findings into what the product would post and what it
+ * would count as pre-existing. Used at run time and again by the scorer, so a
+ * rescore always applies the current filter.
+ */
+export function applyChangeFilter(c: Case, findings: ModelFinding[], rules: RuleId[]) {
+  const out = { findings: [] as ModelFinding[], preExisting: [] as ModelFinding[], outOfScope: [] as ModelFinding[] };
+  for (const f of findings) {
+    if (f.rule_id === "other") continue;
+    if (!rules.includes(f.rule_id)) {
+      out.outOfScope.push(f);
+      continue;
+    }
+    const cf = c.files.find((x) => x.path === f.file);
+    if (!cf) continue;
+    (keepFinding(cf.parsed, cf.change, f.line_start) ? out.findings : out.preExisting).push(f);
+  }
+  return out;
+}
 
 /**
  * Runs one single-call configuration (B0, B1, C1) on one case: the call, the
@@ -115,6 +139,11 @@ export async function runSingleCall(
     return { outcome, raw: calls.map((r) => r.rawStdout) };
   };
   try {
+    if (applicable.length === 0) {
+      // No in-scope rule applies to any file: nothing to ask, nothing to pay for.
+      outcome.ok = true;
+      return finish();
+    }
     const systemPromptFile = join(dir, "system.md");
     const system =
       config === "B0"
@@ -155,23 +184,16 @@ export async function runSingleCall(
       const retry = await call(`${text}\n\n${retryMessage(g.failed)}`);
       if (retry.findings) {
         const g2 = ground(retry.findings, files);
-        passed.push(...g2.passed);
+        // The retry may repeat findings that already passed; keep one of each.
+        const seen = new Set(passed.map(findingKey));
+        passed.push(...g2.passed.filter((f) => !seen.has(findingKey(f))));
         other.push(...g2.other);
         g = g2;
       }
       outcome.droppedGrounding = g.failed;
     }
     outcome.other = other;
-    for (const f of passed) {
-      if (f.rule_id === "other") continue;
-      if (!s.rules.includes(f.rule_id)) {
-        outcome.outOfScope.push(f);
-        continue;
-      }
-      const cf = c.files.find((x) => x.path === f.file)!;
-      const touched = constructTouched(cf.parsed.constructAt(f.line_start), cf.change);
-      (touched ? outcome.findings : outcome.preExisting).push(f);
-    }
+    Object.assign(outcome, applyChangeFilter(c, passed, s.rules));
     outcome.ok = true;
     return finish();
   } finally {

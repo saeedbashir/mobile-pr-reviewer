@@ -1,71 +1,103 @@
 # Build log
 
-Written at the end of each working session or milestone. It records what was built, what was measured, where Claude Code features were used and why, and what changed in the plan as a result. The plan asks for it as evidence of how the work was done.
+Written at the end of each working session or milestone. It records what was built, what was measured, where Claude Code features were used and why, and what changed as a result. The plan asks for it as evidence of how the work was done.
 
-## 13 November 2026: milestone 1, steps 1, 2 and 5, and milestone 0 tooling
+## 13 November 2026: milestone 1 engineering and milestone 0 tooling
 
 Done in one Claude Code session (model Claude Opus 5.5, CLI 2.1.259), from the approved plan, version 7.
+
+### Scope against the plan
+
+- **Milestone 1, step 1:** done.
+- **Milestone 1, step 2:** partly done. The subscription-mode isolation was measured and ADR 2 drafted. The bare-mode reference the plan compares against was not run, because no API key was available.
+- **Milestone 1, step 5:** done.
+- **Milestone 1, step 6:** the configuration machinery exists. The B0 run itself waits for cases.
+- **Milestone 1, steps 3, 4 and 7:** not started. They depend on the owner's milestone 0 work.
+- **Milestone 0:**
+  - The tooling for the yield spike was built and run on one candidate.
+  - The tooling for the identifier hook was built; the identifier list itself is the owner's.
 
 ### Built
 
 - **Repository hygiene.** TypeScript on Node 22, ESLint, Vitest, MIT licence, `.env.example`, and a CI workflow that runs lint, typecheck and tests with no key.
-- **Finding schema.** No confidence field. Exported as draft-07 JSON Schema.
-- **Rule registry.** Ids, one-line names and routing only; no rule text.
+- **Finding schema.** No confidence field, exported as draft-07 JSON Schema.
+- **Rule registry.** Ids, one-line names and routing only. The one-line names are the only judgement-bearing text sent to the model, through B0, and the owner should approve them.
 - **CLI wrapper.**
-  - Explicit auth mode and an allowlisted child environment.
-  - An empty working folder.
+  - Explicit auth mode, an allowlisted child environment, and an empty working folder.
   - No tools and no MCP servers.
+  - stream-json output, so the credential actually used is checked and recorded on every call.
   - Bare mode with an API key; settings sources off plus safe mode with a subscription.
-  - The budget cap and a process timeout as the only limits.
-  - Every failure returned as a value.
-- **Isolation probe and contract test.** Both run against the real CLI, and their raw outputs are replayed in keyless tests.
+  - UTF-8-safe output decoding.
+  - Failures returned as values; failures that would repeat are not retried.
+- **Cost from tokens** (`src/cost.ts`), because the CLI's cost estimate is unreliable for this model.
+- **Isolation probe and contract test** against the real CLI. Their outputs are redacted of local paths and tool names, and replayed in keyless tests.
 - **Parser** (tree-sitter), **change filter** and **grounding.**
 - **Evaluation harness.**
-  - Case format and loader, with the canary and the rule that test cases are never `ai-assisted`.
-  - A shared prompt with nonce-named tags.
-  - Configurations B0, B1 and C1. B1 and C1 refuse to run until rule files exist.
-  - Resumable runs with raw outputs stored.
-  - The scorer and the decision rule, in the form the plan fixed in section 7.
-- **Yield spike tooling.**
-  - `spike-fetch` lists merged pull requests and recovers their opening commits.
-  - `spike-yield` runs B0 over them.
+  - Case format and loader, with these checks:
+    - the canary in every source file;
+    - no `ai-assisted` test cases;
+    - composite size;
+    - every expected finding sits in code the diff touches.
+  - Configurations B0, B1 and C1; B1 and C1 refuse to run without rule files.
+  - Resumable runs with raw outputs stored, recorded hashes of cases, rules and scorer, and a cap on input tokens per run.
+  - The scorer and decision rule from plan section 7. A rescore re-applies grounding and the change filter.
+- **Yield spike tooling** (`spike-fetch`, `spike-yield`) and a **pre-commit identifier check** (`npm run hooks:install`; the list lives outside the repository).
 - **Documents.** ADR 2 draft, case format, rule file layout, and a guideline template for milestone 0.
 
-Tests: 51, all passing without a key.
+Tests: 70, all passing without a key.
 
 ### Measured
 
-- **Isolation** (`results/isolation/probe-2.1.259.json`).
-  - With no flags, a call loaded 33 MCP servers and about 15,000 input tokens.
-  - With the isolation flags it used about 1,000 tokens and loaded no MCP server.
-  - `--safe-mode` also turned off auto-memory.
-  - An empty `CLAUDE_CONFIG_DIR` lost the login.
-  - The API-key reference with `--bare` was not run, because no key was available.
-- **Contract** (`results/contract/contract-2.1.259.json`).
-  - The result shape holds.
-  - The budget cap stops a run.
-  - The process timeout stops a run.
-- **A side model.** Every call also sent about 900 tokens to `claude-haiku-4-5` until `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` was set. The contract test now fails if any model other than the requested one appears.
-- **Unrecognised model.** CLI 2.1.259 does not recognise `claude-sonnet-5-5`, and reports its cost basis as `unknown`. The CLI's `total_cost_usd` for it is therefore not a reliable cost, and runs record tokens per model.
-- **Opening commits** (`eval/realworld/openedx__openedx-app-ios/spike-prs.json`). For 50 merged Swift pull requests:
-  - 45 opening commits were recovered and are still fetchable: 38 from commit dates and 7 from force-push events.
-  - 5 could not be recovered.
-  - 27 opening commits differ from the merged head.
-  - GH Archive was not checked.
-- **Repository activity.** `openedx/openedx-app-ios` merged 25 pull requests in the last six months, and its last 50 Swift pull requests span December 2024 to October 2026.
-- **Yield on openedx-app-ios** (B0 at merged head, 50 pull requests, `eval/realworld/candidates.md`).
-  - 4 SW-RETAIN-CYCLE findings in changed constructs, 3 of them distinct. That is about 250 pull requests for 20 findings.
-  - No purchase findings, as expected for an app without purchase code.
-  - About 4.1 million input tokens.
-  - Two pull requests touching the same closure produced the same finding, so tier B needs deduplication across pull requests too.
-  - **This codebase cannot carry the Swift rules alone.**
+- **Isolation and contract:** see ADR 2. In short:
+  - Without isolation flags, a call carried about 15,900 input tokens and 33 MCP servers; with them, about 1,000 tokens and none.
+  - `--max-budget-usd` marks a call over budget only after the model has done the work.
+  - CLI 2.1.259 does not know the price of `claude-sonnet-5-5`.
+- **Opening commits** on `openedx/openedx-app-ios`: estimated for 45 of 50 pull requests, by commit dates and force-push events. Not validated against GH Archive.
+- **Yield** on the same repository: 4 SW-RETAIN-CYCLE findings (3 distinct) in 50 pull requests. This came from configuration B0, with truncation and an older prompt, so it is a rough estimate. See `eval/realworld/candidates.md` for the interval and the limits.
+
+### Independent review
+
+After the work above, an independent agent reviewed the code against the plan, with no access to this session's reasoning, and reported 23 findings. All were addressed in the following commit, except where noted.
+
+Bugs:
+- The change filter dropped a removed cleanup return when the listener's callback spanned several lines. It now also tests the code that owns a construct starting on the finding's line.
+- One damaged line in the outcomes file lost every outcome.
+- Budget failures were retried.
+- Output was decoded per chunk, which corrupted characters split across chunks.
+- The grounding retry could count a finding twice.
+
+Plan conformance:
+- The verifier rule was applied to pairs the plan does not name.
+- Mutual wins were hidden; they are now reported as ties.
+- A rescore did not re-apply the filter.
+- Clean diffs outside a run's rules were paid for and diluted its rate.
+- Covering the anchor line always counted as a hit.
+- The credential actually used was not recorded.
+- The prompt told the model to do the change filter's job. Those two sentences are removed.
+
+Documents:
+- The claim that the budget cap stops a run.
+- The claim that cost was computed from tokens, before that code existed.
+- Yield wording that called a rough estimate an upper bound.
+- A skills argument the numbers did not support.
+
+Gaps closed:
+- Rule-file hash and dirty-tree flag in run metadata.
+- Canary in source files.
+- Composite-size check.
+- Evidence tied to the cited lines.
+- The identifier hook.
+- Machine details in committed outputs.
+
+Open for the owner:
+- A tie-break rule for two configurations that beat each other. The plan has none, so the code reports ties and does not resolve them.
 
 ### Claude Code features used
 
-- **Subagents.** An independent general-purpose agent reviewed the plan against the PDF before implementation, with no access to the planning conversation. External review passes were run in separate sessions.
-- **Headless mode.** Every model call in the tool is `claude -p` with structured output, which is exam task 3.6.
+- **Subagents.** An independent general-purpose agent reviewed the plan before implementation, and another reviewed the implementation afterwards, each without access to the planning conversation.
+- **Headless mode.** Every model call in the tool is `claude -p` with structured output. The PDF maps this to exam task 3.6; the task numbers are unverified until checked against the official guide.
 - **Background tasks.** The 50-pull-request yield run ran in the background while the documents were written.
-- **Not used:** plan mode, session resume, the Explore subagent. The plan already existed as a reviewed file, so there was nothing to plan interactively.
+- **Not used:** plan mode, session resume, the Explore subagent. The plan already existed as a reviewed file.
 
 ### Left for the owner
 
@@ -77,7 +109,10 @@ Milestone 0:
 - Ownership confirmation.
 - The pilot request.
 - The exam task numbers.
+- The identifier list, then `npm run hooks:install`.
+- The choice of tier B codebases.
 
 Milestone 1:
 
-- Steps 3, 4, 6 and 7: guidelines, demo app and development cases, the B0 run on them, and the audit. They depend on the milestone 0 work.
+- Steps 3, 4, 6 and 7.
+- The bare-mode isolation reference, with an API key.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { constructTouched, describeChange, fileChange } from "../src/diff.js";
+import { constructTouched, describeChange, fileChange, keepFinding } from "../src/diff.js";
 import { ground, groundingError, retryMessage } from "../src/grounding.js";
 import { ParsedFile } from "../src/parse.js";
 import type { ModelFinding } from "../src/schema.js";
@@ -102,6 +102,33 @@ describe("file changes and the change filter", () => {
   });
 });
 
+describe("change filter for a listener whose callback spans lines", () => {
+  // The review's counter-example: the anchor line creates a multi-line listener
+  // callback; the pull request removes the effect's cleanup return.
+  const BEFORE = `export function Screen() {
+  useEffect(() => {
+    const sub = emitter.addListener("x", (e) => {
+      setValue(e);
+    });
+    return () => sub.remove();
+  }, []);
+  return null;
+}
+`;
+  it("keeps the finding, because the effect that owns the listener was touched", async () => {
+    const after = BEFORE.replace("    return () => sub.remove();\n", "");
+    const parsed = await ParsedFile.parse(after, "tsx");
+    expect(parsed.constructAt(3)).toMatchObject({ kind: "arrow_function", startLine: 3, endLine: 5 });
+    expect(keepFinding(parsed, fileChange(BEFORE, after), 3)).toBe(true);
+  });
+
+  it("still drops a finding inside the listener body when nothing there or around it changed", async () => {
+    const after = BEFORE.replace("  return null;\n", "  return <View />;\n");
+    const parsed = await ParsedFile.parse(after, "tsx");
+    expect(keepFinding(parsed, fileChange(BEFORE, after), 4)).toBe(false);
+  });
+});
+
 describe("grounding", () => {
   const files = new Map([["Model.swift", SWIFT]]);
   const f = (over: Partial<ModelFinding> = {}): ModelFinding => ({
@@ -131,8 +158,18 @@ describe("grounding", () => {
     expect(groundingError(f({ evidence: "self.value = nil" }), files)).toMatch(/not found/);
   });
 
+  it("refuses evidence too short to identify code, or found away from the cited lines", () => {
+    expect(groundingError(f({ evidence: "self" }), files)).toMatch(/too short/);
+    expect(groundingError(f({ line_start: 12, line_end: 13 }), files)).toMatch(/not at lines 12-13/);
+    expect(groundingError(f({ line_start: 2, line_end: 2 }), files)).toBeNull();
+  });
+
+  it("does not count the empty string after a final newline as a line", () => {
+    expect(groundingError(f({ line_end: SWIFT.split("\n").length }), files)).toMatch(/outside/);
+  });
+
   it("separates other findings and builds the retry message from exact errors", () => {
-    const g = ground([f(), f({ evidence: "nope" }), f({ rule_id: "other", rule_detail: "x" })], files);
+    const g = ground([f(), f({ evidence: "self.value = nil // invented" }), f({ rule_id: "other", rule_detail: "x" })], files);
     expect([g.passed.length, g.failed.length, g.other.length]).toEqual([1, 1, 1]);
     expect(retryMessage(g.failed)).toContain("evidence is not found in Model.swift");
   });

@@ -49,16 +49,19 @@ export function pairedBootstrap(
   stat: (indices: number[]) => number,
   iterations = 10_000,
   seed = 20261113,
-): { point: number } & Interval {
+): { point: number; droppedDraws: number } & Interval {
   const all = Array.from({ length: caseCount }, (_, i) => i);
   const point = stat(all);
   const rand = mulberry32(seed);
   const draws: number[] = [];
+  let droppedDraws = 0;
   for (let b = 0; b < iterations; b++) {
     const idx = Array.from({ length: caseCount }, () => Math.floor(rand() * caseCount));
     const v = stat(idx);
     if (Number.isFinite(v)) draws.push(v);
+    else droppedDraws++;
   }
   draws.sort((a, b) => a - b);
-  return { point, low: quantile(draws, 0.025), high: quantile(draws, 0.975) };
+  // Reported, not hidden: dropped draws condition the interval.
+  return { point, low: quantile(draws, 0.025), high: quantile(draws, 0.975), droppedDraws };
 }

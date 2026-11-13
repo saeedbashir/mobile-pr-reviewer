@@ -2,14 +2,17 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  allowedEnvKeys,
   buildArgs,
   callClaude,
   childEnv,
   interpret,
+  NON_RETRYABLE,
   parseAuthMode,
   processRunner,
   type CallOptions,
 } from "../src/claude.js";
+import { costFromUsage } from "../src/cost.js";
 
 const recorded = (name: string) => readFileSync(join(__dirname, "..", "eval", "recorded", "contract", name), "utf8");
 const meta: { mode: "subscription"; exitCode: number | null; timedOut: boolean; stderr: string; wallMs: number } = {
@@ -51,19 +54,19 @@ describe("child environment", () => {
     ANTHROPIC_AUTH_TOKEN: "auth",
     CLAUDE_CODE_OAUTH_TOKEN: "oauth",
     AWS_SECRET_ACCESS_KEY: "aws",
+    NPM_TOKEN: "npm",
   };
 
-  it("never passes GITHUB_TOKEN or unrelated secrets", () => {
+  it("passes nothing outside the allowlist", () => {
     for (const mode of ["api-key", "subscription"] as const) {
-      const env = childEnv(mode, parent);
-      expect(env.GITHUB_TOKEN).toBeUndefined();
-      expect(env.AWS_SECRET_ACCESS_KEY).toBeUndefined();
-      expect(env.ANTHROPIC_AUTH_TOKEN).toBeUndefined();
-      expect(env.PATH).toBe("/bin");
+      const keys = Object.keys(childEnv(mode, parent));
+      expect(keys.every((k) => allowedEnvKeys(mode).includes(k))).toBe(true);
+      expect(keys).not.toContain("GITHUB_TOKEN");
+      expect(keys).not.toContain("ANTHROPIC_AUTH_TOKEN");
     }
   });
 
-  it("passes the API key only in api-key mode", () => {
+  it("passes the API key only in api-key mode, and the OAuth token only in subscription mode", () => {
     expect(childEnv("api-key", parent).ANTHROPIC_API_KEY).toBe("sk-key");
     expect(childEnv("api-key", parent).CLAUDE_CODE_OAUTH_TOKEN).toBeUndefined();
     expect(childEnv("subscription", parent).ANTHROPIC_API_KEY).toBeUndefined();
@@ -101,7 +104,13 @@ describe("flags", () => {
     }
   });
 
-  it("relies on the budget cap, not on --max-turns, and pins model and effort", () => {
+  it("asks for stream-json, so the credential source is visible", () => {
+    const args = buildArgs(opts());
+    expect(value(args, "--output-format")).toBe("stream-json");
+    expect(args).toContain("--verbose");
+  });
+
+  it("does not use --max-turns, and pins model and effort", () => {
     const args = buildArgs(opts({ maxBudgetUsd: 0.25 }));
     expect(args).not.toContain("--max-turns");
     expect(value(args, "--max-budget-usd")).toBe("0.25");
@@ -115,19 +124,32 @@ describe("flags", () => {
 });
 
 describe("interpreting recorded CLI output", () => {
-  it("reads a real successful run", () => {
+  it("reads a real successful run, with the credential source from its init event", () => {
     const r = interpret(recorded("success.json"), meta);
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.output).toEqual({ ok: true });
     expect(Object.keys(r.usage)).toEqual(["claude-sonnet-5-5"]);
     expect(r.usage["claude-sonnet-5-5"]?.outputTokens).toBeGreaterThan(0);
+    expect(r.apiKeySource).toBe("none");
   });
 
-  it("reads a real budget stop as a failure, keeping its cost", () => {
+  it("reads a real budget stop as a failure that is not retried, keeping its tokens", () => {
     const r = interpret(recorded("budget-exceeded.json"), meta);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.failure).toBe("budget-exceeded");
-    expect(r.costUsd).toBeGreaterThan(0);
+    if (!r.ok) {
+      expect(r.failure).toBe("budget-exceeded");
+      expect(NON_RETRYABLE.has(r.failure)).toBe(true);
+    }
+    expect(costFromUsage(r.usage).usd).toBeGreaterThan(0);
+  });
+
+  it("refuses a run whose credential source does not match the mode", () => {
+    const init = JSON.stringify({ type: "system", subtype: "init", apiKeySource: "ANTHROPIC_API_KEY" });
+    const res = JSON.stringify({ type: "result", subtype: "success", is_error: false, structured_output: { a: 1 } });
+    const r = interpret(`${init}\n${res}\n`, meta);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.failure).toBe("auth-mismatch");
+    expect(interpret(`${init}\n${res}\n`, { ...meta, mode: "api-key" as never }).ok).toBe(true);
   });
 
   it("classifies the other failures", () => {
@@ -148,12 +170,24 @@ describe("interpreting recorded CLI output", () => {
     expect(kind("", { ...meta, timedOut: true })).toBe("timeout");
     expect(kind("", { ...meta, exitCode: null })).toBe("no-result");
     expect(kind(`[{"type":"system"},${res({ structured_output: { a: 1 } })}]`)).toBe("ok");
+    expect(kind(`{"type":"system"}\n${res({ structured_output: { a: 1 } })}\n`)).toBe("ok");
+  });
+});
+
+describe("cost from tokens", () => {
+  it("prices known models and names the rest", () => {
+    const c = costFromUsage({
+      "claude-sonnet-5-5": { inputTokens: 1_000_000, outputTokens: 100_000, cacheReadInputTokens: 0, cacheCreationInputTokens: 0, costUSD: 0, costBasis: "unknown" },
+      other: { inputTokens: 5, outputTokens: 5, cacheReadInputTokens: 0, cacheCreationInputTokens: 0, costUSD: 0, costBasis: "unknown" },
+    });
+    expect(c.usd).toBeCloseTo(3);
+    expect(c.unpriced).toEqual(["other"]);
   });
 });
 
 describe("running a CLI process (fake executable, no key)", () => {
-  const run = (prompt: string, over: Partial<CallOptions> = {}, env: NodeJS.ProcessEnv = process.env) =>
-    callClaude(opts({ prompt, ...over }), processRunner(FAKE), { ...env, GITHUB_TOKEN: "ghs_secret", ANTHROPIC_API_KEY: "sk" });
+  const run = (prompt: string, over: Partial<CallOptions> = {}) =>
+    callClaude(opts({ prompt, ...over }), processRunner(FAKE), { ...process.env, GITHUB_TOKEN: "ghs_secret", ANTHROPIC_API_KEY: "sk" });
 
   it("returns structured output on success", async () => {
     const r = await run("OK");
@@ -167,9 +201,20 @@ describe("running a CLI process (fake executable, no key)", () => {
     if (!r.ok) return;
     const out = r.output as { env: string[]; cwdEntries: string[]; argv: string[] };
     expect(out.cwdEntries).toEqual([]);
-    expect(out.env).not.toContain("GITHUB_TOKEN");
-    expect(out.env).not.toContain("ANTHROPIC_API_KEY");
+    expect(out.env.every((k) => allowedEnvKeys("subscription").includes(k) || k === "__CF_USER_TEXT_ENCODING")).toBe(true);
     expect(out.argv).not.toContain("ENV");
+  });
+
+  it("fails a call that used the wrong credential", async () => {
+    const r = await run("WRONGKEY");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.failure).toBe("auth-mismatch");
+  });
+
+  it("keeps a multi-byte character split across output chunks", async () => {
+    const r = await run("UTF8");
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.output).toEqual({ text: "café é" });
   });
 
   it("turns a hang into a timeout failure", async () => {

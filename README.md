@@ -35,7 +35,15 @@ flowchart LR
   G --> H[Post: code]
 ```
 
-The model is used only for judgement. Routing, grounding, filtering, deduplication and posting are plain code with unit tests. Each model call runs the Claude Code CLI headless with no tools, no MCP servers and a replaced system prompt, in an empty folder, with an allowlisted environment. See [ADR 2](docs/adr/0002-auth-modes-and-isolation.md) for the measurements behind that.
+The model is used only for judgement. Routing, grounding, filtering, deduplication and posting are plain code with unit tests.
+
+Each model call runs the Claude Code CLI headless, set up as follows:
+
+- no tools, no MCP servers, and a replaced system prompt;
+- an empty working folder and an allowlisted environment;
+- a check that the credential the CLI actually used matches the chosen mode.
+
+See [ADR 2](docs/adr/0002-auth-modes-and-isolation.md) for the measurements behind that.
 
 Built so far:
 
@@ -77,7 +85,8 @@ npm run eval:score -- results/runs/<run-id>
 To be filled in with sample sizes and intervals once there are results. Known now:
 
 - Fork and Dependabot pull requests get no secrets, so they are not reviewed.
-- CLI 2.1.259 does not know the price of `claude-sonnet-5-5`, so cost is computed from token counts rather than the CLI's estimate.
+- CLI 2.1.259 does not know the price of `claude-sonnet-5-5`. Cost is computed from token counts and published prices (`src/cost.ts`), and the CLI's own estimate is reported alongside it.
+- The CLI's `--max-budget-usd` marks a call over budget only after the model has done the work. Spend is bounded by a per-run token cap and a process timeout.
 
 ## How it was built
 

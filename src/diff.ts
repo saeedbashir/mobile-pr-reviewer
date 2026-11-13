@@ -1,5 +1,5 @@
 import { diffLines } from "diff";
-import type { Construct } from "./parse.js";
+import type { Construct, ParsedFile } from "./parse.js";
 
 /** What a pull request did to one file, in terms of the new (head) file. */
 export interface FileChange {
@@ -55,6 +55,15 @@ export const isChanged = (c: FileChange) => c.added.size > 0 || c.deletions.leng
 export function constructTouched(construct: Construct, change: FileChange): boolean {
   for (const line of change.added) if (line >= construct.startLine && line <= construct.endLine) return true;
   return change.deletions.some((d) => d.afterHeadLine >= construct.startLine && d.afterHeadLine + 1 <= construct.endLine);
+}
+
+/**
+ * Stage 5: keep a finding when the pull request touched its construct or, for
+ * a construct that starts on the finding's line, the code that owns it.
+ * Shared by the pipeline and the scorer, so a rescore applies the current rule.
+ */
+export function keepFinding(parsed: ParsedFile, change: FileChange, line: number): boolean {
+  return parsed.filterChain(line).some((c) => constructTouched(c, change));
 }
 
 /** Compact description for the prompt, e.g. "3-7, 12" and removals "after 20". */

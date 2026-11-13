@@ -29,6 +29,19 @@ process.stdin.on("end", () => {
     case "HANG":
       setTimeout(() => result({ structured_output: { late: true } }), 60_000);
       return;
+    case "WRONGKEY":
+      // stream-json: an init event naming an API key, then a result.
+      process.stdout.write(JSON.stringify({ type: "system", subtype: "init", apiKeySource: "ANTHROPIC_API_KEY" }) + "\n");
+      return result({ structured_output: { findings: [] } });
+    case "UTF8": {
+      // A multi-byte character split across two writes.
+      const text = JSON.stringify({ type: "result", subtype: "success", is_error: false, structured_output: { text: "café é" } });
+      const bytes = Buffer.from(text, "utf8");
+      const cut = bytes.indexOf(Buffer.from("é", "utf8")) + 1;
+      process.stdout.write(bytes.subarray(0, cut));
+      setTimeout(() => process.stdout.write(bytes.subarray(cut)), 20);
+      return;
+    }
     case "GARBAGE":
       process.stdout.write("not json at all");
       return;

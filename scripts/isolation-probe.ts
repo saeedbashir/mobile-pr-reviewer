@@ -56,14 +56,16 @@ function summarise(stdout: string) {
   const result = events.findLast((e) => e.type === "result") ?? {};
   const usage = (result.usage ?? {}) as Record<string, number>;
   const len = (k: string) => (Array.isArray(init[k]) ? (init[k] as unknown[]).length : null);
+  // Counts, not names or paths: the committed file must not describe the developer's machine.
   return {
-    tools: init.tools ?? null,
+    tools_count: Array.isArray(init.tools) ? init.tools.length : null,
+    tools_other_than_structured_output: Array.isArray(init.tools) ? (init.tools as string[]).filter((t) => t !== "StructuredOutput").length : null,
     mcp_servers: len("mcp_servers"),
     skills: len("skills"),
     slash_commands: len("slash_commands"),
     agents: len("agents"),
     plugins: len("plugins"),
-    memory_paths: init.memory_paths ?? null,
+    auto_memory_on: !!init.memory_paths,
     output_style: init.output_style ?? null,
     apiKeySource: init.apiKeySource ?? null,
     result_subtype: result.subtype ?? null,
@@ -116,7 +118,7 @@ for (const v of variants) {
     ...v.flags,
   ];
   const r = await processRunner(bin)(args, "Go.", { cwd, env, timeoutMs: 120_000 });
-  rows.push({ id: v.id, note: v.note, flags: v.flags, exit: r.exitCode, timedOut: r.timedOut, ...summarise(r.stdout), stderr: r.stderr.slice(-300) || undefined });
+  rows.push({ id: v.id, note: v.note, flags: v.flags, exit: r.exitCode, timedOut: r.timedOut, ...summarise(r.stdout) });
   console.error(`${v.id}: done`);
 }
 await rm(work, { recursive: true, force: true });

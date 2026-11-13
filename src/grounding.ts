@@ -1,3 +1,4 @@
+import { countLines } from "./parse.js";
 import { rulesFor } from "./rules.js";
 import type { ModelFinding } from "./schema.js";
 
@@ -8,6 +9,11 @@ import type { ModelFinding } from "./schema.js";
 
 const squash = (s: string) => s.replace(/\s+/g, " ").trim();
 
+/** Evidence shorter than this, ignoring whitespace, proves nothing ("self"). */
+export const MIN_EVIDENCE_CHARS = 12;
+/** How far outside the cited lines the evidence may sit. */
+export const EVIDENCE_SLACK_LINES = 3;
+
 /** Strips "12: " line-number prefixes in case the model copied them from the prompt. */
 const stripLineNumbers = (s: string) => s.replace(/^\s*\d+: ?/gm, "");
 
@@ -16,13 +22,19 @@ export function groundingError(f: ModelFinding, files: ReadonlyMap<string, strin
   const content = files.get(f.file);
   if (content === undefined) return `file "${f.file}" is not one of the files supplied`;
   if (!rulesFor(f.file).includes(f.rule_id)) return `rule ${f.rule_id} does not apply to ${f.file}`;
-  const lines = content.split("\n").length;
+  const lines = countLines(content);
   if (f.line_start < 1 || f.line_end < f.line_start || f.line_end > lines) {
     return `lines ${f.line_start}-${f.line_end} are outside ${f.file}, which has ${lines} lines`;
   }
   const evidence = squash(stripLineNumbers(f.evidence));
-  if (!evidence) return "evidence is empty";
+  if (evidence.replace(/ /g, "").length < MIN_EVIDENCE_CHARS) return "evidence is too short to identify the code";
   if (!squash(content).includes(evidence)) return `evidence is not found in ${f.file}`;
+  const from = Math.max(0, f.line_start - 1 - EVIDENCE_SLACK_LINES);
+  const to = Math.min(lines, f.line_end + EVIDENCE_SLACK_LINES);
+  const window = content.split("\n").slice(from, to).join("\n");
+  if (!squash(window).includes(evidence)) {
+    return `evidence is in ${f.file} but not at lines ${f.line_start}-${f.line_end}`;
+  }
   return null;
 }
 

@@ -177,7 +177,7 @@ const summary = {
     0,
   ),
   caution:
-    "Configuration B0 has no criteria and nothing here is labelled. Counts are an upper bound on true findings, useful only to judge whether 20 findings per rule is reachable. Reported cost uses the CLI's estimate, whose cost basis may be unknown for this model.",
+    "Configuration B0 has no criteria, it reviews a whole pull request in one call with truncation at 40 files or 300,000 characters, and nothing here is labelled. The counts are a rough, lower-sensitivity estimate of how often the model flags these classes; they are neither an upper nor a lower bound on true findings. Reported cost uses the CLI's estimate, whose cost basis may be unknown for this model.",
 };
 await writeFile(join(dir, `spike-yield-${at}.json`), JSON.stringify({ summary, pull_requests: rows }, null, 2) + "\n");
 console.log(JSON.stringify(summary, null, 2));

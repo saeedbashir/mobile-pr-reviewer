@@ -14,10 +14,11 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cliVersion, parseAuthMode, type AuthMode, type Runner } from "../src/claude.js";
+import { cliVersion, NON_RETRYABLE, parseAuthMode, type AuthMode, type FailureKind, type Runner } from "../src/claude.js";
+import { inputTokens } from "../src/cost.js";
 import { isRuleId, RULE_IDS, type RuleId } from "../src/schema.js";
 import { caseSetHash, loadCases, type Case, type CaseSet } from "./cases.js";
 import { CONFIGS, isConfigId, runConfig, type ConfigId, type Outcome } from "./configs.js";
@@ -40,6 +41,14 @@ export interface HarnessOptions {
   maxBudgetUsdPerCall: number;
   timeoutMs: number;
   maxAttempts: number;
+  /**
+   * Stop starting new work once the run's input tokens pass this. The real
+   * spend limit: --max-budget-usd only marks a call over budget after the
+   * model has already done the work (see docs/adr/0002).
+   */
+  maxRunInputTokens?: number;
+  /** The signed freeze tag for this set, recorded with the run. */
+  freezeTag?: string;
   /** Required for the test set, which is run once (plan section 7). */
   frozenRun: boolean;
   runner?: Runner;
@@ -63,12 +72,27 @@ export interface RunMeta {
   case_count: number;
   case_set_hash: string;
   scorer_hash: string;
+  /** Hash of the rule files this configuration reads; null for B0, which reads none. */
+  rules_hash: string | null;
   git_commit: string | null;
+  /** True if the working tree had uncommitted changes, so git_commit alone cannot reproduce the run. */
+  git_dirty: boolean | null;
+  freeze_tag: string | null;
+  freeze_commit: string | null;
   started_at: string;
 }
 
 /** Files whose content decides a score. Recorded so a score is never silently produced by different code. */
-const SCORER_FILES = ["eval/score.ts", "eval/stats.ts", "eval/cases.ts", "src/parse.ts", "src/diff.ts"];
+const SCORER_FILES = [
+  "eval/score.ts",
+  "eval/stats.ts",
+  "eval/cases.ts",
+  "eval/configs.ts",
+  "src/parse.ts",
+  "src/diff.ts",
+  "src/grounding.ts",
+  "src/cost.ts",
+];
 
 export async function scorerHash(root = ROOT): Promise<string> {
   const h = createHash("sha256");
@@ -76,26 +100,68 @@ export async function scorerHash(root = ROOT): Promise<string> {
   return h.digest("hex");
 }
 
-function gitCommit(): string | null {
+function git(args: string[]): string | null {
   try {
-    return execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
+    return execFileSync("git", args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
   } catch {
     return null;
   }
 }
 
+async function rulesHash(rulesDir: string, rules: RuleId[]): Promise<string> {
+  const h = createHash("sha256");
+  const names = new Set(rules.map((r) => `${r.toLowerCase()}.md`));
+  let files: string[] = [];
+  try {
+    files = (await readdir(rulesDir)).filter((f) => names.has(f)).sort();
+  } catch {
+    // no rules folder: the hash says so
+  }
+  for (const f of files) h.update(f).update("\0").update(await readFile(join(rulesDir, f))).update("\0");
+  return h.digest("hex");
+}
+
 export const outcomeKey = (caseId: string, repeat: number) => `${caseId}#${repeat}`;
 const safe = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, "_");
 
-export async function readOutcomes(runDir: string): Promise<Outcome[]> {
+/**
+ * Reads outcomes line by line. A damaged last line (a crash mid-append) is
+ * skipped with a warning; a damaged line anywhere else is an error, because
+ * silently losing finished work would make a resume pay for it again.
+ */
+export async function readOutcomes(runDir: string, warn: (m: string) => void = console.error): Promise<Outcome[]> {
+  let text: string;
   try {
-    return (await readFile(join(runDir, "outcomes.jsonl"), "utf8"))
-      .split("\n")
-      .filter(Boolean)
-      .map((l) => JSON.parse(l) as Outcome);
+    text = await readFile(join(runDir, "outcomes.jsonl"), "utf8");
   } catch {
     return [];
   }
+  const lines = text.split("\n");
+  const out: Outcome[] = [];
+  lines.forEach((line, i) => {
+    if (!line.trim()) return;
+    try {
+      out.push(JSON.parse(line) as Outcome);
+    } catch {
+      const isLast = lines.slice(i + 1).every((l) => !l.trim());
+      if (!isLast) throw new Error(`${runDir}/outcomes.jsonl line ${i + 1} is damaged and is not the last line`);
+      warn(`${runDir}/outcomes.jsonl: skipping a damaged last line (an interrupted write); that work will run again`);
+    }
+  });
+  return out;
+}
+
+/** Appends one outcome, starting a fresh line if an interrupted write left the file without one. */
+async function appendOutcome(runDir: string, outcome: Outcome) {
+  const path = join(runDir, "outcomes.jsonl");
+  let prefix = "";
+  try {
+    const text = await readFile(path, "utf8");
+    if (text.length && !text.endsWith("\n")) prefix = "\n";
+  } catch {
+    // first write
+  }
+  await appendFile(path, prefix + JSON.stringify(outcome) + "\n");
 }
 
 /** Runs a pool of async jobs, at most `limit` at a time. */
@@ -134,14 +200,35 @@ export async function runHarness(o: HarnessOptions): Promise<{ runDir: string; m
     case_count: cases.length,
     case_set_hash: await caseSetHash(o.casesDir, cases),
     scorer_hash: await scorerHash(),
-    git_commit: gitCommit(),
+    rules_hash: o.config === "B0" ? null : await rulesHash(o.rulesDir, o.rules),
+    git_commit: git(["rev-parse", "HEAD"]),
+    git_dirty: (() => {
+      const s = git(["status", "--porcelain", "--untracked-files=no"]);
+      return s === null ? null : s.length > 0;
+    })(),
+    freeze_tag: o.freezeTag ?? null,
+    freeze_commit: o.freezeTag ? git(["rev-list", "-n", "1", o.freezeTag]) : null,
     started_at: new Date().toISOString(),
   };
+  if (o.set === "test" && !meta.freeze_commit) throw new Error("A test-set run must name the signed freeze tag with --freeze-tag.");
 
   const metaPath = join(runDir, "meta.json");
   try {
     const prev = JSON.parse(await readFile(metaPath, "utf8")) as RunMeta;
-    const fields = ["config", "set", "rules", "repeats", "mode", "model", "effort", "cli_version", "case_set_hash"] as const;
+    const fields = [
+      "config",
+      "set",
+      "rules",
+      "repeats",
+      "mode",
+      "model",
+      "effort",
+      "cli_version",
+      "case_set_hash",
+      "rules_hash",
+      "max_budget_usd_per_call",
+      "timeout_ms",
+    ] as const;
     const differ = fields.filter((k) => JSON.stringify(prev[k]) !== JSON.stringify(meta[k]));
     if (differ.length) throw new Error(`Run ${o.runId} exists with different ${differ.join(", ")}. Use a new --run-id.`);
     meta.started_at = prev.started_at;
@@ -151,8 +238,13 @@ export async function runHarness(o: HarnessOptions): Promise<{ runDir: string; m
     await writeFile(metaPath, JSON.stringify(meta, null, 2) + "\n");
   }
 
-  const previous = await readOutcomes(runDir);
-  const done = new Set(previous.filter((x) => x.ok).map((x) => outcomeKey(x.caseId, x.repeat)));
+  const previous = await readOutcomes(runDir, log);
+  // Done: succeeded, or failed in a way a retry would only repeat (and pay for again).
+  const done = new Set(
+    previous.filter((x) => x.ok || NON_RETRYABLE.has(x.failure as FailureKind)).map((x) => outcomeKey(x.caseId, x.repeat)),
+  );
+  let tokensSoFar = previous.reduce((a, x) => a + x.calls.reduce((b, c) => b + inputTokens(c.usage), 0), 0);
+  let stoppedForTokens = false;
   const attempts = new Map<string, number>();
   for (const x of previous) attempts.set(outcomeKey(x.caseId, x.repeat), Math.max(attempts.get(outcomeKey(x.caseId, x.repeat)) ?? 0, x.attempt));
 
@@ -166,6 +258,11 @@ export async function runHarness(o: HarnessOptions): Promise<{ runDir: string; m
 
   let finished = 0;
   await pool(jobs, o.concurrency, async ({ c, repeat }) => {
+    if (o.maxRunInputTokens !== undefined && tokensSoFar >= o.maxRunInputTokens) {
+      if (!stoppedForTokens) log(`stopping: ${tokensSoFar} input tokens reached the cap of ${o.maxRunInputTokens}; resume to continue`);
+      stoppedForTokens = true;
+      return;
+    }
     const key = outcomeKey(c.id, repeat);
     const attempt = (attempts.get(key) ?? 0) + 1;
     const { outcome, raw } = await runConfig(o.config, c, repeat, attempt, {
@@ -181,7 +278,8 @@ export async function runHarness(o: HarnessOptions): Promise<{ runDir: string; m
     const rawDir = join(runDir, "raw", safe(c.id));
     await mkdir(rawDir, { recursive: true });
     await Promise.all(raw.map((r, i) => writeFile(join(rawDir, `r${repeat}-a${attempt}-call${i + 1}.json`), r)));
-    await appendFile(join(runDir, "outcomes.jsonl"), JSON.stringify(outcome) + "\n");
+    await appendOutcome(runDir, outcome);
+    tokensSoFar += outcome.calls.reduce((b, x) => b + inputTokens(x.usage), 0);
     finished++;
     log(`[${finished}/${jobs.length}] ${key} ${outcome.ok ? `${outcome.findings.length} finding(s)` : `failed: ${outcome.failure}`}`);
   });
@@ -219,6 +317,8 @@ async function main() {
     maxBudgetUsdPerCall: Number(arg("budget-per-call", "0.5")),
     timeoutMs: Number(arg("timeout-ms", "300000")),
     maxAttempts: Number(arg("max-attempts", "3")),
+    maxRunInputTokens: arg("max-run-input-tokens") ? Number(arg("max-run-input-tokens")) : undefined,
+    freezeTag: arg("freeze-tag"),
     frozenRun: process.argv.includes("--frozen-run"),
   });
   const failed = outcomes.filter((x) => !x.ok).length;

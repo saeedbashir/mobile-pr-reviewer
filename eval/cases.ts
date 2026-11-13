@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { z } from "zod";
-import { fileChange, isChanged, type FileChange } from "../src/diff.js";
+import { fileChange, isChanged, keepFinding, type FileChange } from "../src/diff.js";
 import { ParsedFile } from "../src/parse.js";
 import { languageOf, rulesFor, skipReason, type Language } from "../src/rules.js";
 import { RULE_IDS, type RuleId } from "../src/schema.js";
@@ -12,6 +12,12 @@ import { RULE_IDS, type RuleId } from "../src/schema.js";
  * data can be detected once the set is public (plan section 7).
  */
 export const CANARY = "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.";
+
+/**
+ * The part of the canary every source file in a case must carry, as a comment.
+ * expected.json alone is not enough: the source files are what gets scraped.
+ */
+export const CANARY_TAG = "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60";
 
 const Rule = z.enum(RULE_IDS);
 
@@ -117,6 +123,9 @@ export async function loadCase(dir: string, id: string, set: CaseSet): Promise<C
     const head = await readFile(join(dir, "head", path), "utf8");
     if (!language || skipReason(path, Buffer.byteLength(head)) !== null) continue;
     const base = baseFiles.has(path) ? await readFile(join(dir, "base", path), "utf8") : null;
+    if (!head.includes(CANARY_TAG) || (base !== null && !base.includes(CANARY_TAG))) {
+      throw new Error(`${id}: ${path} does not carry the canary comment "${CANARY_TAG}"`);
+    }
     const change = fileChange(base, head);
     if (!isChanged(change)) continue;
     files.push({ path, base, head, change, language, parsed: await ParsedFile.parse(head, language) });
@@ -129,6 +138,16 @@ export async function loadCase(dir: string, id: string, set: CaseSet): Promise<C
     if (!rulesFor(item.file).includes(item.rule)) throw new Error(`${id}: ${item.rule} does not apply to ${item.file}`);
   }
   if (files.length === 0) throw new Error(`${id}: no changed source files between base/ and head/`);
+  if (meta.composite && (files.length < 5 || files.length > 8)) {
+    throw new Error(`${id}: a composite case changes five to eight source files; this one changes ${files.length}`);
+  }
+  // An expected finding the change filter would drop can never be found: the case is wrong.
+  for (const e of meta.expected) {
+    const f = files.find((x) => x.path === e.file)!;
+    if (!keepFinding(f.parsed, f.change, e.anchor_line)) {
+      throw new Error(`${id}: expected ${e.rule} at ${e.file}:${e.anchor_line} sits in code the diff does not touch`);
+    }
+  }
   return { id, set, meta, files };
 }
 
@@ -136,8 +155,8 @@ export async function loadCase(dir: string, id: string, set: CaseSet): Promise<C
  * Loads every case of one set. Layout: <casesDir>/<group>/<set>/<case>/, where
  * group is a rule id in lower case, "clean" or "injection".
  *
- * `rules` limits a run to some rules: their positive and look-alike cases, plus
- * all clean and injection cases whose rule is in scope (clean ones always).
+ * `rules` limits a run to some rules: their positive, look-alike and injection
+ * cases, and the clean cases that an in-scope rule applies to.
  */
 export async function loadCases(casesDir: string, set: CaseSet, rules: RuleId[]): Promise<Case[]> {
   const cases: Case[] = [];
@@ -157,7 +176,13 @@ export async function loadCases(casesDir: string, set: CaseSet, rules: RuleId[])
     }
     for (const name of names.sort()) {
       const c = await loadCase(join(setDir, name), `${group}/${set}/${name}`, set);
-      if (c.meta.kind === "clean" || (c.meta.rule && rules.includes(c.meta.rule))) cases.push(c);
+      // A clean diff counts only where an in-scope rule could fire on it, so a
+      // Swift-only run neither pays for nor is diluted by React Native diffs.
+      const inScope =
+        c.meta.kind === "clean"
+          ? c.files.some((f) => rulesFor(f.path).some((r) => rules.includes(r)))
+          : !!c.meta.rule && rules.includes(c.meta.rule);
+      if (inScope) cases.push(c);
     }
   }
   return cases;

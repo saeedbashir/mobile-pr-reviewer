@@ -48,6 +48,11 @@ const MODE_ENV: Record<AuthMode, string[]> = {
   subscription: ["CLAUDE_CODE_OAUTH_TOKEN"],
 };
 
+/** Every variable the child may receive in a mode, including the two the wrapper sets itself. */
+export function allowedEnvKeys(mode: AuthMode): string[] {
+  return [...BASE_ENV, ...MODE_ENV[mode], "DISABLE_AUTOUPDATER", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"];
+}
+
 /**
  * Builds the child environment from an allowlist. GITHUB_TOKEN never reaches the
  * CLI, and in subscription mode neither does any API key or auth token.
@@ -88,8 +93,11 @@ export interface CallOptions {
 export function buildArgs(o: CallOptions): string[] {
   const args = [
     "-p",
+    // stream-json, not json: only the init event says which credential the CLI
+    // actually used, and plan section 5 requires that to be recorded.
     "--output-format",
-    "json",
+    "stream-json",
+    "--verbose",
     "--model",
     o.model,
     "--effort",
@@ -135,8 +143,19 @@ function readUsage(raw: unknown): Record<string, ModelUsage> {
   return out;
 }
 
+/**
+ * The credential source the CLI must report in its init event for each mode.
+ * Anything else (for example an API key found by keychain in subscription mode)
+ * fails the call before its result is used.
+ */
+export const EXPECTED_KEY_SOURCE: Record<AuthMode, string> = {
+  "api-key": "ANTHROPIC_API_KEY",
+  subscription: "none",
+};
+
 export type FailureKind =
   | "spawn-error"
+  | "auth-mismatch"
   | "timeout"
   | "no-result"
   | "budget-exceeded"
@@ -155,6 +174,8 @@ interface Common {
    * basis is "unknown": cost must then be recomputed from tokens and prices.
    */
   usage: Record<string, ModelUsage>;
+  /** The credential source the CLI reported, from its init event; null if none was seen. */
+  apiKeySource: string | null;
   /** Raw stdout, kept so scoring changes never need a model call (plan section 7, harness). */
   rawStdout: string;
   stderrTail: string;
@@ -164,21 +185,43 @@ export type CallResult =
   | ({ ok: true; output: unknown; sessionId: string | null } & Common)
   | ({ ok: false; failure: FailureKind; reason: string } & Common);
 
-/** `--output-format json` prints one result object; tolerate an array of events too. */
-export function parseResult(stdout: string): Record<string, unknown> | null {
+/**
+ * Events from CLI output: newline-delimited JSON from stream-json, or a single
+ * object or array from the json format (older recordings).
+ */
+export function parseEvents(stdout: string): Record<string, unknown>[] {
   const text = stdout.trim();
-  if (!text) return null;
+  if (!text) return [];
+  const asObjects = (v: unknown): Record<string, unknown>[] =>
+    (Array.isArray(v) ? v : [v]).filter((i): i is Record<string, unknown> => !!i && typeof i === "object");
   try {
-    const parsed: unknown = JSON.parse(text);
-    const items = Array.isArray(parsed) ? parsed : [parsed];
-    const found = items.findLast(
-      (i): i is Record<string, unknown> => !!i && typeof i === "object" && (i as { type?: unknown }).type === "result",
-    );
-    return found ?? null;
+    return asObjects(JSON.parse(text));
   } catch {
-    return null;
+    return text.split("\n").flatMap((line) => {
+      try {
+        return asObjects(JSON.parse(line));
+      } catch {
+        return [];
+      }
+    });
   }
 }
+
+export function parseResult(stdout: string): Record<string, unknown> | null {
+  return parseEvents(stdout).findLast((e) => e.type === "result") ?? null;
+}
+
+export function apiKeySourceOf(stdout: string): string | null {
+  const init = parseEvents(stdout).find((e) => e.type === "system" && e.subtype === "init");
+  return typeof init?.apiKeySource === "string" ? init.apiKeySource : null;
+}
+
+/** Failures that would repeat on retry: the harness records them and moves on. */
+export const NON_RETRYABLE: ReadonlySet<FailureKind> = new Set<FailureKind>([
+  "budget-exceeded",
+  "structured-output-retries-exhausted",
+  "auth-mismatch",
+]);
 
 /** Turns CLI stdout into a CallResult. Pure, so recorded outputs can be replayed in tests. */
 export function interpret(
@@ -191,12 +234,22 @@ export function interpret(
     durationMs: meta.wallMs,
     numTurns: null,
     usage: {},
+    apiKeySource: apiKeySourceOf(stdout),
     rawStdout: stdout,
     stderrTail: meta.stderr.slice(-500),
   };
   if (meta.spawnError) return { ...base, ok: false, failure: "spawn-error", reason: meta.spawnError };
   if (meta.timedOut) return { ...base, ok: false, failure: "timeout", reason: `killed after ${meta.wallMs} ms` };
 
+  const expected = EXPECTED_KEY_SOURCE[meta.mode];
+  if (base.apiKeySource !== null && base.apiKeySource !== expected) {
+    return {
+      ...base,
+      ok: false,
+      failure: "auth-mismatch",
+      reason: `the CLI used credential source "${base.apiKeySource}" in ${meta.mode} mode; expected "${expected}"`,
+    };
+  }
   const r = parseResult(stdout);
   if (!r) {
     return { ...base, ok: false, failure: "no-result", reason: `no result object (exit ${meta.exitCode})` };
@@ -259,8 +312,11 @@ export function processRunner(bin: string): Runner {
         clearTimeout(kill);
         resolve({ ...r, stdout, stderr, timedOut });
       };
-      child.stdout.on("data", (d: Buffer) => (stdout += d.toString()));
-      child.stderr.on("data", (d: Buffer) => (stderr += d.toString()));
+      // Decode as a stream so a multi-byte character split across chunks survives.
+      child.stdout.setEncoding("utf8");
+      child.stderr.setEncoding("utf8");
+      child.stdout.on("data", (d: string) => (stdout += d));
+      child.stderr.on("data", (d: string) => (stderr += d));
       child.on("error", (e) => done({ exitCode: null, spawnError: String(e) }));
       child.on("close", (code) => done({ exitCode: code }));
       child.stdin.on("error", () => {});
