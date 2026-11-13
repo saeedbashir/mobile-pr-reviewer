@@ -17,6 +17,20 @@ export const EVIDENCE_SLACK_LINES = 3;
 /** Strips "12: " line-number prefixes in case the model copied them from the prompt. */
 const stripLineNumbers = (s: string) => s.replace(/^\s*\d+: ?/gm, "");
 
+/**
+ * True if every non-empty line of the quote appears, trimmed, as a line of the
+ * file. Used for the verifier, which may quote two places, such as a property
+ * declaration and the closure that uses it. Requires at least one real line.
+ */
+export function quotedLinesInFile(quote: string, content: string): boolean {
+  const fileLines = new Set(content.split("\n").map((l) => l.trim()).filter(Boolean));
+  const lines = stripLineNumbers(quote)
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && l !== "..." && l !== "…");
+  return lines.some((l) => l.replace(/\s/g, "").length >= MIN_EVIDENCE_CHARS) && lines.every((l) => fileLines.has(l));
+}
+
 export function groundingError(f: ModelFinding, files: ReadonlyMap<string, string>): string | null {
   if (f.rule_id === "other") return null;
   const content = files.get(f.file);

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { callClaude, type AuthMode, type CallResult, type ModelUsage, type Runner } from "../src/claude.js";
 import { keepFinding } from "../src/diff.js";
-import { ground, retryMessage } from "../src/grounding.js";
+import { ground, quotedLinesInFile, retryMessage } from "../src/grounding.js";
 import { renderFiles, systemPromptB0, systemPromptVerifier, systemPromptWithRules, type ReviewFile } from "../src/prompt.js";
 import { RULES, rulesFor } from "../src/rules.js";
 import {
@@ -90,7 +90,6 @@ const toRecord = (r: CallResult): CallRecord => ({
 });
 
 const findingKey = (f: ModelFinding) => `${f.rule_id}|${f.file}|${f.line_start}|${f.line_end}`;
-const squash = (s: string) => s.replace(/\s+/g, " ").trim();
 
 /**
  * Splits grounded findings into what the product would post and what it
@@ -218,8 +217,7 @@ async function verify(log: CallLog, c: Case, findings: ModelFinding[], s: RunSet
     const v = VerifierOutput.safeParse(r.output);
     if (!v.success) return { f, ok: false, reason: "verifier output did not match the schema" };
     if (!v.data.confirmed) return { f, ok: false, reason: v.data.reason };
-    const ev = squash(v.data.evidence);
-    if (ev.length < 8 || !squash(file.head).includes(ev)) return { f, ok: false, reason: "verifier confirmed but its evidence is not in the file" };
+    if (!quotedLinesInFile(v.data.evidence, file.head)) return { f, ok: false, reason: "verifier confirmed but its evidence is not in the file" };
     return { f, ok: true, reason: v.data.reason };
   });
   for (const r of results) {

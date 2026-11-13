@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { constructTouched, describeChange, fileChange, keepFinding } from "../src/diff.js";
-import { ground, groundingError, retryMessage } from "../src/grounding.js";
+import { ground, groundingError, quotedLinesInFile, retryMessage } from "../src/grounding.js";
 import { ParsedFile } from "../src/parse.js";
 import type { ModelFinding } from "../src/schema.js";
 
@@ -206,6 +206,12 @@ describe("grounding", () => {
 
   it("does not count the empty string after a final newline as a line", () => {
     expect(groundingError(f({ line_end: SWIFT.split("\n").length }), files)).toMatch(/outside/);
+  });
+
+  it("accepts a verifier quote from two places in the file, line by line, and nothing invented", () => {
+    expect(quotedLinesInFile("var bag = Set<AnyCancellable>()\n    source.sink { value in", SWIFT)).toBe(true);
+    expect(quotedLinesInFile("var bag = Set<AnyCancellable>()\n    source.sink { invented in", SWIFT)).toBe(false);
+    expect(quotedLinesInFile("}", SWIFT)).toBe(false);
   });
 
   it("separates other findings and builds the retry message from exact errors", () => {
