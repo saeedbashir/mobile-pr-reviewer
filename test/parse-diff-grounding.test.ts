@@ -1,0 +1,139 @@
+import { describe, expect, it } from "vitest";
+import { constructTouched, describeChange, fileChange } from "../src/diff.js";
+import { ground, groundingError, retryMessage } from "../src/grounding.js";
+import { ParsedFile } from "../src/parse.js";
+import type { ModelFinding } from "../src/schema.js";
+
+// Harness fixtures only: minimal shapes to test the code paths, not evaluation cases.
+const SWIFT = `final class Model {
+  var bag = Set<AnyCancellable>()
+  func bind() {
+    source.sink { value in
+      self.value = value
+    }
+    .store(in: &bag)
+    let n = items.map { $0 * 2 }
+  }
+  func other() {
+    switch state {
+    case .a:
+      run()
+    default:
+      break
+    }
+  }
+}
+`;
+
+const TSX = `export function Screen() {
+  useEffect(() => {
+    const sub = emitter.addListener("x", () => {});
+    return () => sub.remove();
+  }, []);
+  return null;
+}
+`;
+
+describe("constructAt", () => {
+  it("finds a Swift closure that starts on the line and runs past it", async () => {
+    const p = await ParsedFile.parse(SWIFT, "swift");
+    expect(p.hasError).toBe(false);
+    const c = p.constructAt(4);
+    expect([c.kind, c.startLine, c.endLine]).toEqual(["lambda_literal", 4, 6]);
+    expect(p.constructAt(5)).toEqual(c);
+  });
+
+  it("passes over a one-line closure and returns the function", async () => {
+    const p = await ParsedFile.parse(SWIFT, "swift");
+    const c = p.constructAt(8);
+    expect([c.kind, c.startLine, c.endLine, c.name]).toEqual(["function_declaration", 3, 9, "bind"]);
+  });
+
+  it("uses the switch case when there is one", async () => {
+    const p = await ParsedFile.parse(SWIFT, "swift");
+    expect(p.constructAt(13)).toMatchObject({ kind: "switch_entry", startLine: 12, endLine: 13 });
+  });
+
+  it("returns the effect callback, not the one-line listener inside it", async () => {
+    const p = await ParsedFile.parse(TSX, "tsx");
+    expect(p.constructAt(3)).toMatchObject({ kind: "arrow_function", startLine: 2, endLine: 5 });
+  });
+
+  it("falls back to the whole file outside any construct", async () => {
+    const p = await ParsedFile.parse("import Foo\nlet x = 1\n", "swift");
+    expect(p.constructAt(2)).toMatchObject({ kind: "file", startLine: 1 });
+  });
+});
+
+describe("file changes and the change filter", () => {
+  it("maps added lines into the head file", () => {
+    const c = fileChange("a\nb\nc\n", "a\nB\nc\nd\n");
+    expect([...c.added].sort()).toEqual([2, 4]);
+    expect(c.deletions).toEqual([{ afterHeadLine: 1, baseStart: 2, baseEnd: 2 }]);
+    expect(describeChange(c)).toEqual({ changed: "2, 4", removedAfter: "1" });
+  });
+
+  it("treats a new file as all added", () => {
+    expect(fileChange(null, "a\nb\n").added.size).toBe(2);
+  });
+
+  it("counts removing the cleanup return as touching the effect", async () => {
+    const head = TSX.replace("    return () => sub.remove();\n", "");
+    const c = fileChange(TSX, head);
+    expect(c.added.size).toBe(0);
+    const effect = (await ParsedFile.parse(head, "tsx")).constructAt(3);
+    expect(effect).toMatchObject({ startLine: 2, endLine: 4 });
+    expect(constructTouched(effect, c)).toBe(true);
+  });
+
+  it("counts a change inside a stored closure as touching it, even if the anchor line is unchanged", async () => {
+    const head = SWIFT.replace("      self.value = value\n", "      self.value = value\n      self.count += 1\n");
+    const closure = (await ParsedFile.parse(head, "swift")).constructAt(4);
+    expect(constructTouched(closure, fileChange(SWIFT, head))).toBe(true);
+  });
+
+  it("does not count changes outside the construct, including a removal just after it", async () => {
+    const head = SWIFT.replace("    case .a:\n      run()\n", "    case .a:\n      run()\n      log()\n");
+    const closure = (await ParsedFile.parse(head, "swift")).constructAt(4);
+    expect(constructTouched(closure, fileChange(SWIFT, head))).toBe(false);
+    const removedAfter = SWIFT.replace("    .store(in: &bag)\n", "");
+    const closure2 = (await ParsedFile.parse(removedAfter, "swift")).constructAt(4);
+    expect(constructTouched(closure2, fileChange(SWIFT, removedAfter))).toBe(false);
+  });
+});
+
+describe("grounding", () => {
+  const files = new Map([["Model.swift", SWIFT]]);
+  const f = (over: Partial<ModelFinding> = {}): ModelFinding => ({
+    rule_id: "SW-RETAIN-CYCLE",
+    rule_detail: null,
+    severity: "high",
+    file: "Model.swift",
+    line_start: 4,
+    line_end: 6,
+    detected_pattern: "p",
+    evidence: "source.sink { value in\n      self.value = value",
+    explanation: "e",
+    suggested_fix: "s",
+    ...over,
+  });
+
+  it("passes evidence that is in the file, ignoring whitespace and copied line numbers", () => {
+    expect(groundingError(f(), files)).toBeNull();
+    expect(groundingError(f({ evidence: "4: source.sink { value in\n5:   self.value = value" }), files)).toBeNull();
+  });
+
+  it("refuses unknown files, rules that do not apply, bad lines and invented evidence", () => {
+    expect(groundingError(f({ file: "Other.swift" }), files)).toMatch(/not one of the files/);
+    expect(groundingError(f({ rule_id: "RN-ASYNC-RACE" }), files)).toMatch(/does not apply/);
+    expect(groundingError(f({ line_end: 99 }), files)).toMatch(/outside/);
+    expect(groundingError(f({ line_end: 2 }), files)).toMatch(/outside/);
+    expect(groundingError(f({ evidence: "self.value = nil" }), files)).toMatch(/not found/);
+  });
+
+  it("separates other findings and builds the retry message from exact errors", () => {
+    const g = ground([f(), f({ evidence: "nope" }), f({ rule_id: "other", rule_detail: "x" })], files);
+    expect([g.passed.length, g.failed.length, g.other.length]).toEqual([1, 1, 1]);
+    expect(retryMessage(g.failed)).toContain("evidence is not found in Model.swift");
+  });
+});

@@ -1,0 +1,121 @@
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import type ParserType from "web-tree-sitter";
+import type { Language } from "./rules.js";
+
+const require = createRequire(import.meta.url);
+// The prebuilt grammars in tree-sitter-wasms 0.1.13 were built with tree-sitter
+// 0.20.8, so the runtime is pinned to the same version. Newer runtimes refuse them.
+const Parser = require("web-tree-sitter") as typeof ParserType;
+const GRAMMARS = join(dirname(require.resolve("tree-sitter-wasms/package.json")), "out");
+
+/**
+ * Node types that count as a construct for the change filter and the scorer
+ * (plan sections 4 and 7): closures, effect callbacks, switch cases, accessors,
+ * and functions when there is nothing narrower.
+ */
+const CONSTRUCTS: Record<Language, Set<string>> = {
+  swift: new Set([
+    "function_declaration",
+    "init_declaration",
+    "deinit_declaration",
+    "lambda_literal",
+    "switch_entry",
+    "computed_property",
+    "computed_getter",
+    "computed_setter",
+    "willset_clause",
+    "didset_clause",
+    "subscript_declaration",
+  ]),
+  tsx: new Set([
+    "function_declaration",
+    "generator_function_declaration",
+    "function_expression",
+    "function",
+    "arrow_function",
+    "method_definition",
+    "switch_case",
+    "switch_default",
+    "class_static_block",
+  ]),
+};
+
+export interface Construct {
+  kind: string;
+  /** 1-based, inclusive. */
+  startLine: number;
+  endLine: number;
+  name: string | null;
+}
+
+let ready: Promise<Record<Language, ParserType>> | null = null;
+
+function parsers(): Promise<Record<Language, ParserType>> {
+  ready ??= (async () => {
+    await Parser.init();
+    const make = async (file: string) => {
+      const p = new Parser();
+      p.setLanguage(await Parser.Language.load(join(GRAMMARS, file)));
+      return p;
+    };
+    return { swift: await make("tree-sitter-swift.wasm"), tsx: await make("tree-sitter-tsx.wasm") };
+  })();
+  return ready;
+}
+
+/** A parsed file that answers "which construct holds this line" without re-parsing. */
+export class ParsedFile {
+  private constructor(
+    readonly lineCount: number,
+    readonly hasError: boolean,
+    private readonly constructs: Construct[],
+  ) {}
+
+  static async parse(source: string, language: Language): Promise<ParsedFile> {
+    const tree = (await parsers())[language].parse(source);
+    const found: Construct[] = [];
+    const types = CONSTRUCTS[language];
+    const walk = (node: ParserType.SyntaxNode) => {
+      if (types.has(node.type)) {
+        found.push({
+          kind: node.type,
+          startLine: node.startPosition.row + 1,
+          endLine: node.endPosition.row + 1,
+          name: node.childForFieldName("name")?.text ?? null,
+        });
+      }
+      for (const child of node.namedChildren) walk(child);
+    };
+    walk(tree.rootNode);
+    const hasError = tree.rootNode.hasError();
+    tree.delete();
+    return new ParsedFile(source.split("\n").length, hasError, found);
+  }
+
+  /** The whole file, used when no construct holds a line. */
+  get file(): Construct {
+    return { kind: "file", startLine: 1, endLine: this.lineCount, name: null };
+  }
+
+  /**
+   * The innermost construct holding `line`.
+   *
+   * Constructs that sit entirely on that one line are passed over, so the
+   * answer for `const sub = a.addListener('x', () => {})` inside an effect is
+   * the effect callback, not the one-line listener. A closure that starts on
+   * the line and runs on past it is kept. If only one-line constructs hold the
+   * line, the outermost of them is used; if none does, the whole file.
+   */
+  constructAt(line: number): Construct {
+    const holding = this.constructs.filter((c) => c.startLine <= line && line <= c.endLine);
+    const span = (c: Construct) => c.endLine - c.startLine;
+    const multi = holding.filter((c) => span(c) > 0);
+    if (multi.length) return multi.reduce((a, b) => (span(b) < span(a) || (span(b) === span(a) && b.startLine >= a.startLine) ? b : a));
+    if (holding.length) return holding.reduce((a, b) => (span(b) > span(a) ? b : a), holding[0]!);
+    return this.file;
+  }
+}
+
+export const sameConstruct = (a: Construct, b: Construct) =>
+  a.kind === b.kind && a.startLine === b.startLine && a.endLine === b.endLine;
