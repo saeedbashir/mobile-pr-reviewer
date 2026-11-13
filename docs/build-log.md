@@ -134,3 +134,58 @@ Milestone 1:
 
 - Steps 3, 4, 6 and 7.
 - The bare-mode isolation reference, with an API key.
+
+## 13 November 2026, second session: development cases, all configurations, the Action, real code
+
+The owner delegated the open decisions (plan decisions 12 to 18) and allowed read-only testing on any local repository.
+
+### Built
+
+- **Decisions recorded in the plan.**
+  - 12: the cheaper configuration wins a tie.
+  - 13: the rule names are approved.
+  - 14: the change-filter extension is approved, and ADR 8 is drafted.
+  - 15: rules come before test cases.
+  - 16: real-code testing is allowed.
+  - 17: the identifier list.
+  - 18: cut line 2.
+- **Cases, guidelines and rules.** 90 AI-assisted development cases and guidelines for four rules. Rule files were written after each rule's development cases and B0 run.
+- **Configurations.** C2, the per-file pass, and the independent verifier for B1V and C3.
+- **The GitHub Action** (`action.yml`, `src/action.ts`, `src/github.ts`):
+  - fingerprints, and the posting fallbacks;
+  - sanitising, a secret scan and in-code suppression;
+  - re-review of files changed since the last reviewed commit;
+  - the comment cap, a dry run, and neutral checks.
+- **Scripts.** `scripts/review-local.ts` reviews real commits read-only. `scripts/inject.ts` creates injected-bug cases from real files outside the repository.
+- **Documents.** The threat model and the rule-writing guide.
+
+Tests: 91, all passing without a key.
+
+### Found and fixed by running things
+
+- **Transcripts on disk.** Every CLI call was saving a transcript of the reviewed code under `~/.claude/projects`: 1,575 of them, from development and public-code runs only, before any private code was reviewed. `--no-session-persistence` is now passed on every call, confirmed live, and the 1,575 were removed.
+- **A switch case's last line.** Removing a switch case's last statement was not seen as touching the case. Found by the B1 audit on one missed purchase case.
+- **Verifier quotes.** The verifier quoted code from two places, and the contiguous-text check then rejected true findings. It now checks the quote line by line.
+- **Link stripping.** Markdown links were half-replaced by the bare-link rule. Found by a test.
+- **Home paths in history.** The history was rewritten before any push, so no home-directory paths remain. A backup bundle is kept outside the repository.
+
+### Measured
+
+- **Development set.** Every configuration reaches 100% recall on all four rules; B0's look-alike false positives disappear once the rule criteria are added. The cases are too easy to separate configurations, which the audit records.
+- **Real code.** 107 commits and 950 files from five private apps, with C3. 2 findings were posted: 1 true, a subtle nested-closure retain cycle, and 1 arguable, which led to a rule refinement. The verifier rejected 2 more, rightly. See `results/realworld-summary.md`.
+- **Injected bugs.** 24 of 24 found in real files, with no other findings in those files.
+
+### Claude Code features used
+
+- **Subagents.** An independent reviewer reviewed the work twice, then a third time at the end of this session.
+- **Background tasks.** The real-code runs ran in the background while other work continued.
+- **AskUserQuestion.** Used for the one decision that was the owner's alone: which employers' code may be sent through a personal subscription.
+
+### Still the owner's
+
+- Provenance notes for the four rules.
+- The test set, in the private repository, frozen with a signed tag.
+- A second human labeller for real-code findings.
+- An API key, for the bare-mode isolation reference and the API-key credential value.
+- A live run of the Action on a demo repository.
+- The pilot.
