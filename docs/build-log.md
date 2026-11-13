@@ -53,6 +53,12 @@ Tests: 51, all passing without a key.
   - 27 opening commits differ from the merged head.
   - GH Archive was not checked.
 - **Repository activity.** `openedx/openedx-app-ios` merged 25 pull requests in the last six months, and its last 50 Swift pull requests span December 2024 to October 2026.
+- **Yield on openedx-app-ios** (B0 at merged head, 50 pull requests, `eval/realworld/candidates.md`).
+  - 4 SW-RETAIN-CYCLE findings in changed constructs, 3 of them distinct. That is about 250 pull requests for 20 findings.
+  - No purchase findings, as expected for an app without purchase code.
+  - About 4.1 million input tokens.
+  - Two pull requests touching the same closure produced the same finding, so tier B needs deduplication across pull requests too.
+  - **This codebase cannot carry the Swift rules alone.**
 
 ### Claude Code features used
 
