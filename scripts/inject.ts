@@ -9,7 +9,7 @@
  *   observer  a NotificationCenter block observer that uses self, token kept
  *   timer     a repeating block Timer that uses self, stored in a property
  *
- * Usage: npx tsx scripts/inject.ts --repo ../app --out ../private/injected --count 12 [--rev HEAD]
+ * Usage: npx tsx scripts/inject.ts --repo ../app --out ../private/injected --count 12 [--rev HEAD] [--shape rn-interval]
  */
 import { execFileSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -26,6 +26,52 @@ if (!relative(ROOT, out).startsWith("..")) throw new Error("--out must be outsid
 const rev = arg("rev", "HEAD")!;
 const count = Number(arg("count", "12"));
 const git = (args: string[]) => execFileSync("git", ["-C", repo, "--no-optional-locks", ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+
+if (arg("shape") === "rn-interval") {
+  await injectRnInterval();
+  process.exit(0);
+}
+
+/**
+ * React Native shape: a repeating setInterval with no cleanup, inserted as the
+ * first statement of an existing useEffect callback in a real component.
+ */
+async function injectRnInterval() {
+  const files = git(["ls-tree", "-r", "--name-only", rev]).split("\n").filter((p) => /\.(tsx|ts)$/.test(p) && !/(test|spec|stories|mock|__)/i.test(p));
+  let n = 0;
+  for (const path of files.sort((a, b) => (hash(a) > hash(b) ? 1 : -1))) {
+    if (n >= count) break;
+    const src = git(["show", `${rev}:${path}`]);
+    if (src.length > 40_000) continue;
+    const lines = src.split("\n");
+    const at = lines.findIndex((l) => /^\s*useEffect\(\(\) => \{\s*$/.test(l));
+    if (at < 0) continue;
+    const indent = (lines[at]!.match(/^\s*/)?.[0] ?? "") + "  ";
+    const head = [...lines.slice(0, at + 1), `${indent}setInterval(() => {}, 60000);`, ...lines.slice(at + 1)];
+    const anchor = at + 2;
+    const name = `inj-rn-${String(n + 1).padStart(2, "0")}`;
+    const dir = join(out, "rn-effect-cleanup", "dev", name);
+    const tail = `// ${CANARY_TAG}\n`;
+    await mkdir(join(dir, "base", dirname(path)), { recursive: true });
+    await mkdir(join(dir, "head", dirname(path)), { recursive: true });
+    await writeFile(join(dir, "base", path), (src.endsWith("\n") ? src : src + "\n") + tail);
+    await writeFile(join(dir, "head", path), head.join("\n") + (head.at(-1) === "" ? "" : "\n") + tail);
+    const meta = {
+      canary: CANARY,
+      kind: "positive",
+      rule: "RN-EFFECT-CLEANUP",
+      composite: false,
+      covers: "injected interval in real code",
+      author: "ai-assisted",
+      expected: [{ rule: "RN-EFFECT-CLEANUP", file: path, anchor_line: anchor, line_start: anchor, line_end: anchor }],
+      lookalikes: [],
+    };
+    await writeFile(join(dir, "expected.json"), JSON.stringify(meta, null, 2) + "\n");
+    n++;
+    console.error(`${name}: ${path}`);
+  }
+  console.log(`${n} cases written to ${out}`);
+}
 
 // Candidate files: classes (not structs), modest size, with methods that take no arguments.
 const paths = git(["ls-tree", "-r", "--name-only", rev])
