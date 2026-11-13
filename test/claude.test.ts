@@ -110,6 +110,10 @@ describe("flags", () => {
     expect(args).toContain("--verbose");
   });
 
+  it("keeps no transcript of the reviewed code", () => {
+    for (const mode of ["api-key", "subscription"] as const) expect(buildArgs(opts({ mode }))).toContain("--no-session-persistence");
+  });
+
   it("does not use --max-turns, and pins model and effort", () => {
     const args = buildArgs(opts({ maxBudgetUsd: 0.25 }));
     expect(args).not.toContain("--max-turns");

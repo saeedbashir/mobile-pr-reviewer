@@ -109,6 +109,9 @@ export function buildArgs(o: CallOptions): string[] {
     "--tools",
     "",
     "--strict-mcp-config",
+    // Without this every call leaves a transcript of the reviewed code under
+    // ~/.claude/projects. Found on 13 November 2026 after the development runs.
+    "--no-session-persistence",
     "--max-budget-usd",
     String(o.maxBudgetUsd),
   ];
