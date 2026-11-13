@@ -36,6 +36,7 @@ The line that delivers the content: the unlock, grant or entitlement update. Whe
 7. React Native: left open after a failed grant, since the listener fires again.
 8. An Android purchase in the pending state, neither granted nor finished.
 9. A file that only starts a purchase and hands the transaction to code not shown.
+10. A restore or launch refresh that reads already-owned purchases to apply an entitlement, with new purchases finished in the listener. Added 13 November 2026 from the first real-code run, where it was the only finding and was judged arguable.
 
 ## Coverage matrix
 

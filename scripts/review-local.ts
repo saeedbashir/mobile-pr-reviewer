@@ -62,7 +62,9 @@ const showAt = (rev: string, path: string): string | null => {
 const logArgs = ["log", process.argv.includes("--all") ? "--all" : "--first-parent", "--format=%H%x09%P%x09%cs%x09%s", `-n`, "2000"];
 if (arg("since")) logArgs.push(`--since=${arg("since")}`);
 if (arg("match")) logArgs.push(`-G${arg("match")}`);
-const commits = git(logArgs)
+// --commits a,b,c reviews exactly those commits (each against its first parent).
+const only = arg("commits")?.split(",").filter(Boolean);
+const commits = (only ? only.map((sha) => git(["log", "-1", "--format=%H%x09%P%x09%cs%x09%s", sha]).trim()).join("\n") : git(logArgs))
   .split("\n")
   .filter(Boolean)
   .map((l) => {

@@ -23,6 +23,7 @@ Anchor a finding on the line that delivers the content, or, for clauses 2, 4 and
 - An Android purchase in the pending state that is neither granted nor finished.
 - Code using RevenueCat (`Purchases`), Adapty, Qonversion or a similar SDK that finishes transactions itself.
 - A file that only starts a purchase and hands the result to code not shown.
+- Code that reads purchases the user already owns, such as a restore button or a refresh on launch (`getAvailablePurchases`, `Transaction.currentEntitlements`, `AppStore.sync`), to apply an entitlement, when new purchases are finished elsewhere, for example in the purchase listener. Reading an owned purchase is not delivering a new transaction. Report it only if the code shows it is handling purchases that were never finished or acknowledged.
 - Correct order: verify, deliver, then finish.
 - Whether the consumable flag is right, and whether an app listens to `Transaction.updates` at all. Those are other questions.
 
