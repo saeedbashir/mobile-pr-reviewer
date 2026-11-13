@@ -1,0 +1,31 @@
+{
+  "checked_at": "2026-11-13T07:37:48.336Z",
+  "cli_version": "2.1.259",
+  "mode": "subscription",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "cost_basis": "unknown",
+  "cost_note": "the CLI does not know this model's price; total_cost_usd is not reliable and cost must be recomputed from token counts",
+  "checks": [
+    {
+      "name": "result has the fields the wrapper reads",
+      "pass": true,
+      "detail": "turns 2, cost 0.00837"
+    },
+    {
+      "name": "no model other than the requested one is called",
+      "pass": true,
+      "detail": "models: claude-sonnet-5-5"
+    },
+    {
+      "name": "--max-budget-usd stops the run",
+      "pass": true,
+      "detail": "budget-exceeded; reported cost 0.0021295"
+    },
+    {
+      "name": "process timeout stops the run",
+      "pass": true,
+      "detail": "timeout: killed after 3027 ms"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+#!/usr/bin/env node
+// Stands in for the Claude Code CLI in keyless tests. Behaviour is chosen by the
+// prompt on stdin, because the wrapper deliberately passes no extra variables.
+import { readdirSync } from "node:fs";
+
+let input = "";
+process.stdin.on("data", (d) => (input += d));
+process.stdin.on("end", () => {
+  const mode = input.trim().split(/\s+/)[0];
+  const result = (extra) =>
+    process.stdout.write(
+      JSON.stringify({
+        type: "result",
+        subtype: "success",
+        is_error: false,
+        duration_ms: 12,
+        num_turns: 2,
+        total_cost_usd: 0.01,
+        session_id: "fake",
+        modelUsage: { "fake-model": { inputTokens: 10, outputTokens: 5, costUSD: 0.01, costBasis: "list" } },
+        ...extra,
+      }),
+    );
+  switch (mode) {
+    case "OK":
+      return result({ structured_output: { findings: [] } });
+    case "ENV":
+      return result({ structured_output: { env: Object.keys(process.env).sort(), cwdEntries: readdirSync(process.cwd()), argv: process.argv.slice(2) } });
+    case "HANG":
+      setTimeout(() => result({ structured_output: { late: true } }), 60_000);
+      return;
+    case "GARBAGE":
+      process.stdout.write("not json at all");
+      return;
+    case "CRASH":
+      process.stderr.write("boom");
+      process.exit(3);
+      return;
+    default:
+      return result({ subtype: "error_during_execution", is_error: true, result: "unknown mode" });
+  }
+});
