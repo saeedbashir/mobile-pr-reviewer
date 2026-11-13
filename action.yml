@@ -1,0 +1,57 @@
+name: mobile-pr-reviewer
+description: Reviews React Native and Swift pull requests for a short list of mobile bug classes, with published accuracy.
+inputs:
+  auth_mode:
+    description: '"api-key" (default; ANTHROPIC_API_KEY in env) or "subscription" (CLAUDE_CODE_OAUTH_TOKEN in env, personal use)'
+    default: api-key
+  github_token:
+    description: Token for comments and the check. Never passed to the Claude CLI.
+    default: ${{ github.token }}
+  config:
+    description: B1, C1, B1V, C2 or C3
+    default: C3
+  rules:
+    description: Comma-separated rule ids to run
+    default: SW-RETAIN-CYCLE,IAP-TXN-LIFECYCLE
+  model:
+    default: claude-sonnet-5-5
+  effort:
+    default: medium
+  min_severity:
+    description: low, medium or high
+    default: low
+  comment_cap:
+    description: Inline comments per run; the rest go into the summary
+    default: "10"
+  max_files:
+    default: "40"
+  max_budget_usd_per_call:
+    default: "1"
+  dry_run:
+    description: Write the summary only, no inline comments
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 22
+    # Runtime dependencies, including the pinned Claude Code CLI, come from the
+    # lockfile, so npm verifies each package's integrity hash.
+    - shell: bash
+      run: npm ci --omit=dev --prefix "$GITHUB_ACTION_PATH" --no-audit --no-fund
+    - shell: bash
+      env:
+        INPUT_AUTH_MODE: ${{ inputs.auth_mode }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github_token }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_RULES: ${{ inputs.rules }}
+        INPUT_MODEL: ${{ inputs.model }}
+        INPUT_EFFORT: ${{ inputs.effort }}
+        INPUT_MIN_SEVERITY: ${{ inputs.min_severity }}
+        INPUT_COMMENT_CAP: ${{ inputs.comment_cap }}
+        INPUT_MAX_FILES: ${{ inputs.max_files }}
+        INPUT_MAX_BUDGET_USD_PER_CALL: ${{ inputs.max_budget_usd_per_call }}
+        INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        MPR_CLAUDE_BIN: ${{ github.action_path }}/node_modules/.bin/claude
+      run: node --import tsx "$GITHUB_ACTION_PATH/src/action-main.ts"

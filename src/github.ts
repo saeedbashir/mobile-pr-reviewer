@@ -1,0 +1,254 @@
+import { createHash } from "node:crypto";
+import type { FileChange } from "./diff.js";
+import type { ParsedFile } from "./parse.js";
+import type { ModelFinding } from "./schema.js";
+
+/**
+ * Posting to GitHub (plan section 4, stages 6 and 8). Pure helpers first, then
+ * a small REST client. The client only ever receives the GitHub token; the
+ * Claude CLI never does (see childEnv in claude.ts).
+ */
+
+export interface PostFile {
+  path: string;
+  head: string;
+  change: FileChange;
+  parsed: ParsedFile;
+}
+
+// ---------------------------------------------------------------- fingerprints
+
+const normalise = (s: string) => s.replace(/\s+/g, " ").trim();
+
+/**
+ * Rule, file, enclosing construct, the normalised text of the anchored line,
+ * and an occurrence index when that text repeats inside the construct. The
+ * model's quoted snippet is not used: it varies between runs.
+ */
+export function fingerprint(f: ModelFinding, file: PostFile): string {
+  const construct = file.parsed.constructAt(f.line_start);
+  const lines = file.head.split("\n");
+  const text = normalise(lines[f.line_start - 1] ?? "");
+  let occurrence = 0;
+  for (let i = construct.startLine; i < f.line_start; i++) if (normalise(lines[i - 1] ?? "") === text) occurrence++;
+  const owner = construct.name ?? construct.kind;
+  return createHash("sha256").update([f.rule_id, f.file, owner, text, occurrence].join("\u0000")).digest("hex").slice(0, 16);
+}
+
+export const FP_MARKER = (fp: string) => `<!-- mpr:fp=${fp} -->`;
+export const readFingerprints = (bodies: string[]) =>
+  new Set(bodies.flatMap((b) => [...b.matchAll(/<!-- mpr:fp=([0-9a-f]{16}) -->/g)].map((m) => m[1]!)));
+
+export const SUMMARY_MARKER = "<!-- mpr:summary -->";
+export const LAST_MARKER = (sha: string) => `<!-- mpr:last=${sha} -->`;
+export const readLastReviewed = (body: string) => body.match(/<!-- mpr:last=([0-9a-f]{7,40}) -->/)?.[1] ?? null;
+
+// ---------------------------------------------------------------- what is posted
+
+/**
+ * Free text written by the model is posted under the bot's name, so links and
+ * mentions are neutralised and suggestion blocks (one-click apply) are turned
+ * into plain code blocks (plan section 6).
+ */
+export function sanitise(text: string): string {
+  return text
+    .replace(/```\s*suggestion/gi, "```text")
+    // Markdown links first, so their URL is not half-replaced by the bare-link rule.
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\bhttps?:\/\/\S+/gi, "[link removed]")
+    .replace(/(^|[^\w`])@([A-Za-z0-9-]+)/g, "$1@​$2");
+}
+
+const SECRET_PATTERNS: RegExp[] = [
+  /\bsk-ant-[A-Za-z0-9_-]{10,}/g,
+  /\bgh[pousr]_[A-Za-z0-9]{20,}/g,
+  /\bgithub_pat_[A-Za-z0-9_]{20,}/g,
+  /\bAKIA[0-9A-Z]{16}\b/g,
+  /\bAIza[0-9A-Za-z_-]{30,}/g,
+  /\bxox[abprs]-[A-Za-z0-9-]{10,}/g,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)/g,
+  /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g,
+];
+
+/** Stage 8: nothing that looks like a credential is posted, even if it was in the reviewed code. */
+export function redactSecrets(text: string): { text: string; redacted: number } {
+  let redacted = 0;
+  let out = text;
+  for (const p of SECRET_PATTERNS) {
+    out = out.replace(p, () => {
+      redacted++;
+      return "[redacted]";
+    });
+  }
+  return { text: out, redacted };
+}
+
+/** An in-code suppression: `mpr-ignore RULE-ID` on the anchor line or the line above it. */
+export function suppressed(f: ModelFinding, file: PostFile): boolean {
+  const lines = file.head.split("\n");
+  const near = [lines[f.line_start - 1] ?? "", lines[f.line_start - 2] ?? ""];
+  return near.some((l) => new RegExp(`mpr-ignore\\s+${f.rule_id.replace(/-/g, "\\-")}\\b`).test(l));
+}
+
+const SEVERITY_ORDER = { low: 0, medium: 1, high: 2 } as const;
+export const atLeast = (f: ModelFinding, min: keyof typeof SEVERITY_ORDER) => SEVERITY_ORDER[f.severity] >= SEVERITY_ORDER[min];
+
+export function commentBody(f: ModelFinding, fp: string, note?: string): string {
+  const parts = [
+    `**${f.rule_id}** (${f.severity})${note ? ` · ${note}` : ""}`,
+    "",
+    f.explanation,
+    "",
+    `Suggested fix: ${f.suggested_fix}`,
+    "",
+    `<sub>mobile-pr-reviewer · suppress with \`mpr-ignore ${f.rule_id}\` on this line</sub>`,
+  ];
+  return `${redactSecrets(sanitise(parts.join("\n"))).text}\n${FP_MARKER(fp)}`;
+}
+
+// ---------------------------------------------------------------- where it is posted
+
+/** Lines GitHub shows in the diff on the new side: changed lines and three lines of context. */
+export function rightSideLines(change: FileChange, lineCount: number, context = 3): Set<number> {
+  const out = new Set<number>();
+  const around = (l: number) => {
+    for (let i = Math.max(1, l - context); i <= Math.min(lineCount, l + context); i++) out.add(i);
+  };
+  for (const l of change.added) around(l);
+  for (const d of change.deletions) {
+    if (d.afterHeadLine >= 1) around(d.afterHeadLine);
+    if (d.afterHeadLine + 1 <= lineCount) around(d.afterHeadLine + 1);
+  }
+  return out;
+}
+
+export type Placement =
+  | { kind: "line"; line: number; side: "RIGHT"; note?: string }
+  | { kind: "line"; line: number; side: "LEFT"; note: string }
+  | { kind: "file"; note: string };
+
+/**
+ * The order plan section 4 sets: the anchor line if it is in the diff; else
+ * the nearest changed line in the same construct, naming the anchor; else the
+ * first removed line of that construct, on the old side; else a file-level
+ * comment. (The summary is the last resort, used by the caller when GitHub
+ * refuses even a file-level comment.)
+ */
+export function placementCandidates(f: ModelFinding, file: PostFile): Placement[] {
+  const out: Placement[] = [];
+  const right = rightSideLines(file.change, file.parsed.lineCount);
+  if (right.has(f.line_start)) out.push({ kind: "line", line: f.line_start, side: "RIGHT" });
+  const chain = file.parsed.filterChain(f.line_start).filter((c) => c.kind !== "file");
+  const inner = chain[0];
+  if (inner) {
+    const changed = [...file.change.added].filter((l) => l >= inner.startLine && l <= inner.endLine);
+    if (changed.length) {
+      const nearest = changed.reduce((a, b) => (Math.abs(b - f.line_start) < Math.abs(a - f.line_start) ? b : a));
+      if (nearest !== f.line_start) out.push({ kind: "line", line: nearest, side: "RIGHT", note: `about line ${f.line_start}` });
+    }
+    for (const c of chain) {
+      const d = file.change.deletions.find((x) => x.afterHeadLine >= c.startLine && x.afterHeadLine <= c.endLine);
+      if (d) {
+        out.push({ kind: "line", line: d.baseStart, side: "LEFT", note: `a removed line; the finding is about line ${f.line_start}` });
+        break;
+      }
+    }
+  }
+  out.push({ kind: "file", note: `line ${f.line_start}` });
+  return out;
+}
+
+// ---------------------------------------------------------------- REST client
+
+export type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<{
+  status: number;
+  json: () => Promise<unknown>;
+  text: () => Promise<string>;
+}>;
+
+export class GitHub {
+  constructor(
+    private readonly token: string,
+    readonly repo: string,
+    private readonly fetchImpl: Fetch = fetch as unknown as Fetch,
+    private readonly api = "https://api.github.com",
+  ) {}
+
+  private async request(method: string, path: string, body?: unknown): Promise<{ status: number; data: unknown }> {
+    for (let attempt = 1; ; attempt++) {
+      const r = await this.fetchImpl(`${this.api}${path}`, {
+        method,
+        headers: {
+          authorization: `Bearer ${this.token}`,
+          accept: "application/vnd.github+json",
+          "x-github-api-version": "2022-11-28",
+          "content-type": "application/json",
+          "user-agent": "mobile-pr-reviewer",
+        },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      if ((r.status === 429 || r.status >= 500) && attempt < 4) {
+        await new Promise((res) => setTimeout(res, 500 * 2 ** attempt));
+        continue;
+      }
+      const text = await r.text();
+      const parse = () => {
+        try {
+          return text ? (JSON.parse(text) as unknown) : null;
+        } catch {
+          return text;
+        }
+      };
+      return { status: r.status, data: parse() };
+    }
+  }
+
+  private async paginate(path: string): Promise<Record<string, unknown>[]> {
+    const out: Record<string, unknown>[] = [];
+    for (let page = 1; page <= 30; page++) {
+      const r = await this.request("GET", `${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${page}`);
+      if (r.status !== 200 || !Array.isArray(r.data)) throw new Error(`GET ${path} failed: ${r.status}`);
+      out.push(...(r.data as Record<string, unknown>[]));
+      if ((r.data as unknown[]).length < 100) break;
+    }
+    return out;
+  }
+
+  reviewCommentBodies = async (pr: number) =>
+    (await this.paginate(`/repos/${this.repo}/pulls/${pr}/comments`)).map((c) => String(c.body ?? ""));
+
+  issueComments = async (pr: number) =>
+    (await this.paginate(`/repos/${this.repo}/issues/${pr}/comments`)).map((c) => ({ id: Number(c.id), body: String(c.body ?? "") }));
+
+  /** Tries each placement in order; returns which one GitHub accepted, or null. */
+  async postFindingComment(pr: number, commit: string, path: string, body: string, placements: Placement[]): Promise<Placement | null> {
+    for (const p of placements) {
+      const payload =
+        p.kind === "file"
+          ? { commit_id: commit, path, subject_type: "file", body: `${p.note ? `(${p.note}) ` : ""}${body}` }
+          : { commit_id: commit, path, line: p.line, side: p.side, body: p.note ? `(${p.note}) ${body}` : body };
+      const r = await this.request("POST", `/repos/${this.repo}/pulls/${pr}/comments`, payload);
+      if (r.status === 201) return p;
+      if (r.status !== 422) throw new Error(`posting a review comment failed: ${r.status}`);
+    }
+    return null;
+  }
+
+  async upsertSummary(pr: number, body: string): Promise<void> {
+    const existing = (await this.issueComments(pr)).find((c) => c.body.includes(SUMMARY_MARKER));
+    const r = existing
+      ? await this.request("PATCH", `/repos/${this.repo}/issues/comments/${existing.id}`, { body })
+      : await this.request("POST", `/repos/${this.repo}/issues/${pr}/comments`, { body });
+    if (r.status !== 200 && r.status !== 201) throw new Error(`writing the summary failed: ${r.status}`);
+  }
+
+  async checkRun(headSha: string, conclusion: "success" | "neutral", title: string, summary: string): Promise<void> {
+    await this.request("POST", `/repos/${this.repo}/check-runs`, {
+      name: "mobile-pr-reviewer",
+      head_sha: headSha,
+      status: "completed",
+      conclusion,
+      output: { title, summary: summary.slice(0, 60_000) },
+    });
+  }
+}
