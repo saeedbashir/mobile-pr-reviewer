@@ -75,6 +75,21 @@ MPR_AUTH_MODE=subscription npm run spike:yield -- --repo bluesky-social/social-a
 | louiskl/Earnote | MIT | 46 | |
 | mtxmiller/LyrPlay | MIT | 40 | One author |
 
+**Checked on 15 November 2026:**
+
+- **Code search was unusable.** GitHub's code search was rate-limited and returned nothing, so each candidate's latest snapshot was cloned and searched locally.
+- **Unstable network.** It cut off most clones despite three attempts each, so four of the six could not be checked.
+- **`kylebshr/luka-ios`** (99 Swift files) has 1 file with raw StoreKit code and no SDK. That is too little purchase code to yield 20 findings.
+- **`hyodotdev/openiap`** is a library, not app code, as noted above.
+
+**No suitable purchase codebase has been found.** By plan section 7, the two purchase rules therefore rest on:
+
+- the development cases;
+- injected bugs;
+- the company pilot.
+
+They ship switched off by default until they have 20 labelled real findings. The four unchecked candidates can be rechecked on a stable connection with `git clone --depth 1` and a search for `finishTransaction`, `Transaction.updates` or `SKPaymentQueue`.
+
 **Caution:** a high count of merged pull requests from a single author can mean pull requests written by an agent. Their bugs would be a different population from human-written code. Check this before choosing.
 
 To spike one:
