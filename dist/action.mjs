@@ -2385,6 +2385,7 @@ var RULES = {
     pass: "per-file"
   }
 };
+var VERSION_1_RULES = Object.keys(RULES).filter((id) => id !== "IAP-UNVERIFIED-UNLOCK");
 var SOURCE_EXT = {
   ".swift": "swift",
   ".ts": "react-native",
