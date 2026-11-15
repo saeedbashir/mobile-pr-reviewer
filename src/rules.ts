@@ -36,6 +36,9 @@ export const RULES: Record<RuleId, { name: string; kinds: FileKind[]; pass: "per
   },
 };
 
+/** Rules in version 1. IAP-UNVERIFIED-UNLOCK is deferred with the cross-file pass (decision 18, ADR 9). */
+export const VERSION_1_RULES: RuleId[] = (Object.keys(RULES) as RuleId[]).filter((id) => id !== "IAP-UNVERIFIED-UNLOCK");
+
 const SOURCE_EXT: Record<string, FileKind> = {
   ".swift": "swift",
   ".ts": "react-native",

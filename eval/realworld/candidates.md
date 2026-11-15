@@ -39,7 +39,17 @@ How this run was set up, which limits what it shows:
 - **Tier B deduplication:** the same finding appeared in two pull requests that touched the same code. Findings need deduplicating by fingerprint across pull requests, not only between the opening commit and the merged head of one pull request.
 - **What this suggests, for the owner to weigh:** at this repository's pace, 20 findings for one rule could take years of history. Re-running with the per-file pass and without truncation would give a better estimate before deciding.
 
-## React Native: bluesky-social/social-app, not spiked
+## React Native: bluesky-social/social-app, spiked on 15 November 2026
+
+- **Pull requests:** 30 merged pull requests touching TypeScript, created 7 to 13 November 2026 (`spike-prs.json`). For 26 of them the opening commit was estimated, and is still fetchable; 16 differ from the merged head.
+- **Yield** (`spike-yield-merged.json`): B0, one call per pull request, at merged heads, with `claude-sonnet-5-5`.
+  - 27 pull requests were reviewed. 3 failed on network resets from GitHub that persisted through retries.
+  - **No findings for any rule.** By the rule of three, that is fewer than 0.11 per pull request, so at least about 180 pull requests would be needed for 20 findings.
+  - About 700,000 input tokens.
+  - That run's B0 prompt also listed the deferred IAP-UNVERIFIED-UNLOCK; later runs use the version 1 rules only.
+- **Reading:** Bluesky merges about 200 pull requests a month, so volume is not the problem; the bug classes are rare here. The plan's earlier note stands: its data fetching goes through React Query, which RN-ASYNC-RACE stays silent on.
+
+## React Native: bluesky-social/social-app, earlier notes
 
 - **Licence and activity:** MIT, not archived. 1,261 merged pull requests in the six months to 13 November 2026, by the same search.
 - **Fit:** the plan already notes it has no purchase code and leans on React Query, which RN-ASYNC-RACE stays silent on.

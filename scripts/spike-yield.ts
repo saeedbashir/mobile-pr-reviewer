@@ -17,7 +17,7 @@ import { join } from "node:path";
 import { parseAuthMode } from "../src/claude.js";
 import { fileChange, isChanged } from "../src/diff.js";
 import { ParsedFile } from "../src/parse.js";
-import { languageOf, rulesFor, skipReason } from "../src/rules.js";
+import { languageOf, rulesFor, skipReason, VERSION_1_RULES } from "../src/rules.js";
 import { RULE_IDS, type RuleId } from "../src/schema.js";
 import type { Case, CaseFile } from "../eval/cases.js";
 import { runSingleCall, type Outcome } from "../eval/configs.js";
@@ -95,7 +95,7 @@ await Promise.all(
           rows.push({ number: pr.number, sha, skipped: "no reviewable source files", files_skipped: skipped.length });
           continue;
         }
-        const rules = RULE_IDS.filter((r) => c.files.some((f) => rulesFor(f.path).includes(r)));
+        const rules = VERSION_1_RULES.filter((r) => c.files.some((f) => rulesFor(f.path).includes(r)));
         const { outcome, raw } = await runSingleCall("B0", c, 1, 1, {
           mode,
           model,
