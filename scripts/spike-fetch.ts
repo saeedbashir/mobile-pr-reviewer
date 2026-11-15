@@ -24,6 +24,8 @@ const repo = arg("repo");
 if (!repo || !repo.includes("/")) throw new Error("--repo owner/name is required");
 const count = Number(arg("count", "50"));
 const lang = arg("lang", "swift") as "swift" | "tsx";
+// --before YYYY-MM-DD lists pull requests merged before that date (a tuning window), into its own file.
+const before = arg("before");
 const [owner, name] = repo.split("/") as [string, string];
 
 const QUERY = `query($owner:String!,$name:String!,$n:Int!){repository(owner:$owner,name:$name){pullRequest(number:$n){
@@ -61,7 +63,7 @@ function openingCommit(pr: PR): { sha: string | null; method: Method; reason?: s
 }
 
 const search = await ghJson<{ items: { number: number }[] }>([
-  `search/issues?q=repo:${repo}+is:pr+is:merged&sort=created&order=desc&per_page=100`,
+  `search/issues?q=repo:${repo}+is:pr+is:merged${before ? `+merged:<${before}` : ""}&sort=created&order=desc&per_page=100`,
 ]);
 const prs: Record<string, unknown>[] = [];
 for (const { number } of search.items) {
@@ -106,5 +108,5 @@ const summary = {
 };
 const dir = join(process.cwd(), "eval", "realworld", repo.replace("/", "__"));
 await mkdir(dir, { recursive: true });
-await writeFile(join(dir, "spike-prs.json"), JSON.stringify({ summary, prs }, null, 2) + "\n");
+await writeFile(join(dir, before ? `spike-prs-before-${before}.json` : "spike-prs.json"), JSON.stringify({ summary, prs }, null, 2) + "\n");
 console.log(JSON.stringify(summary, null, 2));

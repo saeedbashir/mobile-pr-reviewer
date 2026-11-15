@@ -20,20 +20,27 @@ import { ParsedFile } from "../src/parse.js";
 import { languageOf, rulesFor, skipReason, VERSION_1_RULES } from "../src/rules.js";
 import { RULE_IDS, type RuleId } from "../src/schema.js";
 import type { Case, CaseFile } from "../eval/cases.js";
-import { runSingleCall, type Outcome } from "../eval/configs.js";
+import { isConfigId, runConfig, type Outcome } from "../eval/configs.js";
 import { fileAt, ghJson } from "./github.js";
 
 const arg = (n: string, d?: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : d);
 const repo = arg("repo")!;
 const limit = Number(arg("limit", "50"));
 const at = arg("at", "merged") as "merged" | "opening";
+// --config B1 or C3 runs the product's configurations (rules files needed); B0 is the crude spike.
+const config = arg("config", "B0")!;
+if (!isConfigId(config)) throw new Error(`unknown config ${config}`);
+// --before YYYY-MM-DD keeps pull requests merged before that date: a tuning window,
+// leaving newer pull requests unseen for the report window.
+const before = arg("before");
 const concurrency = Number(arg("concurrency", "3"));
 const MAX_FILES = 40;
 const MAX_CHARS = 300_000;
 
 const dir = join(process.cwd(), "eval", "realworld", repo.replace("/", "__"));
 const cacheDir = join(process.cwd(), "eval", "realworld", "cache");
-const { prs } = JSON.parse(await readFile(join(dir, "spike-prs.json"), "utf8")) as {
+const prsFile = arg("prs", "spike-prs.json")!;
+const { prs } = JSON.parse(await readFile(join(dir, prsFile), "utf8")) as {
   prs: { number: number; merged_head: string; base_ref: string; opening_commit: string | null; opening_fetchable: boolean }[];
 };
 
@@ -78,7 +85,7 @@ const mode = parseAuthMode(process.env.MPR_AUTH_MODE);
 const model = process.env.MPR_MODEL || "claude-sonnet-5-5";
 const effort = process.env.MPR_EFFORT || "medium";
 const rows: Record<string, unknown>[] = [];
-const queue = prs.slice(0, limit);
+const queue = prs.filter((p) => !before || (p as { merged_at?: string }).merged_at! < before).slice(0, limit);
 let next = 0;
 await Promise.all(
   Array.from({ length: concurrency }, async () => {
@@ -96,16 +103,16 @@ await Promise.all(
           continue;
         }
         const rules = VERSION_1_RULES.filter((r) => c.files.some((f) => rulesFor(f.path).includes(r)));
-        const { outcome, raw } = await runSingleCall("B0", c, 1, 1, {
+        const { outcome, raw } = await runConfig(config, c, 1, 1, {
           mode,
           model,
           effort,
           maxBudgetUsdPerCall: 2,
           timeoutMs: 900_000,
-          rulesDir: "",
+          rulesDir: join(process.cwd(), "rules"),
           rules,
         });
-        const rawDir = join(cacheDir, "raw", repo.replace("/", "__"), `${pr.number}-${at}`);
+        const rawDir = join(cacheDir, "raw", repo.replace("/", "__"), `${pr.number}-${at}-${config}`);
         await mkdir(rawDir, { recursive: true });
         await Promise.all(raw.map((r, i) => writeFile(join(rawDir, `call${i + 1}.json`), r)));
         const strip = (fs: Outcome["findings"]) => fs.map((f) => ({ rule: f.rule_id, file: f.file, line_start: f.line_start, line_end: f.line_end, pattern: f.detected_pattern }));
@@ -157,6 +164,8 @@ const perRule = Object.fromEntries(
 const summary = {
   repo,
   at,
+  config,
+  window: before ? `merged before ${before} (tuning window)` : "most recent",
   model,
   effort,
   mode,
@@ -179,5 +188,5 @@ const summary = {
   caution:
     "Configuration B0 has no criteria, it reviews a whole pull request in one call with truncation at 40 files or 300,000 characters, and nothing here is labelled. The counts are a rough, lower-sensitivity estimate of how often the model flags these classes; they are neither an upper nor a lower bound on true findings. Reported cost uses the CLI's estimate, whose cost basis may be unknown for this model.",
 };
-await writeFile(join(dir, `spike-yield-${at}.json`), JSON.stringify({ summary, pull_requests: rows }, null, 2) + "\n");
+await writeFile(join(dir, config === "B0" && !before ? `spike-yield-${at}.json` : `tune-${config}-${at}${before ? `-before-${before}` : ""}.json`), JSON.stringify({ summary, pull_requests: rows }, null, 2) + "\n");
 console.log(JSON.stringify(summary, null, 2));
