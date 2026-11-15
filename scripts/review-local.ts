@@ -12,7 +12,7 @@
  *   MPR_AUTH_MODE=subscription npx tsx scripts/review-local.ts \
  *     --repo ../some-app --out ../private-results/some-app \
  *     [--config C3] [--count 30] [--rules SW-RETAIN-CYCLE,IAP-TXN-LIFECYCLE] \
- *     [--match "finishTransaction|Transaction\\.updates"] [--since 2025-01-01] [--all]
+ *     [--match "finishTransaction|Transaction\\.updates"] [--since 2025-01-01] [--until 2026-03-01] [--all]
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -56,6 +56,8 @@ const showAt = (rev: string, path: string): string | null => {
 // --all takes commits from every branch (feature-branch work before it was squashed or merged).
 const logArgs = ["log", process.argv.includes("--all") ? "--all" : "--first-parent", "--format=%H%x09%P%x09%cs%x09%s", `-n`, "2000"];
 if (arg("since")) logArgs.push(`--since=${arg("since")}`);
+// --until bounds a tuning window, so newer commits stay unseen for the report window.
+if (arg("until")) logArgs.push(`--until=${arg("until")}`);
 if (arg("match")) logArgs.push(`-G${arg("match")}`);
 // --commits a,b,c reviews exactly those commits (each against its first parent).
 const only = arg("commits")?.split(",").filter(Boolean);
