@@ -17,7 +17,7 @@ export async function gh(args: string[], accept?: string): Promise<string> {
       return stdout;
     } catch (e) {
       const msg = String((e as { stderr?: string }).stderr ?? e);
-      if (attempt < 4 && /rate limit|secondary|502|503|timed out/i.test(msg)) {
+      if (attempt < 4 && /rate limit|secondary|502|503|504|timed out|connection reset|ECONNRESET|EOF|TLS handshake/i.test(msg)) {
         await new Promise((r) => setTimeout(r, 2000 * attempt * attempt));
         continue;
       }
