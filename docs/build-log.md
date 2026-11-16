@@ -262,3 +262,25 @@ Tests: 119, all passing without a key.
 - **Public-code tuning window.** B1 and C3 on Open edX and Bluesky pull requests merged before 1 May 2026: one distinct true finding and no false positives. Network failures left C3 at 18 of 33 Open edX pull requests. See `eval/realworld/tune-window-1.md`.
   - Cloning the public codebases failed repeatedly (GitHub disconnects mid-transfer), so these runs went through the API spike tooling instead. It gained `--config` and `--before`.
 - **A slip, caught by the staleness test.** A commit went in with the Action bundle stale. The test caught it and the next commit rebuilt the bundle; but the commit command did not stop on the failing test, which is a habit to fix.
+
+## 16 November 2026, fifth review and fixes
+
+A fifth independent review confirmed most of the fourth round's fixes and found these, now fixed:
+
+- **Lost "gone" list.** A finding listed as no longer detected disappeared from the summary on the next push, and the check flipped back to neutral. Known-gone findings are now carried in the summary header, stay listed, and do not count as standing.
+- **Wrong `bot_login`.** It duplicated comments with only a job-summary warning. The warning now goes into the pull request summary itself, the check title, and the log.
+- **Double check write.** A failed check write after posting re-ran the failure path and wrote the check twice. It is now logged and the review's result is kept.
+- **Slow 5xx retries.** A 5xx retry waited for the hourly rate-limit reset. The reset is used only when GitHub reports the limit spent.
+- **Masked credential mismatch.** It was hidden when every per-file call failed, and the harness kept running. It is now checked first, and it stops the harness.
+- **Misread inputs.** `dry_run`, rule ids (including the deferred rule), `auth_mode` and `timeout_ms` are now validated.
+- **Summary limits.** Pending files stayed pending forever once out of scope, and the summary could exceed GitHub's limit on huge pull requests. Pending now holds only reviewable files. Lists are capped at 50, and the carried lists are compressed.
+- **Spike output.** The tuning JSON files described themselves as B0, and left out verifier rejections and failed rows' tokens.
+- **Documents.**
+  - "63 reviewed" is 59 of 63.
+  - The pull requests the yield spikes read are seen, and must leave the report window.
+  - ADR 10's percentile claim, and the decision records' status, now "proposed" until the owner rewrites them.
+  - ADR 1 now has the measured start-up cost: about 230 ms warm, 870 ms cold.
+  - Plan sections 3, 8 and 14.
+- **The owner's own app** is on the identifier list.
+
+Tests: 129, all passing without a key.

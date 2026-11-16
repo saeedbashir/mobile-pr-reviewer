@@ -2,7 +2,7 @@
 
 > **Draft** written from the plan and the evidence so far. The plan (section 8) says the owner writes every decision record: rewrite the argument and the rejected options in your own words before release.
 
-Status: accepted, 15 November 2026 (plan decision 18, cut line 2).
+Status: proposed (draft, 16 November 2026). Becomes accepted when the owner has rewritten it.
 
 ## Context
 

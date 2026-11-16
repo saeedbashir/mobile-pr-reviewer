@@ -323,6 +323,12 @@ export async function runConfig(config: ConfigId, c: Case, repeat: number, attem
         outcome.partial = { failedFiles, verifierFailures: 0, budgetExhausted: perFile.some((r) => r.failure === "token-budget") };
       }
     }
+    if (log.authMismatch) {
+      // Checked first: another failure (a timeout in another file, say) must not mask it.
+      outcome.failure = "auth-mismatch";
+      outcome.reason = "a call ran under a credential that does not match the mode";
+      return finish();
+    }
     if (review.failure) {
       outcome.failure = review.failure;
       outcome.reason = review.error;

@@ -2,7 +2,7 @@
 
 Reviews React Native and Swift pull requests for four mobile bug classes that linters miss, and publishes how accurate it is.
 
-> **Status, 13 November 2026:** the pipeline, the evaluation harness and the GitHub Action are built and tested: 119 keyless tests, development runs, and real-code runs. **There are no published accuracy numbers yet.** The frozen test set is written by a person and has not been run. The numbers below are development and first-round real-code numbers, labelled as such.
+> **Status, 16 November 2026:** the pipeline, the evaluation harness and the GitHub Action are built and tested: 129 keyless tests, development runs, and real-code runs. **There are no published accuracy numbers yet.** The frozen test set is written by a person and has not been run. The numbers below are development and first-round real-code numbers, labelled as such.
 
 ## What it will report
 
@@ -82,7 +82,7 @@ It found 24 of 24 bugs injected into real files, with no other findings in them.
 
 ## Public code, tuning window
 
-Over 63 public pull requests merged before 1 May 2026 (Open edX iOS and Bluesky), B1 and C3 posted one distinct finding between them. It is a true retain cycle in Open edX, labelled by one AI reviewer, and there were no false positives. See [eval/realworld/tune-window-1.md](eval/realworld/tune-window-1.md). These commits are the tuning window; the published precision will come from a later window, labelled by two people.
+Of 63 public pull requests merged before 1 May 2026 (Open edX iOS and Bluesky), 59 were reviewed by at least one of B1 and C3, and between them they posted one distinct finding. It is a true retain cycle in Open edX, labelled by one AI reviewer, and there were no false positives. See [eval/realworld/tune-window-1.md](eval/realworld/tune-window-1.md). These commits are the tuning window; the published precision will come from a later window, labelled by two people.
 
 ## Prior art
 

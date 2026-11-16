@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { appendFile, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AuthMode, ModelUsage, Runner } from "./claude.js";
+import { parseAuthMode, type AuthMode, type ModelUsage, type Runner } from "./claude.js";
 import { addUsage, costFromUsage } from "./cost.js";
 import { fileChange, isChanged } from "./diff.js";
 import {
@@ -10,8 +10,10 @@ import {
   commentBody,
   fingerprint,
   GitHub,
+  GONE_MARKER,
   LAST_MARKER,
   PENDING_MARKER,
+  readGone,
   placementCandidates,
   readFingerprints,
   readLastReviewed,
@@ -23,8 +25,8 @@ import {
   type PostFile,
 } from "./github.js";
 import { ParsedFile } from "./parse.js";
-import { languageOf, rulesFor, skipReason } from "./rules.js";
-import { isRuleId, type ModelFinding, type RuleId } from "./schema.js";
+import { languageOf, RULES, rulesFor, skipReason, VERSION_1_RULES } from "./rules.js";
+import type { ModelFinding, RuleId } from "./schema.js";
 import type { Case, CaseFile } from "../eval/cases.js";
 import { isConfigId, runConfig, type ConfigId } from "../eval/configs.js";
 
@@ -46,6 +48,14 @@ export interface ActionResult {
 }
 
 /** Files whose purchase code makes them the first to review when a pull request is over the cap. */
+/** A summary section, capped so a huge pull request cannot exceed GitHub's comment size. */
+function section(title: string, items: string[], max = 50): string {
+  if (!items.length) return "";
+  const shown = items.slice(0, max).map((i) => `- ${i}`);
+  if (items.length > max) shown.push(`- …and ${items.length - max} more`);
+  return `\n${title}:\n${shown.join("\n")}`;
+}
+
 const PURCHASE_HINT = /finishTransaction|Transaction\.(updates|unfinished|currentEntitlements)|SKPaymentQueue|react-native-iap|expo-iap|purchaseUpdatedListener/;
 
 function input(env: ActionDeps["env"], name: string, fallback: string): string {
@@ -64,7 +74,14 @@ async function jobSummary(env: ActionDeps["env"], text: string) {
 export async function runAction(deps: ActionDeps): Promise<ActionResult> {
   const { env } = deps;
   const log = deps.log ?? ((m: string) => console.error(m));
-  const mode = input(env, "auth_mode", "api-key") as AuthMode;
+  let mode: AuthMode;
+  try {
+    mode = parseAuthMode(input(env, "auth_mode", "api-key"));
+  } catch {
+    const summary = `mobile-pr-reviewer: invalid input auth_mode "${input(env, "auth_mode", "")}"; it must be api-key or subscription. Nothing was reviewed.`;
+    await jobSummary(env, summary);
+    return { outcome: "skipped", posted: 0, summary };
+  }
   const credential = mode === "api-key" ? env.ANTHROPIC_API_KEY : env.CLAUDE_CODE_OAUTH_TOKEN;
   const token = input(env, "github_token", env.GITHUB_TOKEN ?? "");
   // Markers are trusted only in comments this identity wrote (anyone can comment on a pull request).
@@ -92,16 +109,31 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
   if (pr.draft) return skip("mobile-pr-reviewer skips draft pull requests.");
   // Plan section 2: a rule without 20 labelled real findings ships switched off.
   // No rule has that yet, so every rule must be enabled explicitly.
-  const rules = input(env, "rules", "")
+  const requested = input(env, "rules", "")
     .split(",")
     .map((r) => r.trim())
-    .filter(isRuleId) as RuleId[];
+    .filter(Boolean);
+  const unknown = requested.filter((r) => !(VERSION_1_RULES as string[]).includes(r));
+  if (unknown.length) {
+    const why = unknown.map((r) => (r in RULES ? `${r} (deferred from version 1)` : `${r} (not a rule)`)).join(", ");
+    return skip(`mobile-pr-reviewer: invalid input rules: ${why}. Version 1 rules are ${VERSION_1_RULES.join(", ")}. Nothing was reviewed.`);
+  }
+  const rules = requested as RuleId[];
   if (!rules.length) {
     return skip("mobile-pr-reviewer has no rules enabled. Every rule is off by default until it has real-world evidence; list the ones you want in the `rules` input.");
   }
 
   const gh = new GitHub(token, pr.base.repo.full_name, deps.fetch);
   const headSha = pr.head.sha;
+  /** Writes the check; a failure here is logged, never turned into a failed review. */
+  const safeCheck = async (conclusion: "success" | "neutral", title: string, summary: string) => {
+    try {
+      await gh.checkRun(headSha, conclusion, title, summary);
+    } catch (e) {
+      log(`could not write the check: ${String(e)}`);
+      await jobSummary(env, `Note: the check could not be written (${String(e).slice(0, 200)}). The review itself completed.`);
+    }
+  };
   const neutral = async (summary: string): Promise<ActionResult> => {
     await jobSummary(env, summary);
     try {
@@ -146,9 +178,13 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     const bad = Object.values(numbers).find((v) => typeof v === "string");
     if (typeof bad === "string") return neutral(bad);
     const { cap, maxFiles, maxRunTokens, timeoutMs } = numbers as Record<keyof typeof numbers, number>;
+    if (timeoutMs < 1) return neutral("Invalid input: timeout_ms must be at least 1.");
     const budgetPerCall = Number(input(env, "max_budget_usd_per_call", "1"));
     if (!Number.isFinite(budgetPerCall) || budgetPerCall <= 0) return neutral("Invalid input: max_budget_usd_per_call must be a positive number.");
-    const dryRun = input(env, "dry_run", "false") === "true";
+    // Exactly "true" or "false": a dry run misread as a real one would post comments.
+    const dryRunInput = input(env, "dry_run", "false").trim();
+    if (dryRunInput !== "true" && dryRunInput !== "false") return neutral(`Invalid input: dry_run "${dryRunInput}" must be true or false.`);
+    const dryRun = dryRunInput === "true";
 
     const base = git(["merge-base", pr.base.sha, headSha]).trim();
     const prFiles = git(["diff", "--name-status", "-M", base, headSha])
@@ -166,6 +202,8 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     const previousSummary = ours.find((c) => c.body.startsWith(SUMMARY_MARKER))?.body ?? "";
     const last = readLastReviewed(previousSummary);
     const carried = new Set(readPending(previousSummary));
+    // Earlier findings already known to be gone: they stay listed, and do not count as standing.
+    const knownGone = new Map(readGone(previousSummary).map((g) => [g.fp, g]));
     let sinceLast: Set<string> | null = null;
     if (last) {
       try {
@@ -215,7 +253,8 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       // Nothing new to review. Keep the earlier summary as it is; the check is
       // neutral if any earlier comment of ours may still stand.
       const summary = "mobile-pr-reviewer: no source changes since the last review. The earlier summary still applies.";
-      await gh.checkRun(headSha, ourInline.length || carried.size ? "neutral" : "success", "No new changes to review", summary);
+      const stillStanding = ourInline.some((c) => fpOf(c.body) && !knownGone.has(fpOf(c.body)!));
+      await safeCheck(stillStanding || carried.size ? "neutral" : "success", "No new changes to review", summary);
       await jobSummary(env, summary);
       return { outcome: "reviewed", posted: 0, summary };
     }
@@ -306,21 +345,24 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       else inSummary.push(item);
     }
     // Files with findings held back are reviewed again next time, so the findings are not lost.
-    for (const { f } of inSummary) pending.add(f.file);
+    // Not in a dry run, and not with a cap of 0: those would pay to review the same files on every push.
+    if (!dryRun && cap > 0) for (const { f } of inSummary) pending.add(f.file);
 
     // Plan section 4: earlier findings no longer detected. Only files this run
     // reviewed in full count; their threads are not resolved automatically.
-    const gone = ourInline
-      .filter((c) => reviewedInFull.has(c.path))
-      .map((c) => ({ path: c.path, fp: fpOf(c.body), rule: c.body.match(/\*\*([A-Z][A-Z0-9-]+)\*\*/)?.[1] ?? "a finding" }))
-      .filter((c) => c.fp && !detected.has(c.fp));
-    const goneFps = new Set(gone.map((g) => g.fp));
-    // Earlier comments that may still stand: re-detected, or on a file not reviewed in full now.
-    const standing = ourInline.filter((c) => fpOf(c.body) && !goneFps.has(fpOf(c.body)));
+    const gone = new Map(knownGone);
+    for (const c of ourInline) {
+      const fp = fpOf(c.body);
+      if (!fp) continue;
+      if (detected.has(fp)) gone.delete(fp); // seen again: it stands
+      else if (reviewedInFull.has(c.path)) gone.set(fp, { fp, path: c.path, rule: c.body.match(/\*\*([A-Z][A-Z0-9-]+)\*\*/)?.[1] ?? "a finding" });
+    }
+    // Earlier comments that may still stand: not known to be gone.
+    const standing = ourInline.filter((c) => fpOf(c.body) && !gone.has(fpOf(c.body)!));
 
-    // The last-reviewed commit moves to the head unless the whole review failed;
-    // anything this run could not finish is carried forward as pending.
-    for (const p of carried) if (!reviewedInFull.has(p) && prFiles.some((f) => f.path === p)) pending.add(p);
+    // The last-reviewed commit moves to the head unless the whole review failed.
+    // Pending holds only files that are still reviewable and were not finished:
+    // a carried file that is now out of scope or skipped is dropped, not kept forever.
     const moved = !(partialReason && reviewedInFull.size === 0 && files.length > 0);
     const marker = moved ? LAST_MARKER(headSha) : last && sinceLast ? LAST_MARKER(last) : "";
     const clean = !partialReason && pending.size === 0 && ready.length === 0 && standing.length === 0;
@@ -330,26 +372,35 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       SUMMARY_MARKER,
       marker,
       PENDING_MARKER([...pending].sort()),
+      GONE_MARKER([...gone.values()]),
       "### mobile-pr-reviewer",
       "",
       `${files.length} file(s) reviewed${sinceLast ? " (changed since the last review, or left pending by it)" : ""} with ${config}; ${posted} new comment(s)${dryRun ? " (dry run: nothing posted inline)" : ""}.`,
       preExisting ? `${preExisting} finding(s) in code this pull request did not change were not posted.` : "",
       partialReason ? `**Partial:** ${partialReason}. Those files are reviewed again on the next push.` : "",
-      inSummary.length ? `\nNot posted inline:\n${inSummary.map(({ f }) => `- ${f.rule_id} at \`${shownPath(f.file)}:${f.line_start}\``).join("\n")}` : "",
-      notReviewed.length ? `\nNot reviewed:\n${notReviewed.map((n) => `- \`${shownPath(n)}\``).join("\n")}` : "",
-      gone.length
-        ? `\nEarlier findings no longer detected (their comments are left open for a person to resolve):\n${gone.map((g) => `- ${g.rule} in \`${shownPath(g.path)}\``).join("\n")}`
-        : "",
+      section("Not posted inline", inSummary.map(({ f }) => `${f.rule_id} at \`${shownPath(f.file)}:${f.line_start}\``)),
+      section("Not reviewed", notReviewed.map((n) => `\`${shownPath(n)}\``)),
+      section(
+        "Earlier findings no longer detected (their comments are left open for a person to resolve)",
+        [...gone.values()].map((g) => `${g.rule} in \`${shownPath(g.path)}\``),
+      ),
       `\n<sub>API-equivalent cost ${cost.usd.toFixed(3)} USD. The check is ${conclusion === "success" ? "green: nothing to report" : "neutral"}; it never blocks merging.</sub>`,
     ]
       .filter(Boolean)
       .join("\n");
-    const author = await gh.upsertSummary(pr.number, summary, bot);
+    const author = await gh.upsertSummary(pr.number, summary.slice(0, 65_000), bot);
+    let title = partialReason ? "Partial review" : `${ready.length} finding(s)`;
     if (author && author !== bot) {
-      // Markers are trusted only from `bot_login`; a different author means they would all be ignored next time.
-      await jobSummary(env, `Warning: comments are posted as "${author}" but bot_login is "${bot}". Set bot_login to "${author}", or deduplication and re-review will not work.`);
+      // Markers are trusted only from `bot_login`. With the wrong login every run
+      // would duplicate the summary and comments, so say so where people look:
+      // in the summary itself, the check title, the log and the job summary.
+      const warning = `**Set the Action's \`bot_login\` input to \`${author}\`.** Comments are posted as \`${author}\` but \`bot_login\` is \`${bot}\`, so the next run will not recognise them and will repeat them.`;
+      log(warning);
+      await jobSummary(env, warning);
+      await gh.upsertSummary(pr.number, `${summary}\n\n${warning}`.slice(0, 65_000), author);
+      title = `bot_login is wrong: set it to ${author}`;
     }
-    await gh.checkRun(headSha, conclusion, partialReason ? "Partial review" : `${ready.length} finding(s)`, summary);
+    await safeCheck(author && author !== bot ? "neutral" : conclusion, title, summary);
     await jobSummary(env, summary);
     return { outcome: partialReason ? "partial" : "reviewed", posted, summary };
   } catch (e) {

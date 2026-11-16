@@ -532,3 +532,59 @@ describe("per-file pass with a failed file", () => {
     await rm(dir, { recursive: true, force: true });
   });
 });
+
+describe("credential mismatch among several calls, and retried partials", () => {
+  it("reports the mismatch even when the other file's call failed too", async () => {
+    const { runConfig } = await import("../eval/configs.js");
+    const { fileChange } = await import("../src/diff.js");
+    const { ParsedFile } = await import("../src/parse.js");
+    const mk = async (path: string) => ({ path, base: BASE, head: POSITIVE, change: fileChange(BASE, POSITIVE), language: "swift" as const, parsed: await ParsedFile.parse(POSITIVE, "swift") });
+    const c = { id: "mm", set: "dev", meta: { kind: "clean", rule: null, expected: [], lookalikes: [] }, files: [await mk("A.swift"), await mk("B.swift")] } as never;
+    const dir = await mkdtemp(join(tmpdir(), "mpr-rules-"));
+    await writeFile(join(dir, "sw-retain-cycle.md"), "# SW-RETAIN-CYCLE\n");
+    const runner: Runner = async (_a, stdin) =>
+      stdin.includes('path="A.swift"')
+        ? { exitCode: null, stdout: "", stderr: "", timedOut: true }
+        : { exitCode: 0, stdout: JSON.stringify({ type: "system", subtype: "init", apiKeySource: "ANTHROPIC_API_KEY" }) + "\n" + JSON.stringify({ type: "result", subtype: "success", is_error: false, structured_output: { findings: [] } }), stderr: "", timedOut: false };
+    const { outcome } = await runConfig("C2", c, 1, 1, { mode: "subscription", model: "m", effort: "low", maxBudgetUsdPerCall: 1, timeoutMs: 1000, rulesDir: dir, rules: ["SW-RETAIN-CYCLE"], runner });
+    expect(outcome.failure).toBe("auth-mismatch");
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  it("retries a partial attempt in the harness, and stops the run on a credential mismatch", async () => {
+    const root = await mkdtemp(join(tmpdir(), "mpr-partial-"));
+    try {
+      const two = POSITIVE;
+      const dir = join(root, "cases", "sw-retain-cycle", "dev", "pos");
+      await mkdir(join(dir, "head"), { recursive: true });
+      await mkdir(join(dir, "base"), { recursive: true });
+      for (const f of ["A.swift", "Model.swift"]) {
+        await writeFile(join(dir, "head", f), two);
+        await writeFile(join(dir, "base", f), BASE);
+      }
+      await writeFile(join(dir, "expected.json"), JSON.stringify(meta({ kind: "positive", rule: "SW-RETAIN-CYCLE", expected: [EXPECTED] })));
+      await mkdir(join(root, "rules"));
+      await writeFile(join(root, "rules", "sw-retain-cycle.md"), "# SW-RETAIN-CYCLE\n");
+      let calls = 0;
+      const flaky: Runner = async (_a, stdin) => {
+        calls++;
+        if (calls === 1 && stdin.includes('path="A.swift"')) return { exitCode: null, stdout: "", stderr: "", timedOut: true };
+        return { exitCode: 0, stdout: result([]), stderr: "", timedOut: false };
+      };
+      const base = {
+        config: "C2" as const, set: "dev" as const, rules: ["SW-RETAIN-CYCLE" as const], repeats: 1, concurrency: 1, casesDir: join(root, "cases"),
+        rulesDir: join(root, "rules"), resultsDir: join(root, "results"), mode: "subscription" as const, model: "m", effort: "low",
+        maxBudgetUsdPerCall: 1, timeoutMs: 1000, maxAttempts: 3, maxRunTokens: 1e9, frozenRun: false, cliVersion: "test", log: () => {},
+      };
+      const first = await runHarness({ ...base, runId: "p", runner: flaky });
+      expect(first.outcomes.map((o) => o.failure ?? "ok")).toEqual(["partial"]);
+      const second = await runHarness({ ...base, runId: "p", runner: flaky });
+      expect(second.outcomes.filter((o) => o.ok)).toHaveLength(1);
+
+      const wrong: Runner = async () => ({ exitCode: 0, stdout: JSON.stringify({ type: "system", subtype: "init", apiKeySource: "ANTHROPIC_API_KEY" }) + "\n" + JSON.stringify({ type: "result", subtype: "success", is_error: false, structured_output: { findings: [] } }), stderr: "", timedOut: false });
+      await expect(runHarness({ ...base, runId: "w", runner: wrong })).rejects.toThrow(/run is stopped/);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+});

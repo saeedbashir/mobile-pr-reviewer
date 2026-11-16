@@ -1,6 +1,11 @@
 # Tuning window, first round on public code
 
-15 and 16 November 2026. Pull requests merged before 1 May 2026, so the newer ones stay unseen for the report window (plan section 7). The two configurations are B1 (the shipped default) and C3 (per file, with the verifier), both using `claude-sonnet-5-5`, version 1 rules only, at merged heads.
+15 and 16 November 2026. Pull requests merged before 1 May 2026:
+
+- **Open edX:** the older 33 of the 50 most recent Swift pull requests, created December 2024 to April 2026.
+- **Bluesky:** 30 pull requests created 22 to 29 April 2026.
+
+**Seen pull requests are not unseen.** The milestone 0 yield spikes (B0) also read Open edX pull requests merged after 1 May 2026 (including #653 and #665, named in `candidates.md`) and 30 Bluesky pull requests from November 2026. Those count as seen, so the report window must leave them out (plan section 7), along with everything here. The two configurations are B1 (the shipped default) and C3 (per file, with the verifier), both using `claude-sonnet-5-5`, version 1 rules only, at merged heads.
 
 **Labels are by one AI reviewer, unblinded.** Under the plan these are tuning numbers, never published precision.
 
@@ -23,6 +28,6 @@
 
 ## What this adds
 
-- **Over 63 public pull requests in the tuning window:** one distinct true finding, and no false positives in either configuration.
-- **Agreement:** B1 and C3 agreed on that finding wherever both reviewed the pull request.
+- **Coverage:** of 63 public pull requests in the tuning window, 59 were reviewed by at least one configuration (4 Open edX ones by neither). Across them: one distinct true finding, and no false positives in either configuration.
+- **Agreement:** B1 and C3 agreed on what would be posted wherever both reviewed a pull request. On #557, C3 reported the finding as pre-existing (not posted) and B1 reported nothing.
 - **Yield:** still far below the 20 labelled findings per rule that plan section 2 requires before a rule ships switched on.

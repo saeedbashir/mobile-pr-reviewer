@@ -2,7 +2,7 @@
 
 > **Draft.** Written from the plan and the probe results so the evidence is in one place. The plan (section 8) says the owner writes every decision record: rewrite the argument and the rejected options in your own words before release.
 
-Status: proposed, 13 November 2026. CLI 2.1.259.
+Status: proposed (draft). CLI 2.1.259. Becomes accepted when the owner has rewritten it.
 
 ## Context
 

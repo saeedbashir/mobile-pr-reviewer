@@ -2,7 +2,7 @@
 
 > **Draft** for the owner to rewrite in their own words (plan section 8). Approved in substance as plan decision 14, 13 November 2026.
 
-Status: accepted.
+Status: proposed (draft, 16 November 2026). Becomes accepted when the owner has rewritten it.
 
 ## Context
 

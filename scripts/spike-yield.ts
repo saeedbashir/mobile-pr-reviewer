@@ -85,6 +85,9 @@ const mode = parseAuthMode(process.env.MPR_AUTH_MODE);
 const model = process.env.MPR_MODEL || "claude-sonnet-5-5";
 const effort = process.env.MPR_EFFORT || "medium";
 const rows: Record<string, unknown>[] = [];
+if (before && prs.some((p) => typeof (p as { merged_at?: unknown }).merged_at !== "string")) {
+  throw new Error(`${prsFile} has pull requests without merged_at, so --before cannot select a window`);
+}
 const queue = prs.filter((p) => !before || (p as { merged_at?: string }).merged_at! < before).slice(0, limit);
 let next = 0;
 await Promise.all(
@@ -127,6 +130,7 @@ await Promise.all(
           findings_in_changed_constructs: strip(outcome.findings),
           findings_pre_existing: strip(outcome.preExisting),
           dropped_by_grounding: outcome.droppedGrounding.length,
+          rejected_by_verifier: strip((outcome.rejectedByVerifier ?? []).map((x) => x.finding)),
           cost_usd_reported: outcome.costUsd,
           duration_ms: outcome.durationMs,
           tokens: outcome.calls.map((x) => x.usage),
@@ -186,7 +190,17 @@ const summary = {
     0,
   ),
   caution:
-    "Configuration B0 has no criteria, it reviews a whole pull request in one call with truncation at 40 files or 300,000 characters, and nothing here is labelled. The counts are a rough, lower-sensitivity estimate of how often the model flags these classes; they are neither an upper nor a lower bound on true findings. Reported cost uses the CLI's estimate, whose cost basis may be unknown for this model.",
+    config === "B0"
+      ? "Configuration B0 has no criteria and reviews a whole pull request in one call, with truncation at 40 files or 300,000 characters. Nothing here is labelled. The counts are a rough, lower-sensitivity estimate of how often the model flags these classes, not a bound on true findings."
+      : `Configuration ${config} with the rule files, at ${at} heads, with truncation at 40 files or 300,000 characters. Findings are unlabelled here; labels live in the write-up. Failed pull requests are counted as failed, not as clean.`,
+  input_tokens_all_rows: rows.reduce(
+    (n, r) =>
+      n +
+      ((r.tokens as Record<string, { inputTokens: number; cacheCreationInputTokens: number; cacheReadInputTokens: number }>[] | undefined) ?? [])
+        .flatMap((c) => Object.values(c))
+        .reduce((a, u) => a + u.inputTokens + u.cacheCreationInputTokens + u.cacheReadInputTokens, 0),
+    0,
+  ),
 };
 await writeFile(join(dir, config === "B0" && !before ? `spike-yield-${at}.json` : `tune-${config}-${at}${before ? `-before-${before}` : ""}.json`), JSON.stringify({ summary, pull_requests: rows }, null, 2) + "\n");
 console.log(JSON.stringify(summary, null, 2));

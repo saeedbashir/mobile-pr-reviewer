@@ -301,6 +301,10 @@ export async function runHarness(o: HarnessOptions): Promise<{ runDir: string; m
     await mkdir(rawDir, { recursive: true });
     await Promise.all(raw.map((r, i) => writeFile(join(rawDir, `r${repeat}-a${attempt}-call${i + 1}.json`), r)));
     await appendOutcome(runDir, outcome);
+    if (outcome.failure === "auth-mismatch") {
+      // Every later call would run under the same wrong credential: stop the run.
+      throw new Error(`${key}: a call ran under a credential that does not match ${o.mode} mode; the run is stopped. Fix the environment and resume.`);
+    }
     tokensSoFar += outcome.calls.reduce((b, x) => b + allTokens(x.usage), 0);
     finished++;
     log(`[${finished}/${jobs.length}] ${key} ${outcome.ok ? `${outcome.findings.length} finding(s)` : `failed: ${outcome.failure}`}`);

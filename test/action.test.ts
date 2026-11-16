@@ -8,6 +8,8 @@ import type { Runner } from "../src/claude.js";
 import { fileChange } from "../src/diff.js";
 import {
   commentBody,
+  readLastReviewed,
+  readPending,
   fingerprint,
   placementCandidates,
   readFingerprints,
@@ -68,7 +70,8 @@ const BOT = "github-actions[bot]";
 type Comment = { id?: number; body: string; user: { login: string }; path?: string };
 
 /** An in-memory GitHub that records every call and who wrote each comment. */
-function fakeGitHub(opts: { review?: Comment[]; issue?: Comment[]; rejectRight?: boolean } = {}) {
+function fakeGitHub(opts: { review?: Comment[]; issue?: Comment[]; rejectRight?: boolean; login?: string; checkStatus?: number } = {}) {
+  const author = opts.login ?? BOT;
   const calls: { method: string; path: string; body?: Record<string, unknown> }[] = [];
   const review = [...(opts.review ?? [])];
   const issue = [...(opts.issue ?? [])];
@@ -81,20 +84,20 @@ function fakeGitHub(opts: { review?: Comment[]; issue?: Comment[]; rejectRight?:
     if (init.method === "GET" && path.endsWith("/issues/7/comments")) return res(200, issue);
     if (init.method === "POST" && path.endsWith("/pulls/7/comments")) {
       if (opts.rejectRight && body?.side === "RIGHT") return res(422, { message: "line not in diff" });
-      review.push({ body: String(body?.body), user: { login: BOT }, path: String(body?.path) } as Comment);
+      review.push({ body: String(body?.body), user: { login: author }, path: String(body?.path) } as Comment);
       return res(201, {});
     }
     if (init.method === "POST" && path.endsWith("/issues/7/comments")) {
-      issue.push({ id: 99, body: String(body?.body), user: { login: BOT } });
-      return res(201, {});
+      issue.push({ id: 99, body: String(body?.body), user: { login: author } });
+      return res(201, { user: { login: author } });
     }
     if (init.method === "PATCH") {
       const c = issue.find((x) => x.id === Number(path.split("/").pop()));
-      if (!c || c.user.login !== BOT) return res(403, { message: "not yours" });
+      if (!c || c.user.login !== author) return res(403, { message: "not yours" });
       c.body = String(body?.body);
-      return res(200, {});
+      return res(200, { user: { login: author } });
     }
-    if (init.method === "POST" && path.endsWith("/check-runs")) return res(201, {});
+    if (init.method === "POST" && path.endsWith("/check-runs")) return res(opts.checkStatus ?? 201, {});
     return res(404, {});
   };
   return { fetchImpl, calls, review, issue };
@@ -373,6 +376,82 @@ describe("action: a review", () => {
   });
 });
 
+describe("action: state across pushes, and edge cases", () => {
+  it("turns green when nothing is found and nothing of ours stands", async () => {
+    const gh = fakeGitHub();
+    const r = await run(gh, reviewer([]));
+    expect(r.outcome).toBe("reviewed");
+    expect(check(gh)).toMatchObject({ conclusion: "success" });
+  });
+
+  it("keeps listing a finding once it is gone, and stays green, on later pushes", async () => {
+    const gh = fakeGitHub();
+    await run(gh, reviewer([finding()]));
+    const second = staleCopy(gh);
+    const r2 = await run(second, reviewer([]));
+    expect(r2.summary).toMatch(/no longer detected/);
+    expect(check(second)).toMatchObject({ conclusion: "success" });
+    // A later full review that again finds nothing still lists it and stays green.
+    const third = staleCopy(second);
+    const r3 = await run(third, reviewer([]));
+    expect(r3.summary).toMatch(/no longer detected[^\n]*\n- SW-RETAIN-CYCLE/);
+    expect(check(third)).toMatchObject({ conclusion: "success" });
+    // A push with no source changes stays green, because the earlier finding is known to be gone.
+    const summaryBody = third.issue.find((c) => c.user.login === BOT)!.body;
+    const fourth = fakeGitHub({ review: third.review, issue: [{ id: 99, body: summaryBody.replace(/mpr:last=[0-9a-f]+/, `mpr:last=${headSha}`), user: { login: BOT } }] });
+    await run(fourth, reviewer([]));
+    expect(check(fourth)).toMatchObject({ conclusion: "success" });
+  });
+
+  it("carries files over the cap as pending, encoded in the summary header", async () => {
+    const gh = fakeGitHub();
+    const r = await run(gh, reviewer([finding()]), { INPUT_MAX_FILES: "0" });
+    expect(r.summary).toMatch(/over the 0-file cap/);
+    const body = gh.issue.find((c) => c.user.login === BOT)!.body;
+    expect(readPending(body)).toEqual(["App/Model.swift"]);
+    expect(check(gh)).toMatchObject({ conclusion: "neutral" });
+  });
+
+  it("says plainly, in the summary and the check, when bot_login is wrong", async () => {
+    const gh = fakeGitHub({ login: "my-app[bot]" });
+    const r = await run(gh, reviewer([finding()]));
+    const body = gh.issue.find((c) => c.user.login === "my-app[bot]")!.body;
+    expect(body).toMatch(/Set the Action's `bot_login` input to `my-app\[bot\]`/);
+    expect(check(gh)).toMatchObject({ conclusion: "neutral", output: { title: "bot_login is wrong: set it to my-app[bot]" } });
+    expect(r.posted).toBe(1);
+  });
+
+  it("keeps the review's result when only the check write fails, and does not write it twice", async () => {
+    const gh = fakeGitHub({ checkStatus: 502 });
+    const r = await run(gh, reviewer([finding()]));
+    expect(r.outcome).toBe("reviewed");
+    expect(r.posted).toBe(1);
+    expect(gh.calls.filter((c) => c.path.endsWith("/check-runs"))).toHaveLength(1);
+  });
+
+  it("refuses misread inputs instead of guessing", async () => {
+    const cases: [Record<string, string>, RegExp][] = [
+      [{ INPUT_DRY_RUN: "yes" }, /dry_run "yes" must be true or false/],
+      [{ INPUT_TIMEOUT_MS: "0" }, /timeout_ms must be at least 1/],
+      [{ INPUT_RULES: "SW-RETAIN-CYCLE,SW-RETAIN-CYCL" }, /SW-RETAIN-CYCL \(not a rule\)/],
+      [{ INPUT_RULES: "IAP-UNVERIFIED-UNLOCK" }, /deferred from version 1/],
+      [{ INPUT_AUTH_MODE: "key" }, /invalid input auth_mode/],
+    ];
+    for (const [over, message] of cases) {
+      const gh = fakeGitHub();
+      const r = await run(gh, reviewer([finding()]), over);
+      expect(r.summary).toMatch(message);
+      expect(r.posted).toBe(0);
+    }
+  });
+
+  it("reads markers only from the summary's header, not from a file name further down", () => {
+    const planted = "<!-- mpr:summary -->\n### mobile-pr-reviewer\n- `<!-- mpr:last=abcdef1 -->.swift`";
+    expect(readLastReviewed(planted)).toBeNull();
+    expect(readLastReviewed("<!-- mpr:summary -->\n<!-- mpr:last=abcdef1 -->\n### x")).toBe("abcdef1");
+  });
+});
+
 describe("posting helpers", () => {
   it("neutralises links, mentions and suggestion blocks, and redacts secrets", () => {
     expect(sanitise("see https://x.y/z and @bob, [a](http://q)")).toBe("see [link removed] and @\u200bbob, a");
@@ -456,10 +535,12 @@ describe("action: incremental review across real commits", () => {
         await writeFile(eventPath, JSON.stringify({ pull_request: { number: 7, base: { sha: base, repo: { full_name: "o/r" } }, head: { sha: headSha2, repo: { full_name: "o/r" } } } }));
         return { GITHUB_EVENT_PATH: eventPath, INPUT_AUTH_MODE: "subscription", CLAUDE_CODE_OAUTH_TOKEN: "o", INPUT_GITHUB_TOKEN: "t", INPUT_CONFIG: "C3", INPUT_RULES: "SW-RETAIN-CYCLE", PATH: process.env.PATH, ...over };
       };
-      const onlyModel: Runner = async (a, stdin, o) => (stdin.includes('path="App/Model.swift"') ? reviewer([finding()])(a, stdin, o) : ok({ findings: [] }));
+      // Two findings in different constructs; a cap of 1 holds the second back.
+      const two = [finding(), finding({ line_start: 3, line_end: 4, evidence: "func bind() {\n        handler = {" })];
+      const onlyModel: Runner = async (a, stdin, o) => (stdin.includes('path="App/Model.swift"') ? reviewer(two)(a, stdin, o) : ok({ findings: [] }));
       const gh = fakeGitHub();
-      const r1 = await runAction({ env: await envFor(first, { INPUT_COMMENT_CAP: "0" }), cwd: r2, fetch: gh.fetchImpl, runner: onlyModel, log: () => {} });
-      expect(r1.posted).toBe(0);
+      const r1 = await runAction({ env: await envFor(first, { INPUT_COMMENT_CAP: "1" }), cwd: r2, fetch: gh.fetchImpl, runner: onlyModel, log: () => {} });
+      expect(r1.posted).toBe(1);
       expect(check(gh)).toMatchObject({ conclusion: "neutral" });
       const next = fakeGitHub({ review: gh.review, issue: gh.issue });
       const r2run = await runAction({ env: await envFor(second), cwd: r2, fetch: next.fetchImpl, runner: onlyModel, log: () => {} });
@@ -490,5 +571,31 @@ describe("GitHub client", () => {
     };
     await expect(new GitHub("t", "o/r", flaky).checkRun("abc", "neutral", "t", "s")).rejects.toThrow(/502/);
     expect(posts).toBe(1);
+  });
+});
+
+describe("GitHub client: rate limits", () => {
+  it("backs off briefly on a 5xx even though a reset time is sent, and waits for the reset when the limit is spent", async () => {
+    const { GitHub } = await import("../src/github.js");
+    const far = String(Math.floor(Date.now() / 1000) + 3600);
+    let n = 0;
+    const flaky: Fetch = async () => {
+      n++;
+      const headers = { get: (k: string) => (k === "x-ratelimit-reset" ? far : k === "x-ratelimit-remaining" ? "4000" : null) };
+      return n === 1 ? { status: 502, headers, json: async () => ({}), text: async () => "{}" } : { status: 200, headers, json: async () => [], text: async () => "[]" };
+    };
+    const t0 = Date.now();
+    await new GitHub("t", "o/r", flaky).issueComments(7);
+    expect(Date.now() - t0).toBeLessThan(3000);
+
+    const soon = String(Math.floor(Date.now() / 1000) + 1);
+    let m = 0;
+    const spent: Fetch = async () => {
+      m++;
+      const headers = { get: (k: string) => (k === "x-ratelimit-reset" ? soon : k === "x-ratelimit-remaining" ? "0" : null) };
+      return m === 1 ? { status: 429, headers, json: async () => ({}), text: async () => "{}" } : { status: 200, headers, json: async () => [], text: async () => "[]" };
+    };
+    expect(await new GitHub("t", "o/r", spent, undefined, 5000).issueComments(7)).toEqual([]);
+    expect(m).toBe(2);
   });
 });

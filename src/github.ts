@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { deflateRawSync, inflateRawSync } from "node:zlib";
 import type { FileChange } from "./diff.js";
 import type { ParsedFile } from "./parse.js";
 import type { ModelFinding } from "./schema.js";
@@ -41,25 +42,53 @@ export const readFingerprints = (bodies: string[]) =>
 
 export const SUMMARY_MARKER = "<!-- mpr:summary -->";
 export const LAST_MARKER = (sha: string) => `<!-- mpr:last=${sha} -->`;
-/** Only the marker on the line right after the summary marker counts, so a file name cannot plant one. */
-export const readLastReviewed = (body: string) => body.match(/^<!-- mpr:summary -->\n<!-- mpr:last=([0-9a-f]{7,40}) -->/)?.[1] ?? null;
 
 /**
- * Files to review again on the next run whatever it changes: those over the
- * file cap, those whose review failed, and those with findings held back from
- * inline comments. Encoded so no path can break out of the comment.
+ * Lists carried from one run to the next, compressed and base64-encoded, so no
+ * path can break out of the comment and a long list stays far below GitHub's
+ * 65,536-character comment limit.
  */
-export const PENDING_MARKER = (paths: string[]) => (paths.length ? `<!-- mpr:pending=${Buffer.from(JSON.stringify(paths)).toString("base64")} -->` : "");
-export function readPending(body: string): string[] {
-  const m = body.match(/^<!-- mpr:summary -->\n(?:<!-- mpr:last=[0-9a-f]{7,40} -->\n)?<!-- mpr:pending=([A-Za-z0-9+/=]+) -->/);
-  if (!m) return [];
+const encodeList = (key: string, items: unknown[]) =>
+  items.length ? `<!-- mpr:${key}=${deflateRawSync(Buffer.from(JSON.stringify(items))).toString("base64")} -->` : "";
+function decodeList<T>(value: string | undefined): T[] {
+  if (!value) return [];
   try {
-    const v = JSON.parse(Buffer.from(m[1]!, "base64").toString("utf8")) as unknown;
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+    const v = JSON.parse(inflateRawSync(Buffer.from(value, "base64")).toString("utf8")) as unknown;
+    return Array.isArray(v) ? (v as T[]) : [];
   } catch {
     return [];
   }
 }
+
+/** Files to review again on the next run: over the file cap, failed, or with findings held back. */
+export const PENDING_MARKER = (paths: string[]) => encodeList("pending", paths);
+/** Earlier findings known to be gone, kept so they stay listed and do not count as standing. */
+export type Gone = { fp: string; path: string; rule: string };
+export const GONE_MARKER = (gone: Gone[]) => encodeList("gone", gone);
+
+/**
+ * The summary's header: the summary marker on the first line, then marker
+ * lines only. Markers are read from the header and nowhere else, so text later
+ * in the summary (a file name, say) cannot plant one.
+ */
+function header(body: string): Map<string, string> {
+  const lines = body.split("\n");
+  const out = new Map<string, string>();
+  if (lines[0] !== SUMMARY_MARKER) return out;
+  for (const line of lines.slice(1)) {
+    const m = line.match(/^<!-- mpr:([a-z]+)=([A-Za-z0-9+/=]+) -->$/);
+    if (!m) break;
+    out.set(m[1]!, m[2]!);
+  }
+  return out;
+}
+export const readLastReviewed = (body: string) => {
+  const v = header(body).get("last");
+  return v && /^[0-9a-f]{7,40}$/.test(v) ? v : null;
+};
+export const readPending = (body: string) => decodeList<unknown>(header(body).get("pending")).filter((x): x is string => typeof x === "string");
+export const readGone = (body: string) =>
+  decodeList<Gone>(header(body).get("gone")).filter((g) => g && typeof g.fp === "string" && typeof g.path === "string" && typeof g.rule === "string");
 
 /** A path as it appears in the summary: shown as code, with nothing that could become markup. */
 export const shownPath = (p: string) => p.replace(/[<>`]/g, "_");
@@ -225,7 +254,15 @@ export class GitHub {
       if (retryable && attempt < 4) {
         const after = Number(header("retry-after"));
         const reset = Number(header("x-ratelimit-reset"));
-        const wait = Number.isFinite(after) && after > 0 ? after * 1000 : Number.isFinite(reset) && reset > 0 ? reset * 1000 - Date.now() : 500 * 2 ** attempt;
+        // The reset time only matters when GitHub says the limit is spent; it is
+        // sent on every response, so using it otherwise would stall a plain 5xx retry.
+        const exhausted = limited && header("x-ratelimit-remaining") === "0";
+        const wait =
+          Number.isFinite(after) && after > 0
+            ? after * 1000
+            : exhausted && Number.isFinite(reset) && reset > 0
+              ? reset * 1000 - Date.now()
+              : 500 * 2 ** attempt;
         await new Promise((res) => setTimeout(res, Math.min(Math.max(wait, 0), this.maxWaitMs)));
         continue;
       }
