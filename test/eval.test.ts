@@ -565,10 +565,10 @@ describe("credential mismatch among several calls, and retried partials", () => 
       await writeFile(join(dir, "expected.json"), JSON.stringify(meta({ kind: "positive", rule: "SW-RETAIN-CYCLE", expected: [EXPECTED] })));
       await mkdir(join(root, "rules"));
       await writeFile(join(root, "rules", "sw-retain-cycle.md"), "# SW-RETAIN-CYCLE\n");
-      let calls = 0;
+      // The first call for A.swift fails, whichever file's call runs first.
+      let aCalls = 0;
       const flaky: Runner = async (_a, stdin) => {
-        calls++;
-        if (calls === 1 && stdin.includes('path="A.swift"')) return { exitCode: null, stdout: "", stderr: "", timedOut: true };
+        if (stdin.includes('path="A.swift"') && ++aCalls === 1) return { exitCode: null, stdout: "", stderr: "", timedOut: true };
         return { exitCode: 0, stdout: result([]), stderr: "", timedOut: false };
       };
       const base = {
