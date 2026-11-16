@@ -460,6 +460,13 @@ describe("posting helpers", () => {
     expect(commentBody(finding({ explanation: "token sk-ant-abcdefghijklmnopq" }) as never, "0".repeat(16))).toContain("[redacted]");
   });
 
+  it("renders its own footer while escaping the model's HTML", () => {
+    const body = commentBody(finding({ explanation: "a <img src=x> here" }) as never, "0".repeat(16));
+    expect(body).toContain("<sub>mobile-pr-reviewer");
+    expect(body).not.toContain("&lt;sub>");
+    expect(body).toContain("&lt;img");
+  });
+
   it("rewrites suggestion fences nested in quotes and lists", () => {
     expect(sanitise("> ```suggestion\n> x")).not.toMatch(/suggestion/);
     expect(sanitise("- ```suggestion\n  x")).not.toMatch(/suggestion/);

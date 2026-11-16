@@ -179,7 +179,7 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     if (typeof bad === "string") return neutral(bad);
     const { cap, maxFiles, maxRunTokens, timeoutMs } = numbers as Record<keyof typeof numbers, number>;
     if (timeoutMs < 1) return neutral("Invalid input: timeout_ms must be at least 1.");
-    const budgetPerCall = Number(input(env, "max_budget_usd_per_call", "1"));
+    const budgetPerCall = Number(input(env, "max_budget_usd_per_call", "10"));
     if (!Number.isFinite(budgetPerCall) || budgetPerCall <= 0) return neutral("Invalid input: max_budget_usd_per_call must be a positive number.");
     // Exactly "true" or "false": a dry run misread as a real one would post comments.
     const dryRunInput = input(env, "dry_run", "false").trim();

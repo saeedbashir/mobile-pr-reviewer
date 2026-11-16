@@ -151,16 +151,10 @@ const SEVERITY_ORDER = { low: 0, medium: 1, high: 2 } as const;
 export const atLeast = (f: ModelFinding, min: keyof typeof SEVERITY_ORDER) => SEVERITY_ORDER[f.severity] >= SEVERITY_ORDER[min];
 
 export function commentBody(f: ModelFinding, fp: string, note?: string): string {
-  const parts = [
-    `**${f.rule_id}** (${f.severity})${note ? ` · ${note}` : ""}`,
-    "",
-    f.explanation,
-    "",
-    `Suggested fix: ${f.suggested_fix}`,
-    "",
-    `<sub>mobile-pr-reviewer · suppress with \`mpr-ignore ${f.rule_id}\` on this line</sub>`,
-  ];
-  return `${redactSecrets(sanitise(parts.join("\n"))).text}\n${FP_MARKER(fp)}`;
+  // Only the model's text is sanitised; the footer is ours, so its HTML must render, not show as "&lt;sub>".
+  const model = [`**${f.rule_id}** (${f.severity})${note ? ` · ${note}` : ""}`, "", f.explanation, "", `Suggested fix: ${f.suggested_fix}`];
+  const footer = `<sub>mobile-pr-reviewer · suppress with \`mpr-ignore ${f.rule_id}\` on this line</sub>`;
+  return `${redactSecrets(sanitise(model.join("\n"))).text}\n\n${footer}\n${FP_MARKER(fp)}`;
 }
 
 // ---------------------------------------------------------------- where it is posted

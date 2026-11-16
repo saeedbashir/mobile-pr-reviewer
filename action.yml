@@ -29,8 +29,11 @@ inputs:
   max_files:
     default: "40"
   max_budget_usd_per_call:
-    description: Passed to the CLI, which only marks a call over budget after the fact; max_run_tokens is the real limit
-    default: "1"
+    description: >-
+      A backstop passed to the CLI, which only marks a call over budget after the fact and prices it on its own basis
+      (observed at several times list price). A call it marks is discarded, so keep this well above a normal call;
+      max_run_tokens is the real limit
+    default: "10"
   max_run_tokens:
     description: Input plus output tokens for the whole review; once spent, no further call starts and the review is marked partial
     default: "1000000"

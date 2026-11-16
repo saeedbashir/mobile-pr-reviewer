@@ -2322,16 +2322,11 @@ function suppressed(f, file2) {
 var SEVERITY_ORDER = { low: 0, medium: 1, high: 2 };
 var atLeast = (f, min) => SEVERITY_ORDER[f.severity] >= SEVERITY_ORDER[min];
 function commentBody(f, fp, note) {
-  const parts = [
-    `**${f.rule_id}** (${f.severity})${note ? ` \xB7 ${note}` : ""}`,
-    "",
-    f.explanation,
-    "",
-    `Suggested fix: ${f.suggested_fix}`,
-    "",
-    `<sub>mobile-pr-reviewer \xB7 suppress with \`mpr-ignore ${f.rule_id}\` on this line</sub>`
-  ];
-  return `${redactSecrets(sanitise(parts.join("\n"))).text}
+  const model = [`**${f.rule_id}** (${f.severity})${note ? ` \xB7 ${note}` : ""}`, "", f.explanation, "", `Suggested fix: ${f.suggested_fix}`];
+  const footer = `<sub>mobile-pr-reviewer \xB7 suppress with \`mpr-ignore ${f.rule_id}\` on this line</sub>`;
+  return `${redactSecrets(sanitise(model.join("\n"))).text}
+
+${footer}
 ${FP_MARKER(fp)}`;
 }
 function rightSideLines(change, lineCount2, context = 3) {
@@ -22941,7 +22936,7 @@ async function runAction(deps) {
     if (typeof bad === "string") return neutral(bad);
     const { cap, maxFiles, maxRunTokens, timeoutMs } = numbers;
     if (timeoutMs < 1) return neutral("Invalid input: timeout_ms must be at least 1.");
-    const budgetPerCall = Number(input2(env, "max_budget_usd_per_call", "1"));
+    const budgetPerCall = Number(input2(env, "max_budget_usd_per_call", "10"));
     if (!Number.isFinite(budgetPerCall) || budgetPerCall <= 0) return neutral("Invalid input: max_budget_usd_per_call must be a positive number.");
     const dryRunInput = input2(env, "dry_run", "false").trim();
     if (dryRunInput !== "true" && dryRunInput !== "false") return neutral(`Invalid input: dry_run "${dryRunInput}" must be true or false.`);
