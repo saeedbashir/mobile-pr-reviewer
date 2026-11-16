@@ -253,3 +253,12 @@ A fourth independent review confirmed most earlier fixes and found the following
 - **Documents.** B0 was run only on the 12 Swift injections; there are four bug classes, not five; the truncation counts are now precise; the plan's sections 1, 3, 4, 5, 7 and 14 are reconciled with decisions 14, 15 and 18.
 
 Tests: 119, all passing without a key.
+
+## 15 and 16 November 2026: the remaining items I could do
+
+- **Decision records.** ADRs 1, 3, 4, 5, 6, 7, 9 and 10 are drafted for the owner to rewrite. ADR 1 carries the measured CLI overhead: a median of 38 ms per call, under 2% of a call.
+- **Yield spike on Bluesky.** 0 findings in 27 recent pull requests. A first attempt failed on a GitHub network reset, so the helper now retries dropped connections.
+- **Purchase codebase.** None suitable found; the network cut off four of the six candidate clones. The purchase rules stay off by default, as plan section 7 prescribes for this case.
+- **Public-code tuning window.** B1 and C3 on Open edX and Bluesky pull requests merged before 1 May 2026: one distinct true finding and no false positives. Network failures left C3 at 18 of 33 Open edX pull requests. See `eval/realworld/tune-window-1.md`.
+  - Cloning the public codebases failed repeatedly (GitHub disconnects mid-transfer), so these runs went through the API spike tooling instead. It gained `--config` and `--before`.
+- **A slip, caught by the staleness test.** A commit went in with the Action bundle stale. The test caught it and the next commit rebuilt the bundle; but the commit command did not stop on the failing test, which is a habit to fix.

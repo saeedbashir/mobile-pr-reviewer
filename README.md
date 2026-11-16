@@ -80,6 +80,10 @@ On 107 commits from five private apps (950 files, some commits truncated), C3 po
 
 It found 24 of 24 bugs injected into real files, with no other findings in them. Those injections are blatant: B0, which has no criteria, found all 12 Swift ones too (it was not run on the React Native ones). The [summary](results/realworld-summary.md) has the details and the caveats: one AI labeller, a tuning window, and very low yield.
 
+## Public code, tuning window
+
+Over 63 public pull requests merged before 1 May 2026 (Open edX iOS and Bluesky), B1 and C3 posted one distinct finding between them. It is a true retain cycle in Open edX, labelled by one AI reviewer, and there were no false positives. See [eval/realworld/tune-window-1.md](eval/realworld/tune-window-1.md). These commits are the tuning window; the published precision will come from a later window, labelled by two people.
+
 ## Prior art
 
 - **Anthropic's managed Code Review** already posts verified findings and takes instructions from a `REVIEW.md`.

@@ -1,0 +1,857 @@
+{
+  "summary": {
+    "repo": "openedx/openedx-app-ios",
+    "at": "merged",
+    "config": "B1",
+    "window": "merged before 2026-05-01 (tuning window)",
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "mode": "subscription",
+    "ran_at": "2026-11-15T07:21:21.801Z",
+    "pull_requests_considered": 33,
+    "reviewed": 29,
+    "failed": 4,
+    "skipped": 0,
+    "truncated": 8,
+    "per_rule": {
+      "SW-RETAIN-CYCLE": {
+        "in_changed_constructs": 3,
+        "pre_existing": 0,
+        "per_pull_request": 0.10344827586206896,
+        "pull_requests_for_20": 194,
+        "pull_requests_for_20_at_least": null
+      },
+      "IAP-TXN-LIFECYCLE": {
+        "in_changed_constructs": 0,
+        "pre_existing": 0,
+        "per_pull_request": 0,
+        "pull_requests_for_20": null,
+        "pull_requests_for_20_at_least": 194
+      },
+      "IAP-UNVERIFIED-UNLOCK": {
+        "in_changed_constructs": 0,
+        "pre_existing": 0,
+        "per_pull_request": 0,
+        "pull_requests_for_20": null,
+        "pull_requests_for_20_at_least": 194
+      },
+      "RN-EFFECT-CLEANUP": {
+        "in_changed_constructs": 0,
+        "pre_existing": 0,
+        "per_pull_request": 0,
+        "pull_requests_for_20": null,
+        "pull_requests_for_20_at_least": 194
+      },
+      "RN-ASYNC-RACE": {
+        "in_changed_constructs": 0,
+        "pre_existing": 0,
+        "per_pull_request": 0,
+        "pull_requests_for_20": null,
+        "pull_requests_for_20_at_least": 194
+      }
+    },
+    "reported_cost_usd_total": 19.648318,
+    "input_tokens_total": 1952916,
+    "caution": "Configuration B0 has no criteria, it reviews a whole pull request in one call with truncation at 40 files or 300,000 characters, and nothing here is labelled. The counts are a rough, lower-sensitivity estimate of how often the model flags these classes; they are neither an upper nor a lower bound on true findings. Reported cost uses the CLI's estimate, whose cost basis may be unknown for this model."
+  },
+  "pull_requests": [
+    {
+      "number": 654,
+      "sha": "b4d4685b502c466ff32107b2c4700999d9866310",
+      "files_reviewed": 1,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.056995000000000004,
+      "duration_ms": 2805,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 53,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 5566,
+            "cacheCreation1hInputTokens": 5566,
+            "costUSD": 0.056995000000000004,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 653,
+      "sha": "33864c5f534092e7abe90d9804af17bef5f8e8e8",
+      "files_reviewed": 40,
+      "files_skipped": 96,
+      "truncated": true,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 1.126361,
+      "duration_ms": 18080,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 1431,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 109019,
+            "cacheCreation1hInputTokens": 109019,
+            "costUSD": 1.126361,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 652,
+      "sha": "758d2165aaf7e5b094f59ad497fc99b89f95eba9",
+      "files_reviewed": 40,
+      "files_skipped": 39,
+      "truncated": true,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 1.2089509999999999,
+      "duration_ms": 8479,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 349,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 119983,
+            "cacheCreation1hInputTokens": 119983,
+            "costUSD": 1.2089509999999999,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 651,
+      "sha": "2cd06ec1d04590f3b1dc61cd3326604b6765b89f",
+      "files_reviewed": 23,
+      "files_skipped": 21,
+      "truncated": true,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 1.2186359999999998,
+      "duration_ms": 13560,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 1046,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 119209,
+            "cacheCreation1hInputTokens": 119209,
+            "costUSD": 1.2186359999999998,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 649,
+      "sha": "16db82b797dbcfa448112d60b3304b2920d33ab2",
+      "files_reviewed": 6,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.653386,
+      "duration_ms": 5510,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 448,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 64179,
+            "cacheCreation1hInputTokens": 64179,
+            "costUSD": 0.653386,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 648,
+      "sha": "bee8fca6cb944cd4b64591c94c81316e5b5cb32a",
+      "files_reviewed": 1,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.035701,
+      "duration_ms": 2099,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 53,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 3398,
+            "cacheCreation1hInputTokens": 3398,
+            "costUSD": 0.035701,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 646,
+      "sha": "f8001a84594c419c717931a87d8056b4decbf48c",
+      "error": "Error: gh api repos/openedx/openedx-app-ios/compare/f45571eb786b01108d5279c89ccf3847fb48fa9b...f8001a84594c419c717931a87d8056b4decbf48c: Get \"https://api.github.com/repos/openedx/openedx-app-ios/compare/f45571eb786b01108d5279c89ccf3847fb48fa9b...f8001a84594c419c717931a87d8056b4decbf48c\": net/http: T"
+    },
+    {
+      "number": 645,
+      "sha": "8c1e3c7bfa86ab9298d2cb90bb744461b318cb74",
+      "files_reviewed": 18,
+      "files_skipped": 4,
+      "truncated": true,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 1.273536,
+      "duration_ms": 11379,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 462,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 126159,
+            "cacheCreation1hInputTokens": 126159,
+            "costUSD": 1.273536,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 639,
+      "sha": "6a2f38c6720699ecafb917bdb77748f4d6b5e673",
+      "files_reviewed": 10,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.5115409999999999,
+      "duration_ms": 4202,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 53,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 50982,
+            "cacheCreation1hInputTokens": 50982,
+            "costUSD": 0.5115409999999999,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 638,
+      "sha": "ad136d27c7d8caaa1f5b7cb80b892e251a67e58f",
+      "files_reviewed": 22,
+      "files_skipped": 18,
+      "truncated": true,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 1.3162260000000001,
+      "duration_ms": 7273,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 408,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 130563,
+            "cacheCreation1hInputTokens": 130563,
+            "costUSD": 1.3162260000000001,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 635,
+      "sha": "b071b24dd115dc3c465b2e369aceb10af8e947f9",
+      "files_reviewed": 1,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.045690999999999996,
+      "duration_ms": 2385,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 53,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 4397,
+            "cacheCreation1hInputTokens": 4397,
+            "costUSD": 0.045690999999999996,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 630,
+      "sha": "0ad29d76e14b5b811d291f266c398e66ca3816b2",
+      "files_reviewed": 31,
+      "files_skipped": 20,
+      "truncated": true,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 1.3073709999999998,
+      "duration_ms": 9821,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 451,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 129570,
+            "cacheCreation1hInputTokens": 129570,
+            "costUSD": 1.3073709999999998,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 626,
+      "sha": "eef29c01d1a79dde33eef6fd1e2e3af70b9e394e",
+      "files_reviewed": 22,
+      "files_skipped": 4,
+      "truncated": true,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 1.2915510000000001,
+      "duration_ms": 12132,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 699,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 127368,
+            "cacheCreation1hInputTokens": 127368,
+            "costUSD": 1.2915510000000001,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 588,
+      "sha": "00f555250254e986731ddf5ab8198989804b4fb9",
+      "files_reviewed": 1,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.043521,
+      "duration_ms": 1821,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 53,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 4180,
+            "cacheCreation1hInputTokens": 4180,
+            "costUSD": 0.043521,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 584,
+      "sha": "86bdc26d267b0459cee4cc67e5ec421eb9312c59",
+      "files_reviewed": 21,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.6651560000000001,
+      "duration_ms": 10157,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 286,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 65761,
+            "cacheCreation1hInputTokens": 65761,
+            "costUSD": 0.6651560000000001,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 583,
+      "sha": "cac184409a4c8a9b80c477e0e536724877cc4a23",
+      "files_reviewed": 13,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 1.025331,
+      "duration_ms": 6182,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 161,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 102091,
+            "cacheCreation1hInputTokens": 102091,
+            "costUSD": 1.025331,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 582,
+      "sha": "83841c96e67a88c2c4f1e91a42d48266a055a83f",
+      "files_reviewed": 35,
+      "files_skipped": 38,
+      "truncated": true,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 1.296126,
+      "duration_ms": 8139,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 444,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 128463,
+            "cacheCreation1hInputTokens": 128463,
+            "costUSD": 1.296126,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 580,
+      "sha": "f3344288882e587dfe56cd719f22107b1a53b72d",
+      "files_reviewed": 1,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.063841,
+      "duration_ms": 2394,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 53,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 6212,
+            "cacheCreation1hInputTokens": 6212,
+            "costUSD": 0.063841,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 579,
+      "sha": "3bc2cfe756e02b7b6a556368ba3d62659da71326",
+      "files_reviewed": 2,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.129971,
+      "duration_ms": 3138,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 53,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 12825,
+            "cacheCreation1hInputTokens": 12825,
+            "costUSD": 0.129971,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 577,
+      "sha": "cd41e3b89a3699c0369ee10340a8e7c95ef8f375",
+      "error": "Error: gh api repos/openedx/openedx-app-ios/compare/40d70a59e12b195d2a760cb391343901755e3943...cd41e3b89a3699c0369ee10340a8e7c95ef8f375: read tcp 192.168.0.45:53082->20.207.73.85:443: read: connection reset by peer\n"
+    },
+    {
+      "number": 575,
+      "sha": "2621b91cd49b5e834077483d259bddfb9b2fe735",
+      "files_reviewed": 7,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.213676,
+      "duration_ms": 5982,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 422,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 20273,
+            "cacheCreation1hInputTokens": 20273,
+            "costUSD": 0.213676,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 573,
+      "sha": "7d62c69d700a94f62a71e21e0caa8fbff5e255c8",
+      "files_reviewed": 17,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 1.0545959999999999,
+      "duration_ms": 8570,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 668,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 103750,
+            "cacheCreation1hInputTokens": 103750,
+            "costUSD": 1.0545959999999999,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 570,
+      "sha": "dd94f44a79437ede3c49a98b7834e4b6c0ca1ee0",
+      "files_reviewed": 5,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.260286,
+      "duration_ms": 4300,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 302,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 25234,
+            "cacheCreation1hInputTokens": 25234,
+            "costUSD": 0.260286,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 566,
+      "sha": "0a267b525923faa05df4a39e5da86f7d9817ff09",
+      "error": "Error: gh api repos/openedx/openedx-app-ios/compare/ca40c1e3d0e05b3012d6ebcf5223e0f88cf0cf33...0a267b525923faa05df4a39e5da86f7d9817ff09: read tcp 192.168.0.45:53187->20.207.73.85:443: read: connection reset by peer\n"
+    },
+    {
+      "number": 562,
+      "sha": "67af055e1cb7656dfaa1de938d0de5aaacf3544c",
+      "error": "Error: gh api repos/openedx/openedx-app-ios/compare/99f0dea6e69cee3a13b6ce1a262433ecdd207b53...67af055e1cb7656dfaa1de938d0de5aaacf3544c: read tcp 192.168.0.45:53204->20.207.73.85:443: read: connection reset by peer\n"
+    },
+    {
+      "number": 561,
+      "sha": "53efea10029f88f83dfcd9c4fee7bec0310de6c3",
+      "files_reviewed": 3,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.247051,
+      "duration_ms": 2492,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 53,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 24533,
+            "cacheCreation1hInputTokens": 24533,
+            "costUSD": 0.247051,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 560,
+      "sha": "48c874793f7e9ad79853c32bd85e053cccb8e124",
+      "files_reviewed": 4,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [
+        {
+          "rule": "SW-RETAIN-CYCLE",
+          "file": "OpenEdX/View/MainScreenViewModel.swift",
+          "line_start": 65,
+          "line_end": 72,
+          "pattern": "combine-sink-strong-self-stored-in-cancellables"
+        }
+      ],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.332196,
+      "duration_ms": 7580,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 740,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 31330,
+            "cacheCreation1hInputTokens": 31330,
+            "costUSD": 0.332196,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 558,
+      "sha": "bc68e645e68678a042c6114bcfb6fbe644443793",
+      "files_reviewed": 13,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [
+        {
+          "rule": "SW-RETAIN-CYCLE",
+          "file": "OpenEdX/View/MainScreenViewModel.swift",
+          "line_start": 64,
+          "line_end": 71,
+          "pattern": "combine-sink-strong-self-stored-in-cancellables"
+        }
+      ],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.5418160000000001,
+      "duration_ms": 7931,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 732,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 52312,
+            "cacheCreation1hInputTokens": 52312,
+            "costUSD": 0.5418160000000001,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 557,
+      "sha": "a32c3db161199e690761c6b23137fc9924173dd6",
+      "files_reviewed": 22,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 1.0436509999999999,
+      "duration_ms": 11389,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 1047,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 101708,
+            "cacheCreation1hInputTokens": 101708,
+            "costUSD": 1.0436509999999999,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 556,
+      "sha": "af2e2dfebc78bbafa8f54ee2a03f208abc7c0256",
+      "files_reviewed": 29,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 1.2516909999999999,
+      "duration_ms": 12409,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 879,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 122932,
+            "cacheCreation1hInputTokens": 122932,
+            "costUSD": 1.2516909999999999,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 554,
+      "sha": "3b2716096d28e10ff8475c8306410eafcf4881aa",
+      "files_reviewed": 16,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.7257359999999999,
+      "duration_ms": 6646,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 530,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 71209,
+            "cacheCreation1hInputTokens": 71209,
+            "costUSD": 0.7257359999999999,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 553,
+      "sha": "e8a629d1a740af1871ec0e151f266a51bcae2b0f",
+      "files_reviewed": 1,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.031581,
+      "duration_ms": 2339,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 53,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 2986,
+            "cacheCreation1hInputTokens": 2986,
+            "costUSD": 0.031581,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    },
+    {
+      "number": 552,
+      "sha": "f6dd4e02d3fc8dadd2a932759e944c73c31d3300",
+      "files_reviewed": 10,
+      "files_skipped": 0,
+      "truncated": false,
+      "ok": true,
+      "findings_in_changed_constructs": [
+        {
+          "rule": "SW-RETAIN-CYCLE",
+          "file": "OpenEdX/View/MainScreenViewModel.swift",
+          "line_start": 65,
+          "line_end": 72,
+          "pattern": "combine-sink-strong-self-stored-in-cancellables"
+        }
+      ],
+      "findings_pre_existing": [],
+      "dropped_by_grounding": 0,
+      "cost_usd_reported": 0.6761459999999999,
+      "duration_ms": 14290,
+      "tokens": [
+        {
+          "claude-sonnet-5-5": {
+            "inputTokens": 2,
+            "outputTokens": 1010,
+            "cacheReadInputTokens": 772,
+            "cacheCreationInputTokens": 65050,
+            "cacheCreation1hInputTokens": 65050,
+            "costUSD": 0.6761459999999999,
+            "costBasis": "unknown"
+          }
+        }
+      ]
+    }
+  ]
+}

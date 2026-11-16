@@ -1,0 +1,596 @@
+{
+  "summary": {
+    "repo": "bluesky-social/social-app",
+    "language": "tsx",
+    "fetched_at": "2026-11-16T03:26:46.673Z",
+    "pull_requests": 30,
+    "span": {
+      "newest_created": "2026-04-29T13:59:15Z",
+      "oldest_created": "2026-04-22T07:21:13Z"
+    },
+    "opening_commit": {
+      "by_force_push_before": 3,
+      "by_commit_dates": 26,
+      "unrecoverable": 1,
+      "recovered_and_fetchable": 29,
+      "differs_from_merged_head": 12
+    },
+    "note": "Commit dates can be set by authors; a recovered opening commit is a best estimate. GH Archive was not checked."
+  },
+  "prs": [
+    {
+      "number": 10393,
+      "created_at": "2026-04-29T13:59:15Z",
+      "merged_at": "2026-04-29T14:19:23Z",
+      "merged_head": "9b67a5c392017b7f94df023706f2380aac00225f",
+      "base_ref": "b97cd413e3d33eaf0b5e052be37b511beef8664e",
+      "files_total": 1,
+      "source_files": [
+        "src/screens/Profile/Sections/Feed.tsx"
+      ],
+      "opening_commit": "9b67a5c392017b7f94df023706f2380aac00225f",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10386,
+      "created_at": "2026-04-28T16:35:02Z",
+      "merged_at": "2026-04-29T15:49:47Z",
+      "merged_head": "5fc032bc491e50f73c94fad2e912aa09df025cec",
+      "base_ref": "8bfce09628e7ec46bd3c03501cb33312e1d7f13a",
+      "files_total": 4,
+      "source_files": [
+        "src/components/dms/AddMembersFlow.tsx",
+        "src/screens/Messages/ConversationSettings/AddMembersLink.tsx",
+        "src/screens/Messages/ConversationSettings/index.tsx",
+        "src/screens/Messages/components/MessagesListInfoPanel.tsx"
+      ],
+      "opening_commit": "5fc032bc491e50f73c94fad2e912aa09df025cec",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10381,
+      "created_at": "2026-04-27T17:41:54Z",
+      "merged_at": "2026-04-28T13:22:49Z",
+      "merged_head": "b574ac23c2804122d12cde1216fb8784fa30f260",
+      "base_ref": "46b8a5819b446c5d837aecd3f4f4bc89a9d356ab",
+      "files_total": 1,
+      "source_files": [
+        "src/components/Autocomplete/useAutocomplete/index.ts"
+      ],
+      "opening_commit": "b574ac23c2804122d12cde1216fb8784fa30f260",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10369,
+      "created_at": "2026-04-24T20:34:53Z",
+      "merged_at": "2026-04-24T20:59:07Z",
+      "merged_head": "806e602639036abbebf51943102255595e3bdb75",
+      "base_ref": "7eec65ac7873c4e7cb7bd43de0bc8b078f0e78f5",
+      "files_total": 1,
+      "source_files": [
+        "src/components/AvatarBubbles.tsx"
+      ],
+      "opening_commit": "806e602639036abbebf51943102255595e3bdb75",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10368,
+      "created_at": "2026-04-24T19:37:27Z",
+      "merged_at": "2026-04-24T19:45:23Z",
+      "merged_head": "16a9fcbfc1b0235e99b92a5fa37eeb9a2de2bab0",
+      "base_ref": "cdb8d4bfb876ce679ba1b38f17c9820124d05982",
+      "files_total": 1,
+      "source_files": [
+        "src/screens/Messages/Conversation.tsx"
+      ],
+      "opening_commit": "16a9fcbfc1b0235e99b92a5fa37eeb9a2de2bab0",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10367,
+      "created_at": "2026-04-24T18:30:13Z",
+      "merged_at": "2026-04-24T18:30:20Z",
+      "merged_head": "f05af55bc34220582b4be33ceef773b7dd0d2d16",
+      "base_ref": "6171fe4759c2f6f923eed6cc8f957a1bf287059d",
+      "files_total": 1,
+      "source_files": [
+        "src/components/AvatarBubbles.tsx"
+      ],
+      "opening_commit": "f05af55bc34220582b4be33ceef773b7dd0d2d16",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10366,
+      "created_at": "2026-04-24T17:14:54Z",
+      "merged_at": "2026-04-24T18:12:04Z",
+      "merged_head": "8b34e97773db1399c120a775b1b9f2d2acbba6cd",
+      "base_ref": "654bc13ced0a2db3e68fb9bfe42cae25e9e88f0d",
+      "files_total": 6,
+      "source_files": [
+        "src/components/dms/AddMembersFlow.tsx",
+        "src/screens/Messages/ConversationSettings/AddMembersLink.tsx",
+        "src/screens/Messages/components/MessagesListInfoPanel.tsx",
+        "src/state/queries/messages/add-group-members.ts",
+        "src/state/queries/messages/list-convo-members.ts",
+        "src/state/queries/messages/remove-from-group.ts"
+      ],
+      "opening_commit": "ae7e0979c4a905a84c39fa03b8291cc6f395961e",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10365,
+      "created_at": "2026-04-24T17:02:21Z",
+      "merged_at": "2026-04-24T17:15:22Z",
+      "merged_head": "4d5a2b6899d54e289f63c2a44e89ac8515c4f459",
+      "base_ref": "f3ddb50c50aa09b0b22ec0d321e3dbda894ffb3a",
+      "files_total": 2,
+      "source_files": [
+        "src/state/messages/convo/agent.ts",
+        "src/state/messages/convo/index.tsx"
+      ],
+      "opening_commit": "4d5a2b6899d54e289f63c2a44e89ac8515c4f459",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10363,
+      "created_at": "2026-04-24T16:47:04Z",
+      "merged_at": "2026-04-24T16:50:35Z",
+      "merged_head": "84dd54d45cb757873fb2f823351c2097b0949aa7",
+      "base_ref": "eb381a3f16ff8e83e665c5fe6c622db996186a66",
+      "files_total": 1,
+      "source_files": [
+        "src/screens/Messages/components/MessagesListInfoPanel.tsx"
+      ],
+      "opening_commit": "8ec33b1e11eba52edf80d133456d9a8962f82f75",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10362,
+      "created_at": "2026-04-24T16:34:49Z",
+      "merged_at": "2026-04-24T17:17:45Z",
+      "merged_head": "b204c3934473efd2fc35fa2bdc05d7b9e57d643c",
+      "base_ref": "987b7fd96256b52711b748778460ee4b980515e2",
+      "files_total": 1,
+      "source_files": [
+        "src/components/AvatarBubbles.tsx"
+      ],
+      "opening_commit": "df90425ee7d059a4d10002d268f0b11ec626a267",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10361,
+      "created_at": "2026-04-24T16:27:07Z",
+      "merged_at": "2026-04-24T17:05:16Z",
+      "merged_head": "8e76aff49f19db81ffc162dcec88533f38e2da6a",
+      "base_ref": "eb381a3f16ff8e83e665c5fe6c622db996186a66",
+      "files_total": 3,
+      "source_files": [
+        "src/components/AvatarBubbles.tsx",
+        "src/components/dialogs/SearchablePeopleList.tsx",
+        "src/components/dms/MessagesListHeader.tsx"
+      ],
+      "opening_commit": "ec07b96c41f92ad863781e5f706dce74e148d2f8",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10360,
+      "created_at": "2026-04-24T15:59:56Z",
+      "merged_at": "2026-04-24T18:38:51Z",
+      "merged_head": "39e5193bd59efdeb910d375bc66903dc98f3440b",
+      "base_ref": "e8327913676c11ce779b2eeec623b5baf93f78c4",
+      "files_total": 63,
+      "source_files": [
+        "app.config.js",
+        "src/analytics/metrics/types.ts",
+        "src/components/AvatarBubbles.tsx",
+        "src/components/Button.tsx",
+        "src/components/ProfileCard.tsx",
+        "src/components/dialogs/SearchablePeopleList.tsx",
+        "src/components/dms/ActionsWrapper.tsx",
+        "src/components/dms/AddMembersFlow.tsx",
+        "src/components/dms/DateDivider.tsx",
+        "src/components/dms/MessageContextMenu.tsx",
+        "src/components/dms/MessageItem.tsx",
+        "src/components/dms/MessagesListHeader.tsx",
+        "src/components/dms/ReactionsDialog.tsx",
+        "src/components/dms/getSystemMessageInfo.ts",
+        "src/components/dms/util.ts",
+        "src/components/forms/Toggle/index.tsx",
+        "src/components/icons/EditBig.tsx",
+        "src/components/icons/Lock.tsx",
+        "src/components/icons/SquareBehindSquare4.tsx",
+        "src/lib/hooks/useNotificationHandler.ts",
+        "src/screens/Messages/ConversationSettings.tsx",
+        "src/screens/Messages/ConversationSettings/AddMembersLink.tsx",
+        "src/screens/Messages/ConversationSettings/Member.tsx",
+        "src/screens/Messages/ConversationSettings/MemberMenu.tsx",
+        "src/screens/Messages/ConversationSettings/MembersAndRequests.tsx",
+        "src/screens/Messages/ConversationSettings/StatusBadge.tsx",
+        "src/screens/Messages/ConversationSettings/SubtleHoverWrapper.tsx",
+        "src/screens/Messages/ConversationSettings/constants.ts",
+        "src/screens/Messages/ConversationSettings/index.tsx",
+        "src/screens/Messages/ConversationSettings/prompts.tsx",
+        "src/screens/Messages/components/ChatListItem.tsx",
+        "src/screens/Messages/components/ChatStatusInfo.tsx",
+        "src/screens/Messages/components/CopyTextButton.tsx",
+        "src/screens/Messages/components/EditTextButton.tsx",
+        "src/screens/Messages/components/InviteLinkDialog.tsx",
+        "src/screens/Messages/components/MessagesList.tsx",
+        "src/screens/Messages/components/MessagesListInfoPanel.tsx",
+        "src/state/cache/profile-shadow.ts",
+        "src/state/messages/convo/agent.ts",
+        "src/state/messages/convo/index.tsx",
+        "src/state/messages/convo/types.ts",
+        "src/state/queries/messages/add-group-members.ts",
+        "src/state/queries/messages/conversation.ts",
+        "src/state/queries/messages/create-join-link.ts",
+        "src/state/queries/messages/disable-join-link.ts",
+        "src/state/queries/messages/edit-group-chat-name.ts",
+        "src/state/queries/messages/edit-join-link.ts",
+        "src/state/queries/messages/enable-join-link.ts",
+        "src/state/queries/messages/get-convo-availability.ts",
+        "src/state/queries/messages/leave-conversation.ts",
+        "src/state/queries/messages/list-conversations.tsx",
+        "src/state/queries/messages/list-convo-members.ts",
+        "src/state/queries/messages/lock-conversation.ts",
+        "src/state/queries/messages/mute-conversation.ts",
+        "src/state/queries/messages/remove-from-group.ts",
+        "src/state/queries/messages/utils/convo-cache.ts"
+      ],
+      "opening_commit": "4d78c8cb70c37d83e83751789f450ad960f94f3f",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10359,
+      "created_at": "2026-04-24T13:33:16Z",
+      "merged_at": "2026-04-24T13:48:58Z",
+      "merged_head": "32b9feae4e3216756b0e6fad5fbe1d90e6d7112a",
+      "base_ref": "deb3f26d3eb28bbe964d5d4b8c1b59d7e0ca41ba",
+      "files_total": 2,
+      "source_files": [
+        "src/components/Prompt.tsx",
+        "src/screens/Messages/Conversation.tsx"
+      ],
+      "opening_commit": "32b9feae4e3216756b0e6fad5fbe1d90e6d7112a",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10358,
+      "created_at": "2026-04-24T13:09:12Z",
+      "merged_at": "2026-04-24T13:47:10Z",
+      "merged_head": "9cdfcd207bc0a543abe6270c04bb8e96f0e5340f",
+      "base_ref": "263474a0b92c29792fab0ade01c8306631c63967",
+      "files_total": 1,
+      "source_files": [
+        "src/state/messages/convo/agent.ts"
+      ],
+      "opening_commit": "9cdfcd207bc0a543abe6270c04bb8e96f0e5340f",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10357,
+      "created_at": "2026-04-24T12:59:17Z",
+      "merged_at": "2026-04-24T13:21:59Z",
+      "merged_head": "15396531ecb5f4d95455d60cb3c61fa5eb264509",
+      "base_ref": "263474a0b92c29792fab0ade01c8306631c63967",
+      "files_total": 6,
+      "source_files": [
+        "src/screens/Messages/ConversationSettings/Member.tsx",
+        "src/screens/Messages/ConversationSettings/index.tsx",
+        "src/state/cache/profile-shadow.ts",
+        "src/state/queries/messages/conversation.ts",
+        "src/state/queries/messages/list-conversations.tsx",
+        "src/state/queries/messages/list-convo-members.ts"
+      ],
+      "opening_commit": "dc87c20a6e31092587c7aea60a68ee1f20a2d742",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10355,
+      "created_at": "2026-04-24T08:45:22Z",
+      "merged_at": "2026-04-24T10:50:08Z",
+      "merged_head": "5b4629636e2a46b40932239b472d76643e3b472b",
+      "base_ref": "a90bb66d67db47e61f015c6204f9b5fd42e43efd",
+      "files_total": 1,
+      "source_files": [
+        "src/screens/Messages/components/MessageInput.tsx"
+      ],
+      "opening_commit": "5b4629636e2a46b40932239b472d76643e3b472b",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10354,
+      "created_at": "2026-04-24T08:36:34Z",
+      "merged_at": "2026-04-24T11:55:04Z",
+      "merged_head": "7e4145404ba1e7cb336334b8d093627689109d9b",
+      "base_ref": "2215e4461f6d8122cd3282f5e90643a2017f3ccd",
+      "files_total": 11,
+      "source_files": [
+        "src/components/dms/ActionsWrapper.tsx",
+        "src/components/dms/DateDivider.tsx",
+        "src/components/dms/MessageContextMenu.tsx",
+        "src/components/dms/MessageItem.tsx",
+        "src/components/dms/ReactionsDialog.tsx",
+        "src/components/dms/getSystemMessageInfo.ts",
+        "src/screens/Messages/components/ChatListItem.tsx",
+        "src/screens/Messages/components/MessagesList.tsx",
+        "src/state/messages/convo/agent.ts",
+        "src/state/messages/convo/types.ts"
+      ],
+      "opening_commit": "d15c8f31fade92b2877ef90d89d251163d61b9f6",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10353,
+      "created_at": "2026-04-24T08:05:40Z",
+      "merged_at": "2026-04-24T11:42:10Z",
+      "merged_head": "f513946bf5565993f93d13e2ad43eaa9970a47c3",
+      "base_ref": "34cffc1c71331d404b0681bef2c47f34c5bd9f2c",
+      "files_total": 3,
+      "source_files": [
+        "src/screens/Messages/components/ChatStatusInfo.tsx",
+        "src/state/messages/convo/agent.ts",
+        "src/state/messages/convo/types.ts"
+      ],
+      "opening_commit": "6448db9713a67b416cbf29aebcb77257b4aa5a80",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10352,
+      "created_at": "2026-04-24T07:49:50Z",
+      "merged_at": "2026-04-24T11:39:45Z",
+      "merged_head": "ee88dbcad20116d2a63e345d1a74aa8dd663a5e5",
+      "base_ref": "877d5b0d9c6c5b02c07ff1480ec1f933b8f4aff0",
+      "files_total": 9,
+      "source_files": [
+        "src/components/dms/MessageContextMenu.tsx",
+        "src/components/dms/util.ts",
+        "src/screens/Messages/ConversationSettings/index.tsx",
+        "src/screens/Messages/components/ChatStatusInfo.tsx",
+        "src/screens/Messages/components/MessagesList.tsx",
+        "src/screens/Messages/components/MessagesListInfoPanel.tsx",
+        "src/state/messages/convo/agent.ts",
+        "src/state/messages/convo/index.tsx",
+        "src/state/messages/convo/types.ts"
+      ],
+      "opening_commit": "ee88dbcad20116d2a63e345d1a74aa8dd663a5e5",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10349,
+      "created_at": "2026-04-23T23:28:00Z",
+      "merged_at": "2026-04-24T14:22:31Z",
+      "merged_head": "23bf95011c4e714fab9bb08c03bf7f660c7a110d",
+      "base_ref": "8e71cefbbc274636655a63226e0ddf078b862961",
+      "files_total": 10,
+      "source_files": [
+        "src/components/dms/MessagesListHeader.tsx",
+        "src/components/icons/Lock.tsx",
+        "src/screens/Messages/ConversationSettings/AddMembersLink.tsx",
+        "src/screens/Messages/ConversationSettings/Member.tsx",
+        "src/screens/Messages/ConversationSettings/index.tsx",
+        "src/screens/Messages/components/MessagesListInfoPanel.tsx",
+        "src/state/messages/convo/agent.ts",
+        "src/state/messages/convo/index.tsx",
+        "src/state/queries/messages/lock-conversation.ts"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10347,
+      "created_at": "2026-04-23T21:54:37Z",
+      "merged_at": "2026-04-23T22:49:45Z",
+      "merged_head": "b83712f3fadd2676850ac837e7f6186519266225",
+      "base_ref": "654de6bbb6c3931dc57cc02eb760c7127bd27f65",
+      "files_total": 10,
+      "source_files": [
+        "src/screens/Messages/ConversationSettings.tsx",
+        "src/screens/Messages/ConversationSettings/AddMembersLink.tsx",
+        "src/screens/Messages/ConversationSettings/Member.tsx",
+        "src/screens/Messages/ConversationSettings/MemberMenu.tsx",
+        "src/screens/Messages/ConversationSettings/MembersAndRequests.tsx",
+        "src/screens/Messages/ConversationSettings/StatusBadge.tsx",
+        "src/screens/Messages/ConversationSettings/SubtleHoverWrapper.tsx",
+        "src/screens/Messages/ConversationSettings/constants.ts",
+        "src/screens/Messages/ConversationSettings/index.tsx",
+        "src/screens/Messages/ConversationSettings/prompts.tsx"
+      ],
+      "opening_commit": "f766026d8bbe0cae6059c32e2e3080f38489ed84",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10346,
+      "created_at": "2026-04-23T19:36:37Z",
+      "merged_at": "2026-04-23T20:04:56Z",
+      "merged_head": "7bdb3b31bb2d34786df3e19a77b7f517d642a32b",
+      "base_ref": "071baf0324a096d35e8df58e973e4cafe7b5a3c5",
+      "files_total": 3,
+      "source_files": [
+        "src/components/dms/AddMembersFlow.tsx",
+        "src/screens/Messages/ConversationSettings.tsx",
+        "src/screens/Messages/components/MessagesListInfoPanel.tsx"
+      ],
+      "opening_commit": "7bdb3b31bb2d34786df3e19a77b7f517d642a32b",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10344,
+      "created_at": "2026-04-23T18:25:50Z",
+      "merged_at": "2026-04-23T19:09:43Z",
+      "merged_head": "ab8f0564a7e93328d45145e3c7fcb3e6f1c74793",
+      "base_ref": "7b490d8bcdac2ddc5575e0a5d575417722e42989",
+      "files_total": 5,
+      "source_files": [
+        "src/screens/Messages/ConversationSettings.tsx",
+        "src/screens/Messages/components/MessagesListInfoPanel.tsx",
+        "src/state/messages/convo/agent.ts",
+        "src/state/messages/convo/index.tsx",
+        "src/state/queries/messages/add-group-members.ts"
+      ],
+      "opening_commit": "ab8f0564a7e93328d45145e3c7fcb3e6f1c74793",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10343,
+      "created_at": "2026-04-23T16:29:59Z",
+      "merged_at": "2026-04-23T18:36:41Z",
+      "merged_head": "da5902cd0631f14afba74f579d707f95f9dad724",
+      "base_ref": "46d0b4280a2158aa9ff40459c73f2fff4cc0748f",
+      "files_total": 2,
+      "source_files": [
+        "src/screens/Messages/ConversationSettings.tsx",
+        "src/screens/Messages/components/MessagesListInfoPanel.tsx"
+      ],
+      "opening_commit": "84f1fea513b5df62a739ae7b73db3e810ec13dcb",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10340,
+      "created_at": "2026-04-23T12:21:21Z",
+      "merged_at": "2026-04-23T17:42:06Z",
+      "merged_head": "4de48dd2b43c27312680e9375febe35f8958e714",
+      "base_ref": "bf371d7ecc7c785c8076b7b3aebf000bdbc67aed",
+      "files_total": 4,
+      "source_files": [
+        "src/lib/hooks/useViewportZoomLock.ts",
+        "src/screens/Messages/Conversation.tsx"
+      ],
+      "opening_commit": "c103f3a008aa8d289c9e0a14f0782deb9257823e",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10338,
+      "created_at": "2026-04-22T23:04:26Z",
+      "merged_at": "2026-04-23T16:30:51Z",
+      "merged_head": "554112484b635746193761234dd605c5bc5b4a67",
+      "base_ref": "9ba11baab7bb79800a6162bbcc49f74c2b4c7fea",
+      "files_total": 1,
+      "source_files": [
+        "src/components/dms/MessageItem.tsx"
+      ],
+      "opening_commit": "554112484b635746193761234dd605c5bc5b4a67",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10334,
+      "created_at": "2026-04-22T17:49:57Z",
+      "merged_at": "2026-04-22T19:31:09Z",
+      "merged_head": "eaff3a5e28e17eefba371ed847760b2dfa1030c0",
+      "base_ref": "38c8adcc27e92d06c1fe24c1c9532291bee4c6c8",
+      "files_total": 3,
+      "source_files": [
+        "src/components/dms/DateDivider.tsx",
+        "src/components/dms/MessageItem.tsx",
+        "src/components/dms/SystemMessageItem.tsx"
+      ],
+      "opening_commit": "eaff3a5e28e17eefba371ed847760b2dfa1030c0",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10333,
+      "created_at": "2026-04-22T17:40:28Z",
+      "merged_at": "2026-04-22T19:31:39Z",
+      "merged_head": "4560c5ddfb8df8a23053d14df68cb8a34cd01abc",
+      "base_ref": "38c8adcc27e92d06c1fe24c1c9532291bee4c6c8",
+      "files_total": 2,
+      "source_files": [
+        "src/screens/Messages/ConversationSettings.tsx",
+        "src/state/queries/messages/list-join-requests.ts"
+      ],
+      "opening_commit": "4560c5ddfb8df8a23053d14df68cb8a34cd01abc",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10332,
+      "created_at": "2026-04-22T17:04:54Z",
+      "merged_at": "2026-04-22T17:18:01Z",
+      "merged_head": "179e4232f30ee6ae9e340b88059b20ef9f3e0b18",
+      "base_ref": "dcc06a90a074320dc6cd8e5fcd7a8e92c51f82d0",
+      "files_total": 4,
+      "source_files": [
+        "src/components/AvatarBubbles.tsx",
+        "src/components/dms/MessageItem.tsx",
+        "src/screens/Messages/ConversationSettings.tsx",
+        "src/screens/Messages/components/MessageListError.tsx"
+      ],
+      "opening_commit": "179e4232f30ee6ae9e340b88059b20ef9f3e0b18",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10326,
+      "created_at": "2026-04-22T07:21:13Z",
+      "merged_at": "2026-04-23T22:21:40Z",
+      "merged_head": "c2542744b185a78ec4d81992bc27c2ac683f84f3",
+      "base_ref": "654de6bbb6c3931dc57cc02eb760c7127bd27f65",
+      "files_total": 5,
+      "source_files": [
+        "app.config.js",
+        "src/lib/hooks/useNotificationHandler.ts"
+      ],
+      "opening_commit": "c17d1bcc0527cb780ee0ed88627cde164469d718",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    }
+  ]
+}
