@@ -11,7 +11,7 @@ An object keeps something that strongly captures the object itself, so neither i
 3. A method reference passed where a stored closure is expected, such as `.sink(receiveValue: self.handle)`. It captures `self` strongly with no closure in sight.
 4. A block-based `NotificationCenter` observer whose closure uses `self` strongly. NotificationCenter holds the block until the observer is removed, so it leaks whether or not the token is kept, and a removal in `deinit` never runs.
 5. A repeating block `Timer`, a target/selector `Timer`, or a `CADisplayLink` with `self` as target, with no invalidation path except `deinit`, whether or not `self` stores the timer. The run loop keeps a scheduled timer until `invalidate()`, and the timer keeps its block or target, so `deinit` never runs.
-6. `assign(to:on: self)` whose `AnyCancellable` `self` keeps, on a publisher that does not complete: `@Published`, `NotificationCenter.publisher`, `Timer.publish`, or a subject `self` owns.
+6. `assign(to:on: self)` whose `AnyCancellable` `self` keeps. The subscriber holds `self` until the publisher completes, so this is a cycle unless the code shows the publisher completes. Treat `@Published`, `NotificationCenter.publisher`, `Timer.publish`, subjects, and publishers passed in from elsewhere as never completing.
 7. Nested capture: an escaping closure stored by `self` or by an object `self` owns (a handler property, `NWPathMonitor.pathUpdateHandler`, a stored `sink`) that has no capture list for `self`, and that contains a nested closure capturing `[weak self]` or `[unowned self]`. To hand `self` to the inner closure, the outer closure captures it strongly, so the inner `[weak self]` does not break the cycle.
 8. A block-based `NotificationCenter` observer whose returned token is discarded (unused, or assigned to `_`), even with `[weak self]`. The registration can never be removed and keeps firing, and a new one is added each time the code runs. Severity medium at most.
 
@@ -24,7 +24,7 @@ Anchor a finding on the line where the stored closure, sink, observer block or t
 - `self` that is a struct or enum, including every SwiftUI `View`.
 - Closures that capture `[weak self]` or `[unowned self]` in the outermost escaping closure, including ones that rebind with `guard let self`. A `[weak self]` that appears only on a nested closure does not count (clause 7).
 - `assign(to: &$published)`, which does not retain `self`.
-- `assign(to:on: self)` on a publisher that completes, such as `Just` or a single request. The subscriber releases `self` when it completes.
+- `assign(to:on: self)` on a publisher the code shows completes, such as `Just`, `Future`, or a single `dataTaskPublisher` request. The subscriber releases `self` when it completes.
 - A one-shot NotificationCenter observer that removes itself inside its block.
 - A selector-based `addObserver(_:selector:name:object:)`, which does not retain the observer.
 - A closure passed to a type defined in another file when nothing in this file shows that type storing it. Do not assume storage you cannot see.
