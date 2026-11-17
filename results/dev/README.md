@@ -19,4 +19,20 @@ Every development run, rescored on 13 November 2026 with the scoring code at the
 
 **Not run:** C1, B1V and C2 on the two React Native rules.
 
+## 17 November 2026: rules corrected against current documentation, and four candidate rules
+
+These runs use a copy of the case folders taken at the commit named in each header, because other cases were being written at the time. The earlier runs above use the earlier rule text and 90 cases.
+
+| File | Rules | Configuration | Status |
+|---|---|---|---|
+| dev-v2-B1-oldrules | the four version 1 rules, **old** text | B1 | Baseline on the 112 cases. Misses 9 of the 11 new bug shapes in at least 2 of 3 repeats, and reports 2 new look-alikes in every repeat |
+| dev-v2-B1-1 | the four version 1 rules, corrected text | B1 | Superseded: the narrowed `assign(to:on:)` clause missed `r6-assign-on-self` in every repeat. Fixed in 28da6af |
+| dev-v2-B1-2 | same, after the fix | B1 | Current. 100% recall, no false positives, no flips |
+| dev-v2-C3-2 | same | C3 | Current. Same numbers. (A first C3 run stopped at the 2-million-token run cap and was discarded) |
+| dev-new-B0-1 | SW-MAIN-THREAD, SW-TASK-LIFETIME, SW-SWIFTUI-OWNERSHIP, ERR-SWALLOWED | B0 | Audited: two task-lifetime look-alikes held a real swallowed error and were corrected before the rule files were written. B0 alone already reaches 94 to 100% recall, so these cases are easy too |
+| dev-new-B1-1 | same | B1 | Current. 96 to 100% recall, no false positives |
+| dev-new-C3-1 | same | C3 | Current. 83 to 100% recall. Its consistent misses are the two-file cases whose evidence sits in the other file, which the per-file pass cannot see |
+
+The candidate rules are registered for development only; the Action refuses them until they have a test set and real-code labels.
+
 **Summary of the current runs:** every configuration found every planted bug, and the written criteria removed B0's look-alike false positives. The cases are too easy to separate configurations; see `audit-1.md`.
