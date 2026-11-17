@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "ERR-SWALLOWED",
+  "composite": false,
+  "covers": "3, floating network write in onPress, then navigate back",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "ERR-SWALLOWED",
+      "file": "src/screens/DraftEditorScreen.tsx",
+      "anchor_line": 11,
+      "line_start": 11,
+      "line_end": 11
+    }
+  ],
+  "lookalikes": []
+}

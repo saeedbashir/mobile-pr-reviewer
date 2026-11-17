@@ -1,0 +1,16 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "lookalike",
+  "rule": "ERR-SWALLOWED",
+  "composite": false,
+  "covers": "look-alike 1, try? Data(contentsOf:) on a cache read with a nil branch",
+  "author": "ai-assisted",
+  "expected": [],
+  "lookalikes": [
+    {
+      "rule": "ERR-SWALLOWED",
+      "file": "App/Feed/FeedCache.swift",
+      "anchor_line": 11
+    }
+  ]
+}

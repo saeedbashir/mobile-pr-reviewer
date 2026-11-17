@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-MAIN-THREAD",
+  "composite": false,
+  "covers": "2, DispatchQueue.global closure sets image view and label",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-MAIN-THREAD",
+      "file": "App/Gallery/PhotoDetailViewController.swift",
+      "anchor_line": 20,
+      "line_start": 20,
+      "line_end": 21
+    }
+  ],
+  "lookalikes": []
+}

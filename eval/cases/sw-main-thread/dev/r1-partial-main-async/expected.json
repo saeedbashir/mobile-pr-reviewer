@@ -1,0 +1,19 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-MAIN-THREAD",
+  "composite": false,
+  "covers": "1, broken fix: main.async wraps only part of the UI work",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-MAIN-THREAD",
+      "file": "App/Inbox/InboxViewController.swift",
+      "anchor_line": 17,
+      "line_start": 17,
+      "line_end": 17
+    }
+  ],
+  "lookalikes": [],
+  "notes": "endRefreshing() runs on the URLSession delegate queue; only the lines inside main.async are safe."
+}

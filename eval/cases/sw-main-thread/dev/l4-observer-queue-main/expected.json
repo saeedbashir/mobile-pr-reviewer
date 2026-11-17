@@ -1,0 +1,16 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "lookalike",
+  "rule": "SW-MAIN-THREAD",
+  "composite": false,
+  "covers": "look-alike 4, block observer with queue: .main for a background-posted notification",
+  "author": "ai-assisted",
+  "expected": [],
+  "lookalikes": [
+    {
+      "rule": "SW-MAIN-THREAD",
+      "file": "App/Uploads/UploadStatusViewController.swift",
+      "anchor_line": 14
+    }
+  ]
+}

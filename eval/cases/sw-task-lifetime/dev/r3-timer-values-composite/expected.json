@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-TASK-LIFETIME",
+  "composite": true,
+  "covers": "1 and 3, Timer.publish(...).autoconnect().values loop, implicit self, cancelled only in deinit, composite",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-TASK-LIFETIME",
+      "file": "App/Player/NowPlayingViewModel.swift",
+      "anchor_line": 16,
+      "line_start": 16,
+      "line_end": 20
+    }
+  ],
+  "lookalikes": []
+}

@@ -1,0 +1,16 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "lookalike",
+  "rule": "SW-MAIN-THREAD",
+  "composite": false,
+  "covers": "look-alike 2, Task.detached work with UI update inside MainActor.run",
+  "author": "ai-assisted",
+  "expected": [],
+  "lookalikes": [
+    {
+      "rule": "SW-MAIN-THREAD",
+      "file": "App/Gallery/FilterPreviewViewController.swift",
+      "anchor_line": 15
+    }
+  ]
+}

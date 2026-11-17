@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-SWIFTUI-OWNERSHIP",
+  "composite": true,
+  "covers": "1, @ObservedObject created inline with arguments, composite",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-SWIFTUI-OWNERSHIP",
+      "file": "App/Cart/CartScreen.swift",
+      "anchor_line": 5,
+      "line_start": 5,
+      "line_end": 5
+    }
+  ],
+  "lookalikes": []
+}

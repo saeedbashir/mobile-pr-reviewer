@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-MAIN-THREAD",
+  "composite": false,
+  "covers": "1, URLSession completion handler mutates view-controller state",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-MAIN-THREAD",
+      "file": "App/Orders/OrderHistoryViewController.swift",
+      "anchor_line": 18,
+      "line_start": 18,
+      "line_end": 20
+    }
+  ],
+  "lookalikes": []
+}

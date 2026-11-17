@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-MAIN-THREAD",
+  "composite": true,
+  "covers": "5, AVCaptureVideoDataOutput sample buffer delegate sets a label, composite",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-MAIN-THREAD",
+      "file": "App/Scanner/ScannerViewController.swift",
+      "anchor_line": 30,
+      "line_start": 30,
+      "line_end": 30
+    }
+  ],
+  "lookalikes": []
+}

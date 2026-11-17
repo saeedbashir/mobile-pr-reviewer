@@ -1,0 +1,16 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "lookalike",
+  "rule": "SW-TASK-LIFETIME",
+  "composite": false,
+  "covers": "look-alike 5, stored task with a loop over a finite array",
+  "author": "ai-assisted",
+  "expected": [],
+  "lookalikes": [
+    {
+      "rule": "SW-TASK-LIFETIME",
+      "file": "App/Uploads/PhotoUploader.swift",
+      "anchor_line": 14
+    }
+  ]
+}

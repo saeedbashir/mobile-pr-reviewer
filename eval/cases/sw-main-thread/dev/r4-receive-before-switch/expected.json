@@ -1,0 +1,19 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-MAIN-THREAD",
+  "composite": false,
+  "covers": "4, broken fix: receive(on: main) placed upstream of the network hop",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-MAIN-THREAD",
+      "file": "App/Search/SearchViewModel.swift",
+      "anchor_line": 24,
+      "line_start": 24,
+      "line_end": 24
+    }
+  ],
+  "lookalikes": [],
+  "notes": "receive(on:) sits before map/switchToLatest; values from the inner dataTaskPublisher reach the sink on URLSession's queue."
+}

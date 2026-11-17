@@ -1,0 +1,16 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "lookalike",
+  "rule": "SW-TASK-LIFETIME",
+  "composite": false,
+  "covers": "look-alike 6, implicit self in an unstored one-shot Task",
+  "author": "ai-assisted",
+  "expected": [],
+  "lookalikes": [
+    {
+      "rule": "SW-TASK-LIFETIME",
+      "file": "App/Settings/SettingsViewController.swift",
+      "anchor_line": 16
+    }
+  ]
+}

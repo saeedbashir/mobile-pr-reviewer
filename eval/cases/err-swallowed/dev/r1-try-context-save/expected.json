@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "ERR-SWALLOWED",
+  "composite": false,
+  "covers": "1, try? on a Core Data save, result discarded",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "ERR-SWALLOWED",
+      "file": "App/Notes/NoteEditorViewModel.swift",
+      "anchor_line": 22,
+      "line_start": 22,
+      "line_end": 22
+    }
+  ],
+  "lookalikes": []
+}

@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-SWIFTUI-OWNERSHIP",
+  "composite": false,
+  "covers": "2, @StateObject created in init from a changing id",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-SWIFTUI-OWNERSHIP",
+      "file": "App/Orders/OrderDetailView.swift",
+      "anchor_line": 23,
+      "line_start": 23,
+      "line_end": 23
+    }
+  ],
+  "lookalikes": []
+}

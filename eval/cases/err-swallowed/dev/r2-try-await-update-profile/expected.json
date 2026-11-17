@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "ERR-SWALLOWED",
+  "composite": false,
+  "covers": "1, try? await on a network write, editor closes as if saved",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "ERR-SWALLOWED",
+      "file": "App/Profile/EditProfileViewModel.swift",
+      "anchor_line": 21,
+      "line_start": 21,
+      "line_end": 21
+    }
+  ],
+  "lookalikes": []
+}

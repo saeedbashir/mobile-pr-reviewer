@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-MAIN-THREAD",
+  "composite": false,
+  "covers": "4, sink on dataTaskPublisher with no receive(on: main) sets @Published",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-MAIN-THREAD",
+      "file": "App/News/NewsFeedViewModel.swift",
+      "anchor_line": 21,
+      "line_start": 21,
+      "line_end": 22
+    }
+  ],
+  "lookalikes": []
+}

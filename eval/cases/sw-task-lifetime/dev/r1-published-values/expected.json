@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-TASK-LIFETIME",
+  "composite": false,
+  "covers": "1, for await over $published.values, implicit self, started in init, cancelled only in deinit",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-TASK-LIFETIME",
+      "file": "App/Cart/CartBadgeViewModel.swift",
+      "anchor_line": 11,
+      "line_start": 11,
+      "line_end": 15
+    }
+  ],
+  "lookalikes": []
+}

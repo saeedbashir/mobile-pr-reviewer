@@ -1,0 +1,16 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "lookalike",
+  "rule": "ERR-SWALLOWED",
+  "composite": false,
+  "covers": "look-alike 6, storage write returned to the caller",
+  "author": "ai-assisted",
+  "expected": [],
+  "lookalikes": [
+    {
+      "rule": "ERR-SWALLOWED",
+      "file": "src/hooks/useDraftSaver.ts",
+      "anchor_line": 6
+    }
+  ]
+}
