@@ -49,3 +49,26 @@ Tier B2, recall on real code. 24 bugs were injected into real files from two of 
 ## Cost
 
 Token-priced cost for the five real-commit runs was about 30 USD at published prices. The CLI's own estimate was higher and is unreliable for this model; see ADR 2.
+
+# Real-code testing, second round
+
+17 November 2026. Same four private apps and the same rules as above, with the four version 1 rules corrected against current documentation, plus four candidate rules (SW-MAIN-THREAD, SW-TASK-LIFETIME, SW-SWIFTUI-OWNERSHIP, ERR-SWALLOWED). Counts only, as above. Same caveats: one AI labeller, unblinded, and these commits are now tuning-window commits.
+
+- **Configuration:** B1, one call per commit with the rule criteria. B1 caught the round-1 true finding that C3 missed, and C3's per-file pass cannot see evidence in another file.
+- **Commits:** the latest 30 code commits of each app (one failed to review), so the windows overlap round 1 only in part.
+
+| App | Kind | Commits | Posted | Distinct | Labelled true | Labelled plausible | Labelled false |
+|---|---|---|---|---|---|---|---|
+| A | iOS, Swift | 30 | 1 | 1 | 1 | 0 | 0 |
+| B | React Native with Swift | 30 | 18 | 15 | 15 | 0 | 0 |
+| C | React Native | 30 | 7 | 7 | 3 | 4 | 0 |
+| D | React Native (the owner's own app) | 29 | 4 | 4 | 4 | 0 | 0 |
+| **Total** | | **119** | **30** | **27** | **23** | **4** | **0** |
+
+Distinct findings by rule: ERR-SWALLOWED 19, RN-ASYNC-RACE 5, SW-MAIN-THREAD 2, SW-RETAIN-CYCLE 1. No findings for the purchase, effect-cleanup, task-lifetime or SwiftUI-ownership rules.
+
+**What it shows.** Round 1 posted 2 findings in 107 commits. Round 2 posted 27 distinct in 119, with no false ones by this labeller, which is the yield the rule-set research predicted from how often each kind of code changes. Most of the gain is one new rule.
+
+**Tuning note.** 12 of app B's findings are one pattern (an unchecked `try?` on a database save) repeated across files and commits. Each is true, but a team would want the pattern raised once with a list, not a dozen comments. Grouping repeated same-rule findings is a candidate change before ERR-SWALLOWED ships. "Plausible" findings depend on context a reviewer of one diff lacks, such as a global error handler for mutations.
+
+Cost from token counts: about 19.40 USD at API prices, run on a subscription.
