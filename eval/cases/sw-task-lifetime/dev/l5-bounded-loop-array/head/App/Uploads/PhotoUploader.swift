@@ -13,8 +13,8 @@ final class PhotoUploader: ObservableObject {
     func upload(_ photos: [Photo]) {
         uploadTask = Task {
             for photo in photos {
-                try? await api.upload(photo)
-                uploaded += 1
+                let ok = await api.upload(photo)
+                if ok { uploaded += 1 }
             }
         }
     }

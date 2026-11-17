@@ -1,0 +1,79 @@
+# SW-MAIN-THREAD
+
+UIKit and SwiftUI state must change on the main thread, and the main thread must not block. A UI change from a background callback produces crashes, corrupted layout and lost updates, usually rarely and hard to reproduce. Blocking work on the main thread freezes the screen and gets the app killed by the watchdog.
+
+Scope: code that Swift 6 strict concurrency does not check, that is Swift 5 language mode, or a type or function that is not `@MainActor`. Inside a `@MainActor` type in Swift 6 mode the compiler already rejects most of these.
+
+"UI state" means view and view-controller state (outlets and their properties, `reloadData()`, `endRefreshing()`, a controller's stored properties that its views read, such as a table's data-source array), an `@Published` property of an `ObservableObject`, or a property of an `@Observable` model that a view reads. A plain property of a non-UI class is not UI state unless the code shows a view reads it.
+
+## Report when
+
+UI state is changed in a callback that runs on a background thread:
+
+1. A URLSession completion handler (`dataTask`, `downloadTask`, `uploadTask` with a closure). It runs on the session's delegate queue, which is a background queue for `URLSession.shared` and for sessions created with `delegateQueue: nil`.
+2. A closure on `DispatchQueue.global()`, on a custom `DispatchQueue(label:)`, or on an `OperationQueue()` that is not the main queue.
+3. A `NotificationCenter` block observer registered with `queue: nil`, for a notification the code shows (or the API documents) is posted from a background thread. With `queue: nil` the block runs on the posting thread.
+4. A Combine `sink` or `assign` downstream of a background publisher (`dataTaskPublisher`, `subscribe(on:)` a background scheduler, a subject sent from a background queue), with no `receive(on: DispatchQueue.main)` or `receive(on: RunLoop.main)` after the last background step.
+5. A delegate method called on a private queue: a `URLSessionDelegate` method on a session with `delegateQueue: nil` or a background queue; an `AVCaptureVideoDataOutputSampleBufferDelegate` or `AVCaptureMetadataOutputObjectsDelegate` set with a background queue.
+
+Blocking work on the main thread:
+
+6. In `viewDidLoad`, `viewWillAppear`, a SwiftUI `body`, an `@IBAction` or another main-thread entry point: `Data(contentsOf:)` or `String(contentsOf:)` with a remote URL or a large user file; `semaphore.wait()` or `group.wait()`; `DispatchQueue.main.sync` called from the main thread (a deadlock); a synchronous read or decode of a large file; a synchronous Core Data fetch through a background context (`performAndWait` from main).
+
+Broken fixes count under the clause of the callback they sit in:
+
+- `DispatchQueue.main.async` that wraps only some of the UI changes in a background callback. Report the changes left outside it.
+- `receive(on: main)` placed before a later background step, such as a `map` and `switchToLatest` or a `flatMap` into `dataTaskPublisher`. It does not apply to what comes after.
+
+Anchor a finding on the first line in the background callback that changes UI state, once per callback. For clause 6, anchor on the blocking call. For a broken fix, anchor on the change the safeguard does not cover.
+
+## Do not report
+
+- Every UI change in the callback is inside `DispatchQueue.main.async { }`, `await MainActor.run { }` or `Task { @MainActor in }`.
+- A Combine pipeline with `receive(on: DispatchQueue.main)` or `receive(on: RunLoop.main)` after the last background step.
+- A block observer registered with `queue: .main` or `queue: OperationQueue.main`.
+- A `@MainActor` type or function, including one that awaits an async URLSession call such as `try await URLSession.shared.data(from:)`. After the `await` it resumes on the main actor.
+- A delegate set up with `delegateQueue: .main` or a main-queue sample buffer queue.
+- A background callback that changes only non-UI state: local variables, a thread-safe cache such as `NSCache`, or a value handed to a completion that the caller moves to the main thread.
+- SwiftUI `body`, `.task { }` and `.onAppear { }` closures, and `@State` writes after an `await` in `.task`.
+- Small, bounded reads on the main thread: `UserDefaults`, a small bundled configuration or onboarding file read once, `FileManager.fileExists`.
+
+## Severity
+
+- high: a UI change from a background thread on a path that runs often (every network response, every frame, every notification).
+- medium: blocking work on the main thread, or a background UI change on a rare path.
+
+## Examples
+
+Report: a table reloaded from a data-task completion.
+
+```swift
+URLSession.shared.dataTask(with: url) { data, _, _ in
+    self.orders = decode(data)
+    self.tableView.reloadData()
+}.resume()
+```
+
+Report: only part of the update moved to the main queue.
+
+```swift
+api.fetch { result in
+    DispatchQueue.main.async { self.items = result }
+    self.refreshControl.endRefreshing()
+}
+```
+
+Do not report: the pipeline returns to the main queue first.
+
+```swift
+URLSession.shared.dataTaskPublisher(for: url)
+    .map(\.data)
+    .decode(type: [Headline].self, decoder: JSONDecoder())
+    .replaceError(with: [])
+    .receive(on: DispatchQueue.main)
+    .assign(to: &$headlines)
+```
+
+## Provenance
+
+TODO (owner): two or three sentences, in your own words, about debugging this in production. No client detail.

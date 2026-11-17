@@ -14,9 +14,9 @@ final class SettingsViewController: UIViewController {
     @objc private func saveTapped() {
         saveButton.isEnabled = false
         Task {
-            try? await store.save()
+            let saved = await store.save()
             saveButton.isEnabled = true
-            navigationController?.popViewController(animated: true)
+            if saved { navigationController?.popViewController(animated: true) } else { showSaveError() }
         }
     }
 }
