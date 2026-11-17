@@ -4,7 +4,7 @@ export function Toast({ text }: { text: string }) {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     setTimeout(() => setVisible(false), 3000);
-  }, [text]);
+  }, []);
   return visible ? null : null;
 }
 

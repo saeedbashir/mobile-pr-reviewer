@@ -2624,9 +2624,17 @@ var RULES = {
     name: "Stale async response can overwrite a newer one",
     kinds: ["react-native"],
     pass: "per-file"
+  },
+  "SW-MAIN-THREAD": { name: "UI state changed off the main thread, or blocking work on it", kinds: ["swift"], pass: "per-file" },
+  "SW-TASK-LIFETIME": { name: "Stored task loops forever while holding self", kinds: ["swift"], pass: "per-file" },
+  "SW-SWIFTUI-OWNERSHIP": { name: "SwiftUI view owns or creates its model the wrong way", kinds: ["swift"], pass: "per-file" },
+  "ERR-SWALLOWED": {
+    name: "Error silently dropped on a write, purchase or auth path",
+    kinds: ["swift", "react-native"],
+    pass: "per-file"
   }
 };
-var VERSION_1_RULES = Object.keys(RULES).filter((id) => id !== "IAP-UNVERIFIED-UNLOCK");
+var VERSION_1_RULES = ["SW-RETAIN-CYCLE", "IAP-TXN-LIFECYCLE", "RN-EFFECT-CLEANUP", "RN-ASYNC-RACE"];
 var SOURCE_EXT = {
   ".swift": "swift",
   ".ts": "react-native",
@@ -22543,7 +22551,12 @@ var RULE_IDS = [
   "IAP-TXN-LIFECYCLE",
   "IAP-UNVERIFIED-UNLOCK",
   "RN-EFFECT-CLEANUP",
-  "RN-ASYNC-RACE"
+  "RN-ASYNC-RACE",
+  // Development only, not in version 1 (src/rules.ts): no rule file is shipped until each has been evaluated.
+  "SW-MAIN-THREAD",
+  "SW-TASK-LIFETIME",
+  "SW-SWIFTUI-OWNERSHIP",
+  "ERR-SWALLOWED"
 ];
 var ModelFinding = external_exports.object({
   rule_id: external_exports.enum([...RULE_IDS, "other"]),

@@ -4,26 +4,34 @@ An object keeps something that strongly captures the object itself, so neither i
 
 ## Report when
 
-`self` is a class instance, and something that outlives the current call, and that `self` keeps (directly or through objects it owns), captures `self` strongly:
+`self` is a class instance, and something that outlives the current call captures `self` strongly. That something is kept either by `self` (directly or through objects it owns), or by a system registry that `self` cannot release from `deinit`: the run loop for a timer or display link, or NotificationCenter for a block observer.
 
 1. A closure stored in a property of `self`, or of an object `self` owns, that uses `self` (explicitly or implicitly) with no `[weak self]` or `[unowned self]` capture.
 2. A Combine `sink` whose subscription `self` keeps (in its cancellables or a property) and whose closure uses `self` strongly.
 3. A method reference passed where a stored closure is expected, such as `.sink(receiveValue: self.handle)`. It captures `self` strongly with no closure in sight.
-4. A block-based `NotificationCenter` observer whose closure uses `self` strongly. It leaks whether or not the token is kept.
-5. A repeating block `Timer`, a target/selector `Timer`, or a `CADisplayLink` with `self` as target, with no invalidation path except `deinit`. `deinit` never runs while the timer holds `self`.
-6. `assign(to:on: self)` whose subscription `self` keeps.
+4. A block-based `NotificationCenter` observer whose closure uses `self` strongly. NotificationCenter holds the block until the observer is removed, so it leaks whether or not the token is kept, and a removal in `deinit` never runs.
+5. A repeating block `Timer`, a target/selector `Timer`, or a `CADisplayLink` with `self` as target, with no invalidation path except `deinit`, whether or not `self` stores the timer. The run loop keeps a scheduled timer until `invalidate()`, and the timer keeps its block or target, so `deinit` never runs.
+6. `assign(to:on: self)` whose `AnyCancellable` `self` keeps, on a publisher that does not complete: `@Published`, `NotificationCenter.publisher`, `Timer.publish`, or a subject `self` owns.
+7. Nested capture: an escaping closure stored by `self` or by an object `self` owns (a handler property, `NWPathMonitor.pathUpdateHandler`, a stored `sink`) that has no capture list for `self`, and that contains a nested closure capturing `[weak self]` or `[unowned self]`. To hand `self` to the inner closure, the outer closure captures it strongly, so the inner `[weak self]` does not break the cycle.
+8. A block-based `NotificationCenter` observer whose returned token is discarded (unused, or assigned to `_`), even with `[weak self]`. The registration can never be removed and keeps firing, and a new one is added each time the code runs. Severity medium at most.
+
+Anchor a finding on the line where the stored closure, sink, observer block or timer starts. For clause 7, that is the outer closure.
 
 ## Do not report
 
 - Non-escaping closures: `map`, `filter`, `forEach`, `sorted`, `UIView.animate`, `withAnimation`.
 - One-shot closures that are released after they run: a single `DispatchQueue.main.async`, a `URLSession` data-task completion.
 - `self` that is a struct or enum, including every SwiftUI `View`.
-- Closures that capture `[weak self]` or `[unowned self]`, including ones that rebind with `guard let self`.
+- Closures that capture `[weak self]` or `[unowned self]` in the outermost escaping closure, including ones that rebind with `guard let self`. A `[weak self]` that appears only on a nested closure does not count (clause 7).
 - `assign(to: &$published)`, which does not retain `self`.
+- `assign(to:on: self)` on a publisher that completes, such as `Just` or a single request. The subscriber releases `self` when it completes.
+- A one-shot NotificationCenter observer that removes itself inside its block.
+- A selector-based `addObserver(_:selector:name:object:)`, which does not retain the observer.
 - A closure passed to a type defined in another file when nothing in this file shows that type storing it. Do not assume storage you cannot see.
 - Strong delegate properties. Whether they form a cycle depends on ownership in another file.
 - A stored `Task` whose body loops (`for await`, `while true`). That is a different rule. Do not report it here.
 - A timer invalidated on a real path, such as `viewWillDisappear` or a `stop()` method that is called.
+- A non-repeating timer.
 
 ## Severity
 
@@ -58,13 +66,30 @@ final class PlayerViewController: UIViewController {
 }
 ```
 
+Report: `[weak self]` only on the inner closure, so the stored outer closure holds `self` strongly.
+
+```swift
+final class NetworkMonitor {
+    private let monitor = NWPathMonitor()
+    var isOnline = false
+    func start() {
+        monitor.pathUpdateHandler = { path in
+            DispatchQueue.main.async { [weak self] in
+                self?.isOnline = path.status == .satisfied
+            }
+        }
+        monitor.start(queue: .global())
+    }
+}
+```
+
 Do not report: a non-escaping closure that looks similar.
 
 ```swift
 UIView.animate(withDuration: 0.2) { self.view.alpha = 0 }
 ```
 
-Do not report: a weak capture.
+Do not report: a weak capture on the outer closure.
 
 ```swift
 source.sink { [weak self] value in

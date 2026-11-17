@@ -3,7 +3,7 @@
   "kind": "lookalike",
   "rule": "RN-EFFECT-CLEANUP",
   "composite": false,
-  "covers": "look-alike 3, one-shot timer",
+  "covers": "look-alike 3, one-shot timer with empty dependencies that only sets state",
   "author": "ai-assisted",
   "expected": [],
   "lookalikes": [

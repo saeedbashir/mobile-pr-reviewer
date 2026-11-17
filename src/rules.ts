@@ -34,10 +34,21 @@ export const RULES: Record<RuleId, { name: string; kinds: FileKind[]; pass: "per
     kinds: ["react-native"],
     pass: "per-file",
   },
+  "SW-MAIN-THREAD": { name: "UI state changed off the main thread, or blocking work on it", kinds: ["swift"], pass: "per-file" },
+  "SW-TASK-LIFETIME": { name: "Stored task loops forever while holding self", kinds: ["swift"], pass: "per-file" },
+  "SW-SWIFTUI-OWNERSHIP": { name: "SwiftUI view owns or creates its model the wrong way", kinds: ["swift"], pass: "per-file" },
+  "ERR-SWALLOWED": {
+    name: "Error silently dropped on a write, purchase or auth path",
+    kinds: ["swift", "react-native"],
+    pass: "per-file",
+  },
 };
 
-/** Rules in version 1. IAP-UNVERIFIED-UNLOCK is deferred with the cross-file pass (decision 18, ADR 9). */
-export const VERSION_1_RULES: RuleId[] = (Object.keys(RULES) as RuleId[]).filter((id) => id !== "IAP-UNVERIFIED-UNLOCK");
+/**
+ * Rules in version 1. IAP-UNVERIFIED-UNLOCK is deferred with the cross-file pass (decision 18, ADR 9).
+ * The four rules after it in RULES are in development (docs/build-log.md) and the Action refuses them.
+ */
+export const VERSION_1_RULES: RuleId[] = ["SW-RETAIN-CYCLE", "IAP-TXN-LIFECYCLE", "RN-EFFECT-CLEANUP", "RN-ASYNC-RACE"];
 
 const SOURCE_EXT: Record<string, FileKind> = {
   ".swift": "swift",

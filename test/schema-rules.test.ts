@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { languageOf, loadRuleText, MissingRuleFileError, RULES, rulesFor, skipReason, stripProvenance } from "../src/rules.js";
+import { languageOf, loadRuleText, MissingRuleFileError, RULES, rulesFor, skipReason, stripProvenance, VERSION_1_RULES } from "../src/rules.js";
 import { ModelOutput, modelOutputJsonSchema, RULE_IDS } from "../src/schema.js";
 
 const finding = {
@@ -43,8 +43,18 @@ describe("rule registry and routing", () => {
     expect(languageOf("App/Store.swift")).toBe("swift");
     expect(languageOf("src/a.tsx")).toBe("tsx");
     expect(languageOf("Podfile.lock")).toBeNull();
-    expect(rulesFor("A.swift")).toEqual(["SW-RETAIN-CYCLE", "IAP-TXN-LIFECYCLE", "IAP-UNVERIFIED-UNLOCK"]);
+    expect(rulesFor("A.swift")).toEqual([
+      "SW-RETAIN-CYCLE",
+      "IAP-TXN-LIFECYCLE",
+      "IAP-UNVERIFIED-UNLOCK",
+      "SW-MAIN-THREAD",
+      "SW-TASK-LIFETIME",
+      "SW-SWIFTUI-OWNERSHIP",
+      "ERR-SWALLOWED",
+    ]);
     expect(rulesFor("a.tsx")).not.toContain("SW-RETAIN-CYCLE");
+    expect(rulesFor("a.tsx")).toContain("ERR-SWALLOWED");
+    expect(VERSION_1_RULES).toEqual(["SW-RETAIN-CYCLE", "IAP-TXN-LIFECYCLE", "RN-EFFECT-CLEANUP", "RN-ASYNC-RACE"]);
   });
 
   it("skips what the plan says to skip", () => {

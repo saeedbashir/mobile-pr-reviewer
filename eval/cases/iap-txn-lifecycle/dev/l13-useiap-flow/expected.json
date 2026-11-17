@@ -1,0 +1,17 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "lookalike",
+  "rule": "IAP-TXN-LIFECYCLE",
+  "composite": false,
+  "covers": "look-alike, library-managed purchase flow",
+  "author": "ai-assisted",
+  "expected": [],
+  "lookalikes": [
+    {
+      "rule": "IAP-TXN-LIFECYCLE",
+      "file": "src/screens/CoinShop.tsx",
+      "anchor_line": 11
+    }
+  ],
+  "notes": "No installed react-native-iap or expo-iap version offers a flow that finishes purchases by itself, so this is a correct useIAP flow: grant on the server, then finishTransaction with isConsumable true."
+}

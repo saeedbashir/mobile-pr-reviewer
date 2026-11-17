@@ -3,7 +3,7 @@
   "kind": "positive",
   "rule": "IAP-TXN-LIFECYCLE",
   "composite": true,
-  "covers": "2, StoreKit 2, finished before verification, composite",
+  "covers": "2, StoreKit 2, finished on the unverified payload before delivery, composite",
   "author": "ai-assisted",
   "expected": [
     {

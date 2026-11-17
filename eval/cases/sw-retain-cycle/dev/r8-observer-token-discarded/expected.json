@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-RETAIN-CYCLE",
+  "composite": false,
+  "covers": "8, block observer token discarded, weak self",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-RETAIN-CYCLE",
+      "file": "App/Account/AccountViewController.swift",
+      "anchor_line": 18,
+      "line_start": 18,
+      "line_end": 20
+    }
+  ],
+  "lookalikes": []
+}

@@ -1,0 +1,19 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "RN-ASYNC-RACE",
+  "composite": false,
+  "covers": "broken fix: signal passed and aborted, but a later unguarded await sets state",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "RN-ASYNC-RACE",
+      "file": "src/screens/PeopleSearchScreen.tsx",
+      "anchor_line": 11,
+      "line_start": 11,
+      "line_end": 11
+    }
+  ],
+  "lookalikes": [],
+  "notes": "The fetch is aborted on cleanup, but if it has already resolved, enrichWithAvatars is not abortable and its stale result still reaches setItems. Anchored on enrichWithAvatars, the call whose result is set into state."
+}

@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-RETAIN-CYCLE",
+  "composite": true,
+  "covers": "7, nested [weak self] inside a stored sink, composite",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-RETAIN-CYCLE",
+      "file": "App/Search/SearchViewModel.swift",
+      "anchor_line": 15,
+      "line_start": 15,
+      "line_end": 19
+    }
+  ],
+  "lookalikes": []
+}

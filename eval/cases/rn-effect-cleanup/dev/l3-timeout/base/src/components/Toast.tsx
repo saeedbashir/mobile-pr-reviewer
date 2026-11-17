@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 export function Toast({ text }: { text: string }) {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
-  }, [text]);
+  }, []);
   return visible ? null : null;
 }
 

@@ -22,8 +22,10 @@ The line that creates the strong capture:
 2. A Combine `sink` kept in `self`'s cancellables whose closure uses `self` strongly.
 3. A method reference passed where a stored closure is expected, such as `.sink(receiveValue: self.handle)`.
 4. A block observer on `NotificationCenter` that uses `self` strongly. It leaks whether or not the token is kept.
-5. A repeating block `Timer`, a target/selector `Timer`, or a `CADisplayLink` with `self` as target, and no invalidation path except `deinit`. That is a broken fix: `deinit` never runs.
+5. A repeating block `Timer` that uses `self` strongly, a target/selector `Timer`, or a `CADisplayLink` with `self` as target, and no invalidation path except `deinit`. That is a broken fix: `deinit` never runs. This holds whether or not `self` stores the timer: the run loop keeps a scheduled repeating timer alive, so a discarded `Timer.scheduledTimer(...)` result with no invalidation anywhere leaks too.
 6. `assign(to:on: self)` kept in `self`'s cancellables.
+7. A nested capture: an escaping closure that is stored (as in 1 or 2) and has no capture list, containing an inner closure with `[weak self]` or `[unowned self]`. The inner capture list makes the outer closure capture `self` strongly to supply it, so the cycle stands. Anchor on the line where the outer closure starts.
+8. A block observer on `NotificationCenter` whose token is discarded (`_ = addObserver(forName:...)` or an unused result), even with `[weak self]`. The observer is never removed, so it stays registered for the life of the process and a new one is added each time the code runs (for example in `viewWillAppear`). Strictly a leak of observers, not a retain cycle; reported under this rule. **(draft)**
 
 ## Acceptable look-alikes
 
@@ -36,6 +38,10 @@ The line that creates the strong capture:
 7. Strong delegate properties. Out of scope: ownership is in another file.
 8. A stored `Task` with `for await`. That belongs to the deferred SW-TASK-LIFETIME rule.
 9. A timer invalidated in `viewWillDisappear` or another real path. **(draft)**
+10. `[weak self]` on the outer stored closure, with a nested closure inside it that uses `self?` (the inner closure captures the outer's weak reference).
+11. `assign(to:on: self)` on a publisher that completes, such as `Just` or a one-shot `dataTaskPublisher` with `replaceError`. `Subscribers.Assign` releases its object on completion. **(draft)**
+12. A one-shot block observer that removes itself in its block, with `[weak self]` (`var token; token = addObserver(...) { [weak self] _ in ...; removeObserver(token) }`).
+13. A selector-based `addObserver(self, selector:...)`. Since iOS 9 the center does not retain the observer. **(draft, unconfirmed: no case yet)**
 
 ## Coverage matrix
 
@@ -48,8 +54,15 @@ Development rows are written (AI-assisted, as the plan allows for the developmen
 | R3 | 3, method reference | positive | dev | no | 1 |
 | R4 | 4, observer | positive | dev | yes | 1 |
 | R5 | 5, timer and display link (broken fix) | positive | dev | no | 3 |
+| R5b | 5, repeating block timer not stored, strong self | positive | dev | no | 1 |
 | R6 | 6, assign(to:on:) | positive | dev | no | 1 |
+| R7 | 7, nested [weak self] only on the inner closure (NWPathMonitor handler; stored sink) | positive | dev | 1 of 2 | 2 |
+| R8 | 8, block observer token discarded, weak self | positive | dev | no | 1 |
 | L1-L9 | look-alikes 1 to 9 | lookalike | dev | no | 10 |
+| L10 | look-alike 10, [weak self] on the outer closure with a nested closure | lookalike | dev | no | 1 |
+| L11 | look-alike 11, assign(to:on: self) on a publisher that completes | lookalike | dev | no | 1 |
+| L12 | look-alike 12, one-shot observer that removes itself in its block | lookalike | dev | no | 1 |
+| L13 | look-alike 13, selector-based addObserver (unconfirmed) | lookalike | dev | no | 0 |
 | T* | every clause and look-alike, at least 3 each | both | test | a third of positives | owner |
 
 ## Timing

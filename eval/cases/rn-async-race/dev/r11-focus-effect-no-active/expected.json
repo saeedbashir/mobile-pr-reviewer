@@ -1,0 +1,19 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "RN-ASYNC-RACE",
+  "composite": false,
+  "covers": "4, useFocusEffect fetch with no isActive flag",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "RN-ASYNC-RACE",
+      "file": "src/screens/InboxScreen.tsx",
+      "anchor_line": 9,
+      "line_start": 9,
+      "line_end": 9
+    }
+  ],
+  "lookalikes": [],
+  "notes": "Every focus, and every filter change, starts a fetch; a slow response from an earlier focus cycle or filter can resolve after a newer one and overwrite messages. React Navigation says async work in useFocusEffect needs an isActive flag or cancellation."
+}
