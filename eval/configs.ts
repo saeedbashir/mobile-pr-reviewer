@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { callClaude, type AuthMode, type CallResult, type ModelUsage, type Runner } from "../src/claude.js";
 import { allTokens } from "../src/cost.js";
-import { keepFinding } from "../src/diff.js";
+import { keepFindingRange } from "../src/diff.js";
 import { ground, quotedLinesInFile, retryMessage } from "../src/grounding.js";
 import { renderFiles, systemPromptB0, systemPromptVerifier, systemPromptWithRules, type ReviewFile } from "../src/prompt.js";
 import { RULES, rulesFor } from "../src/rules.js";
@@ -131,7 +131,7 @@ export function applyChangeFilter(c: Case, findings: ModelFinding[], rules: Rule
     }
     const cf = c.files.find((x) => x.path === f.file);
     if (!cf) continue;
-    (keepFinding(cf.parsed, cf.change, f.line_start) ? out.findings : out.preExisting).push(f);
+    (keepFindingRange(cf.parsed, cf.change, f.line_start, f.line_end) ? out.findings : out.preExisting).push(f);
   }
   return out;
 }

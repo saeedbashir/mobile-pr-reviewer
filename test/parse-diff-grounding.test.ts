@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { constructTouched, describeChange, fileChange, keepFinding } from "../src/diff.js";
+import { constructTouched, describeChange, fileChange, keepFinding, keepFindingRange } from "../src/diff.js";
 import { ground, groundingError, quotedLinesInFile, retryMessage } from "../src/grounding.js";
 import { ParsedFile } from "../src/parse.js";
 import type { ModelFinding } from "../src/schema.js";
@@ -294,5 +294,24 @@ describe("whole-case removals that start with a blank or comment line", () => {
     const blank = SWIFT.replace("        case .a:\n            a()\n", "        case .a:\n            a()\n\n");
     const removedBlank = blank.replace("\n        // legacy\n        case .b:\n            b()\n", "\n");
     expect(keepFinding(await ParsedFile.parse(removedBlank, "swift"), fileChange(blank, removedBlank), 5)).toBe(false);
+  });
+  it("keeps a finding that starts one line early in an unchanged callback but covers a changed line", async () => {
+    const before = `export const store = create()(
+  persist(
+    (set) => ({ userId: null }),
+    {
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: (s) => ({ userId: s.userId }),
+    },
+  ),
+);
+`;
+    const after = before.replace("({ userId: s.userId })", "({ userId: s.userId, refreshToken: s.refreshToken })");
+    const parsed = await ParsedFile.parse(after, "tsx");
+    const change = fileChange(before, after);
+    expect(keepFinding(parsed, change, 5)).toBe(false);
+    expect(keepFindingRange(parsed, change, 5, 6)).toBe(true);
+    // A range over unchanged lines only stays pre-existing.
+    expect(keepFindingRange(parsed, change, 3, 5)).toBe(false);
   });
 });

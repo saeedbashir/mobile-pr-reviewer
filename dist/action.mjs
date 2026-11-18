@@ -2230,6 +2230,13 @@ function keepFinding(parsed, change, line) {
   };
   return owners.some((c) => constructTouched(c, removalsOnly));
 }
+function keepFindingRange(parsed, change, start2, end) {
+  if (keepFinding(parsed, change, start2)) return true;
+  for (let l = start2 + 1; l <= Math.min(end, start2 + 14); l++) {
+    if (change.added.has(l) && keepFinding(parsed, change, l)) return true;
+  }
+  return false;
+}
 function describeChange(change) {
   const lines = [...change.added].sort((a, b) => a - b);
   const ranges = [];
@@ -22651,7 +22658,7 @@ function applyChangeFilter(c, findings, rules) {
     }
     const cf = c.files.find((x) => x.path === f.file);
     if (!cf) continue;
-    (keepFinding(cf.parsed, cf.change, f.line_start) ? out2.findings : out2.preExisting).push(f);
+    (keepFindingRange(cf.parsed, cf.change, f.line_start, f.line_end) ? out2.findings : out2.preExisting).push(f);
   }
   return out2;
 }

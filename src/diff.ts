@@ -93,6 +93,20 @@ export function keepFinding(parsed: ParsedFile, change: FileChange, line: number
   return owners.some((c) => constructTouched(c, removalsOnly));
 }
 
+/**
+ * A finding is in changed code if its first line is (keepFinding), or if one of its
+ * own lines, up to 15, was added by the change and is in changed code. A finding that
+ * starts one line early, in an unchanged nested construct such as a callback on the line
+ * above, is then not mistaken for a pre-existing one.
+ */
+export function keepFindingRange(parsed: ParsedFile, change: FileChange, start: number, end: number): boolean {
+  if (keepFinding(parsed, change, start)) return true;
+  for (let l = start + 1; l <= Math.min(end, start + 14); l++) {
+    if (change.added.has(l) && keepFinding(parsed, change, l)) return true;
+  }
+  return false;
+}
+
 /** Compact description for the prompt, e.g. "3-7, 12" and removals "after 20". */
 export function describeChange(change: FileChange): { changed: string; removedAfter: string } {
   const lines = [...change.added].sort((a, b) => a - b);
