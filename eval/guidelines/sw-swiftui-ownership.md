@@ -20,6 +20,10 @@ The view is a SwiftUI `View`, and the way it declares or creates its model does 
 3. `@State var model: SomeClass` (or `@State private var model = SomeClass()`) where the class conforms to `ObservableObject` and is not `@Observable`. `@State` does not subscribe to `objectWillChange`, so the view does not update on `@Published` changes.
 4. `@StateObject var model: Model` (or `@State`) set from an init parameter that the parent owns, such as `_model = StateObject(wrappedValue: model)` with the parent holding the same instance in its own `@StateObject`. The child should use `@ObservedObject`. Report only when the parent clearly owns it. **(draft)**
 
+5. The view creates an observable model (`ObservableObject` or `@Observable`) and keeps it in a plain stored property with no property wrapper, inline or in `init`. A new instance is made whenever the parent rebuilds the view. Added 18 November 2026 after this shape appeared twice in public tuning-window code. Anchor: the line that creates the model.
+
+Clause 4 is narrowed: report it only when the diff shows the parent holding the same instance. A tuning-window false positive was an injected `@StateObject` with the parent out of view.
+
 ## Acceptable look-alikes
 
 1. `@StateObject private var model = Model()`: the view owns and creates it.
@@ -29,6 +33,7 @@ The view is a SwiftUI `View`, and the way it declares or creates its model does 
 5. State seeded in `init` from a parameter documented or named as initial (`initialValue`, `initialQuantity`, `seed`) and never expected to stay in sync.
 6. `@Bindable var model: Model` for an `@Observable` model.
 7. UIKit code: a view controller that creates or holds an `ObservableObject` in a plain property.
+8. `_model = StateObject(wrappedValue: model)` from an injected parameter, with the parent not in the diff.
 
 ## Coverage matrix
 
@@ -40,6 +45,8 @@ Development rows are written (AI-assisted, as the plan allows for the developmen
 | D2 | 2, `@StateObject` / `@State` created in `init` from a changing parameter | positive | dev | no | 2 | 2 |
 | D3 | 3, `@State` holding an `ObservableObject` class | positive | dev | no | 1 | 1 |
 | D4 | 4, `@StateObject` for a model the parent owns | positive | dev | no | 1 | 1 |
+| D5 | 5, observable model created by the view in a plain property | positive | dev | no | 1 | 1 |
+| DL8 | look-alike 8, `@StateObject` from an injected model, parent not in the diff | lookalike | dev | no | 1 | 1 |
 | DL1-DL7 | look-alikes 1 to 7 | lookalike | dev | no | 7 | 7 |
 | R1 | 1, inline `@ObservedObject` | positive | test | no | 3 | 0 |
 | R2 | 1, inline `@ObservedObject` with arguments | positive | test | yes | 3 | 0 |

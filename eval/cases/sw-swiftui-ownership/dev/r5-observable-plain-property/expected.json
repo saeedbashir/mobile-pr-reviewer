@@ -1,0 +1,19 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-SWIFTUI-OWNERSHIP",
+  "composite": false,
+  "covers": "5, @Observable model created in init and kept in a plain property",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-SWIFTUI-OWNERSHIP",
+      "file": "App/Downloads/QualityPicker.swift",
+      "anchor_line": 14,
+      "line_start": 14,
+      "line_end": 14
+    }
+  ],
+  "lookalikes": [],
+  "notes": "Shape seen in public tuning-window code. The model is recreated whenever the parent rebuilds the view, so the user's selection is lost."
+}

@@ -9,15 +9,18 @@ The type is a SwiftUI `View`, and:
 1. `@ObservedObject var model = SomeModel()` or `= SomeModel(...)`: the view creates an object it does not own. SwiftUI makes a new instance each time the parent redraws the view, and the old state is lost. It should be `@StateObject`, or `@State` with an `@Observable` class.
 2. `@StateObject` or `@State` set up in the view's `init` from a parameter that changes, such as `_model = StateObject(wrappedValue: Model(id: id))` or `_text = State(initialValue: note.body)`, where the code expects the state to follow the parameter. SwiftUI creates the storage once per view identity, so later values of the parameter are ignored. Report only when the parameter clearly changes: an id, a selection, a value from the parent's state.
 3. `@State` holding a class that conforms to `ObservableObject` and is not `@Observable`. `@State` does not observe `@Published` changes, so the view does not update.
-4. `@StateObject` (or `@State`) set from an `init` parameter that the parent owns, for example when the parent holds the same instance in its own `@StateObject`. The child should use `@ObservedObject`. Report only when the code shows the parent owns it.
+4. `@StateObject` (or `@State`) set from an `init` parameter that the parent owns, and the diff shows the parent holding the same instance in its own `@StateObject` or `@State`. The child should use `@ObservedObject`. When the parent is not in the diff, do not report: injecting a view model this way is a common, deliberate pattern.
+5. The view creates an observable model (an `ObservableObject` or `@Observable` class) and keeps it in a plain stored property, with no property wrapper: `var model = Model()`, or `model = Model(...)` in `init`. The view does not own it, so a new instance is made whenever the parent rebuilds the view, and any state the user changed in it is lost. It should be `@State` (for `@Observable`) or `@StateObject`.
 
-Anchor a finding on the property wrapper declaration (clauses 1, 3 and 4), or on the line in `init` that creates the state (clause 2).
+Anchor a finding on the property wrapper declaration (clauses 1, 3 and 4), or on the line that creates the model (clauses 2 and 5).
 
 ## Do not report
 
 - `@StateObject private var model = Model()`.
 - `@State private var model = Model()` where `Model` is `@Observable`.
 - `@ObservedObject var model: Model` with no initial value, injected by the parent.
+- `_model = StateObject(wrappedValue: model)` from an injected parameter when the parent is not in the diff.
+- A plain stored property holding a model the view receives from its parent, rather than creates.
 - `@EnvironmentObject` and `@Environment`.
 - State seeded in `init` from a parameter named or documented as an initial value (`initialValue`, `initialQuantity`, `seed`) and not expected to stay in sync.
 - `@Bindable var model: Model` for an `@Observable` model.

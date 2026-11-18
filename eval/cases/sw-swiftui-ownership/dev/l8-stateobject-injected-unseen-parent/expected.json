@@ -1,0 +1,17 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "lookalike",
+  "rule": "SW-SWIFTUI-OWNERSHIP",
+  "composite": false,
+  "covers": "look-alike 8, @StateObject from an injected model, parent not in the diff",
+  "author": "ai-assisted",
+  "expected": [],
+  "lookalikes": [
+    {
+      "rule": "SW-SWIFTUI-OWNERSHIP",
+      "file": "App/Progress/ProgressScreen.swift",
+      "anchor_line": 7
+    }
+  ],
+  "notes": "A common dependency-injection pattern. Clause 4 needs the diff to show the parent owns the model; here it does not. A false positive on public code had this shape."
+}
