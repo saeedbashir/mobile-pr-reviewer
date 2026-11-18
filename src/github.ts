@@ -150,11 +150,56 @@ export function suppressed(f: ModelFinding, file: PostFile): boolean {
 const SEVERITY_ORDER = { low: 0, medium: 1, high: 2 } as const;
 export const atLeast = (f: ModelFinding, min: keyof typeof SEVERITY_ORDER) => SEVERITY_ORDER[f.severity] >= SEVERITY_ORDER[min];
 
-export function commentBody(f: ModelFinding, fp: string, note?: string): string {
+/**
+ * Splits findings into what gets its own comment (`units`, in their original order) and,
+ * for a rule with `groupAt` or more findings, the others its lead comment stands for.
+ * The lead is the most severe, the first of equals. `groupAt` 0 turns grouping off.
+ */
+export function groupBySameRule<T extends { f: Pick<ModelFinding, "rule_id" | "severity"> }>(
+  items: T[],
+  groupAt: number,
+): { units: T[]; members: Map<T, T[]> } {
+  const rank = { high: 2, medium: 1, low: 0 } as const;
+  const sameRule = new Map<string, T[]>();
+  for (const item of items) sameRule.set(item.f.rule_id, [...(sameRule.get(item.f.rule_id) ?? []), item]);
+  const units: T[] = [];
+  const members = new Map<T, T[]>();
+  for (const item of items) {
+    const group = sameRule.get(item.f.rule_id)!;
+    if (groupAt < 1 || group.length < groupAt) {
+      units.push(item);
+      continue;
+    }
+    const lead = group.reduce((a, b) => (rank[b.f.severity] > rank[a.f.severity] ? b : a));
+    if (item === lead) {
+      units.push(lead);
+      members.set(lead, group.filter((g) => g !== lead));
+    }
+  }
+  return { units, members };
+}
+
+/** Other findings of the same rule that one comment stands for (see `group_threshold`). */
+export interface GroupedFinding {
+  file: string;
+  line: number;
+  fp: string;
+}
+
+export function commentBody(f: ModelFinding, fp: string, note?: string, also: GroupedFinding[] = []): string {
   // Only the model's text is sanitised; the footer is ours, so its HTML must render, not show as "&lt;sub>".
   const model = [`**${f.rule_id}** (${f.severity})${note ? ` · ${note}` : ""}`, "", f.explanation, "", `Suggested fix: ${f.suggested_fix}`];
-  const footer = `<sub>mobile-pr-reviewer · suppress with \`mpr-ignore ${f.rule_id}\` on this line</sub>`;
-  return `${redactSecrets(sanitise(model.join("\n"))).text}\n\n${footer}\n${FP_MARKER(fp)}`;
+  const group = also.length
+    ? [
+        "",
+        `**The same rule found ${also.length} more in this pull request.** One comment covers them all; each needs the same kind of fix:`,
+        ...also.map((g) => `- \`${shownPath(g.file)}:${g.line}\``),
+      ]
+    : [];
+  const footer = `<sub>mobile-pr-reviewer · suppress with \`mpr-ignore ${f.rule_id}\` on the flagged line</sub>`;
+  // Every grouped finding's fingerprint is carried, so none of them is posted again on a later push.
+  const markers = [fp, ...also.map((g) => g.fp)].map(FP_MARKER).join("\n");
+  return `${redactSecrets(sanitise(model.join("\n"))).text}${group.join("\n")}\n\n${footer}\n${markers}`;
 }
 
 // ---------------------------------------------------------------- where it is posted

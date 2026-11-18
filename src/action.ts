@@ -18,6 +18,7 @@ import {
   readFingerprints,
   readLastReviewed,
   readPending,
+  groupBySameRule,
   shownPath,
   SUMMARY_MARKER,
   suppressed,
@@ -171,13 +172,14 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     };
     const numbers = {
       cap: count("comment_cap", "10"),
+      groupAt: count("group_threshold", "3"),
       maxFiles: count("max_files", "40"),
       maxRunTokens: count("max_run_tokens", "1000000"),
       timeoutMs: count("timeout_ms", "600000"),
     };
     const bad = Object.values(numbers).find((v) => typeof v === "string");
     if (typeof bad === "string") return neutral(bad);
-    const { cap, maxFiles, maxRunTokens, timeoutMs } = numbers as Record<keyof typeof numbers, number>;
+    const { cap, groupAt, maxFiles, maxRunTokens, timeoutMs } = numbers as Record<keyof typeof numbers, number>;
     if (timeoutMs < 1) return neutral("Invalid input: timeout_ms must be at least 1.");
     const budgetPerCall = Number(input(env, "max_budget_usd_per_call", "10"));
     if (!Number.isFinite(budgetPerCall) || budgetPerCall <= 0) return neutral("Invalid input: max_budget_usd_per_call must be a positive number.");
@@ -336,13 +338,23 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     const ready = findings
       .map((f) => ({ f, fp: fingerprint(f, byPath.get(f.file)!) }))
       .filter(({ fp }) => (seen.has(fp) ? false : (seen.add(fp), true)));
-    const toPost = dryRun ? [] : ready.slice(0, cap);
-    const inSummary = dryRun ? [...ready] : ready.slice(cap);
+    // A rule that fires group_threshold times or more in one run gets one comment, on its most
+    // severe finding, listing the rest: a repeated pattern is one thing to fix, not a dozen threads.
+    const { units, members } = groupBySameRule(ready, groupAt);
+    type Item = (typeof ready)[number];
+    const withMembers = (items: Item[]) => items.flatMap((i) => [i, ...(members.get(i) ?? [])]);
+    const toPost = dryRun ? [] : units.slice(0, cap);
+    const inSummary = dryRun ? [...ready] : withMembers(units.slice(cap));
     let posted = 0;
+    let grouped = 0;
     for (const item of toPost) {
-      const where = await gh.postFindingComment(pr.number, headSha, item.f.file, commentBody(item.f, item.fp), placementCandidates(item.f, byPath.get(item.f.file)!));
-      if (where) posted++;
-      else inSummary.push(item);
+      const also = (members.get(item) ?? []).map((m) => ({ file: m.f.file, line: m.f.line_start, fp: m.fp }));
+      const body = commentBody(item.f, item.fp, undefined, also);
+      const where = await gh.postFindingComment(pr.number, headSha, item.f.file, body, placementCandidates(item.f, byPath.get(item.f.file)!));
+      if (where) {
+        posted++;
+        grouped += also.length;
+      } else inSummary.push(...withMembers([item]));
     }
     // Files with findings held back are reviewed again next time, so the findings are not lost.
     // Not in a dry run, and not with a cap of 0: those would pay to review the same files on every push.
@@ -354,7 +366,8 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     for (const c of ourInline) {
       const fp = fpOf(c.body);
       if (!fp) continue;
-      if (detected.has(fp)) gone.delete(fp); // seen again: it stands
+      // Seen again, or (for a grouped comment) any finding it stands for seen again: it stands.
+      if ([...readFingerprints([c.body])].some((x) => detected.has(x))) gone.delete(fp);
       else if (reviewedInFull.has(c.path)) gone.set(fp, { fp, path: c.path, rule: c.body.match(/\*\*([A-Z][A-Z0-9-]+)\*\*/)?.[1] ?? "a finding" });
     }
     // Earlier comments that may still stand: not known to be gone.
@@ -375,7 +388,7 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       GONE_MARKER([...gone.values()]),
       "### mobile-pr-reviewer",
       "",
-      `${files.length} file(s) reviewed${sinceLast ? " (changed since the last review, or left pending by it)" : ""} with ${config}; ${posted} new comment(s)${dryRun ? " (dry run: nothing posted inline)" : ""}.`,
+      `${files.length} file(s) reviewed${sinceLast ? " (changed since the last review, or left pending by it)" : ""} with ${config}; ${posted} new comment(s)${grouped ? `, covering ${posted + grouped} findings: repeated findings of one rule share a comment` : ""}${dryRun ? " (dry run: nothing posted inline)" : ""}.`,
       preExisting ? `${preExisting} finding(s) in code this pull request did not change were not posted.` : "",
       partialReason ? `**Partial:** ${partialReason}. Those files are reviewed again on the next push.` : "",
       section("Not posted inline", inSummary.map(({ f }) => `${f.rule_id} at \`${shownPath(f.file)}:${f.line_start}\``)),

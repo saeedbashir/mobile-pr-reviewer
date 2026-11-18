@@ -18,7 +18,7 @@ import { parseAuthMode } from "../src/claude.js";
 import { fileChange, isChanged } from "../src/diff.js";
 import { ParsedFile } from "../src/parse.js";
 import { languageOf, rulesFor, skipReason, VERSION_1_RULES } from "../src/rules.js";
-import { RULE_IDS, type RuleId } from "../src/schema.js";
+import { isRuleId, RULE_IDS, type RuleId } from "../src/schema.js";
 import type { Case, CaseFile } from "../eval/cases.js";
 import { isConfigId, runConfig, type Outcome } from "../eval/configs.js";
 import { fileAt, ghJson } from "./github.js";
@@ -34,6 +34,11 @@ if (!isConfigId(config)) throw new Error(`unknown config ${config}`);
 // leaving newer pull requests unseen for the report window.
 const before = arg("before");
 const concurrency = Number(arg("concurrency", "3"));
+// --rules picks the rules (default: version 1). Anything else, such as the development-only rules, tags the output file.
+const ruleArg = arg("rules");
+const chosenRules: RuleId[] = ruleArg ? ruleArg.split(",").filter(isRuleId) : VERSION_1_RULES;
+if (ruleArg && chosenRules.length !== ruleArg.split(",").length) throw new Error(`unknown rule in --rules ${ruleArg}`);
+const rulesTag = ruleArg ? `-${arg("tag", "rules")}` : "";
 const MAX_FILES = 40;
 const MAX_CHARS = 300_000;
 
@@ -105,7 +110,7 @@ await Promise.all(
           rows.push({ number: pr.number, sha, skipped: "no reviewable source files", files_skipped: skipped.length });
           continue;
         }
-        const rules = VERSION_1_RULES.filter((r) => c.files.some((f) => rulesFor(f.path).includes(r)));
+        const rules = chosenRules.filter((r) => c.files.some((f) => rulesFor(f.path).includes(r)));
         const { outcome, raw } = await runConfig(config, c, 1, 1, {
           mode,
           model,
@@ -115,7 +120,7 @@ await Promise.all(
           rulesDir: join(process.cwd(), "rules"),
           rules,
         });
-        const rawDir = join(cacheDir, "raw", repo.replace("/", "__"), `${pr.number}-${at}-${config}`);
+        const rawDir = join(cacheDir, "raw", repo.replace("/", "__"), `${pr.number}-${at}-${config}${rulesTag}`);
         await mkdir(rawDir, { recursive: true });
         await Promise.all(raw.map((r, i) => writeFile(join(rawDir, `call${i + 1}.json`), r)));
         const strip = (fs: Outcome["findings"]) => fs.map((f) => ({ rule: f.rule_id, file: f.file, line_start: f.line_start, line_end: f.line_end, pattern: f.detected_pattern }));
@@ -167,6 +172,7 @@ const perRule = Object.fromEntries(
 );
 const summary = {
   repo,
+  rules: chosenRules,
   at,
   config,
   window: before ? `merged before ${before} (tuning window)` : "most recent",
@@ -202,5 +208,5 @@ const summary = {
     0,
   ),
 };
-await writeFile(join(dir, config === "B0" && !before ? `spike-yield-${at}.json` : `tune-${config}-${at}${before ? `-before-${before}` : ""}.json`), JSON.stringify({ summary, pull_requests: rows }, null, 2) + "\n");
+await writeFile(join(dir, config === "B0" && !before ? `spike-yield-${at}.json` : `tune-${config}-${at}${before ? `-before-${before}` : ""}${rulesTag}.json`), JSON.stringify({ summary, pull_requests: rows }, null, 2) + "\n");
 console.log(JSON.stringify(summary, null, 2));

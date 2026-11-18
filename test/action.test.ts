@@ -8,6 +8,7 @@ import type { Runner } from "../src/claude.js";
 import { fileChange } from "../src/diff.js";
 import {
   commentBody,
+  groupBySameRule,
   readLastReviewed,
   readPending,
   fingerprint,
@@ -306,6 +307,22 @@ describe("action: a review", () => {
     expect(check(again)).toMatchObject({ conclusion: "neutral" });
   });
 
+  it("posts one comment for a group of findings of one rule, and none of them again on the next run", async () => {
+    const two = [finding(), finding({ line_start: 3, line_end: 4, evidence: "func bind() {\n        handler = {" })];
+    const gh = fakeGitHub();
+    const r1 = await run(gh, reviewer(two), { INPUT_GROUP_THRESHOLD: "2" });
+    expect(r1.posted).toBe(1);
+    expect(gh.review).toHaveLength(1);
+    expect(readFingerprints([gh.review[0]!.body]).size).toBe(2);
+    expect(gh.review[0]!.body).toContain("found 1 more");
+    expect(r1.summary).toContain("covering 2 findings");
+    const r2 = await run(staleCopy(gh), reviewer(two), { INPUT_GROUP_THRESHOLD: "2" });
+    expect(r2.posted).toBe(0);
+    // Without grouping, the same two findings get a comment each.
+    const plain = fakeGitHub();
+    expect((await run(plain, reviewer(two), { INPUT_GROUP_THRESHOLD: "0" })).posted).toBe(2);
+  });
+
   it("posts one comment for two findings of one rule in one construct", async () => {
     const gh = fakeGitHub();
     const r = await run(gh, reviewer([finding(), finding({ line_start: 5, line_end: 5, evidence: "self.refresh()" })]));
@@ -458,6 +475,27 @@ describe("posting helpers", () => {
     expect(sanitise("```suggestion\nx\n```")).toBe("```text\nx\n```");
     expect(redactSecrets("key sk-ant-abcdefghijklmnop and ghp_" + "a".repeat(36)).redacted).toBe(2);
     expect(commentBody(finding({ explanation: "token sk-ant-abcdefghijklmnopq" }) as never, "0".repeat(16))).toContain("[redacted]");
+  });
+
+  it("groups three or more findings of one rule under the most severe, and leaves smaller groups alone", () => {
+    const it_ = (rule: string, severity: string, n: number) => ({ f: { rule_id: rule, severity } as never, fp: String(n) });
+    const items = [it_("ERR-SWALLOWED", "medium", 1), it_("SW-MAIN-THREAD", "high", 2), it_("ERR-SWALLOWED", "high", 3), it_("ERR-SWALLOWED", "low", 4), it_("SW-MAIN-THREAD", "low", 5)];
+    const { units, members } = groupBySameRule(items, 3);
+    expect(units.map((u) => u.fp)).toEqual(["2", "3", "5"]);
+    expect(members.get(items[2]!)!.map((m) => m.fp)).toEqual(["1", "4"]);
+    expect(groupBySameRule(items, 0).units).toHaveLength(5);
+    expect(groupBySameRule(items, 4).units).toHaveLength(5);
+  });
+
+  it("lists the grouped findings in the lead comment and carries all their fingerprints", () => {
+    const body = commentBody(finding() as never, "a".repeat(16), undefined, [
+      { file: "App/B.swift", line: 9, fp: "b".repeat(16) },
+      { file: "App/<C>.swift", line: 3, fp: "c".repeat(16) },
+    ]);
+    expect(body).toContain("found 2 more");
+    expect(body).toContain("`App/B.swift:9`");
+    expect(body).toContain("`App/_C_.swift:3`");
+    expect([...readFingerprints([body])].sort()).toEqual(["a", "b", "c"].map((x) => x.repeat(16)));
   });
 
   it("renders its own footer while escaping the model's HTML", () => {

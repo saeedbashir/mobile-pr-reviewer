@@ -26,6 +26,11 @@ inputs:
   comment_cap:
     description: Inline comments per run; the rest go into the summary
     default: "10"
+  group_threshold:
+    description: >-
+      When one rule fires this many times or more in a run, it gets one comment, on its most severe finding,
+      listing the others; 0 turns grouping off
+    default: "3"
   max_files:
     default: "40"
   max_budget_usd_per_call:
@@ -64,6 +69,7 @@ runs:
         INPUT_EFFORT: ${{ inputs.effort }}
         INPUT_MIN_SEVERITY: ${{ inputs.min_severity }}
         INPUT_COMMENT_CAP: ${{ inputs.comment_cap }}
+        INPUT_GROUP_THRESHOLD: ${{ inputs.group_threshold }}
         INPUT_MAX_FILES: ${{ inputs.max_files }}
         INPUT_MAX_BUDGET_USD_PER_CALL: ${{ inputs.max_budget_usd_per_call }}
         INPUT_MAX_RUN_TOKENS: ${{ inputs.max_run_tokens }}

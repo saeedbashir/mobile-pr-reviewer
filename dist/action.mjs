@@ -2321,13 +2321,39 @@ function suppressed(f, file2) {
 }
 var SEVERITY_ORDER = { low: 0, medium: 1, high: 2 };
 var atLeast = (f, min) => SEVERITY_ORDER[f.severity] >= SEVERITY_ORDER[min];
-function commentBody(f, fp, note) {
+function groupBySameRule(items, groupAt) {
+  const rank = { high: 2, medium: 1, low: 0 };
+  const sameRule = /* @__PURE__ */ new Map();
+  for (const item of items) sameRule.set(item.f.rule_id, [...sameRule.get(item.f.rule_id) ?? [], item]);
+  const units = [];
+  const members2 = /* @__PURE__ */ new Map();
+  for (const item of items) {
+    const group = sameRule.get(item.f.rule_id);
+    if (groupAt < 1 || group.length < groupAt) {
+      units.push(item);
+      continue;
+    }
+    const lead = group.reduce((a, b) => rank[b.f.severity] > rank[a.f.severity] ? b : a);
+    if (item === lead) {
+      units.push(lead);
+      members2.set(lead, group.filter((g) => g !== lead));
+    }
+  }
+  return { units, members: members2 };
+}
+function commentBody(f, fp, note, also = []) {
   const model = [`**${f.rule_id}** (${f.severity})${note ? ` \xB7 ${note}` : ""}`, "", f.explanation, "", `Suggested fix: ${f.suggested_fix}`];
-  const footer = `<sub>mobile-pr-reviewer \xB7 suppress with \`mpr-ignore ${f.rule_id}\` on this line</sub>`;
-  return `${redactSecrets(sanitise(model.join("\n"))).text}
+  const group = also.length ? [
+    "",
+    `**The same rule found ${also.length} more in this pull request.** One comment covers them all; each needs the same kind of fix:`,
+    ...also.map((g) => `- \`${shownPath(g.file)}:${g.line}\``)
+  ] : [];
+  const footer = `<sub>mobile-pr-reviewer \xB7 suppress with \`mpr-ignore ${f.rule_id}\` on the flagged line</sub>`;
+  const markers = [fp, ...also.map((g) => g.fp)].map(FP_MARKER).join("\n");
+  return `${redactSecrets(sanitise(model.join("\n"))).text}${group.join("\n")}
 
 ${footer}
-${FP_MARKER(fp)}`;
+${markers}`;
 }
 function rightSideLines(change, lineCount2, context = 3) {
   const out2 = /* @__PURE__ */ new Set();
@@ -22943,13 +22969,14 @@ async function runAction(deps) {
     };
     const numbers = {
       cap: count("comment_cap", "10"),
+      groupAt: count("group_threshold", "3"),
       maxFiles: count("max_files", "40"),
       maxRunTokens: count("max_run_tokens", "1000000"),
       timeoutMs: count("timeout_ms", "600000")
     };
     const bad = Object.values(numbers).find((v) => typeof v === "string");
     if (typeof bad === "string") return neutral(bad);
-    const { cap, maxFiles, maxRunTokens, timeoutMs } = numbers;
+    const { cap, groupAt, maxFiles, maxRunTokens, timeoutMs } = numbers;
     if (timeoutMs < 1) return neutral("Invalid input: timeout_ms must be at least 1.");
     const budgetPerCall = Number(input2(env, "max_budget_usd_per_call", "10"));
     if (!Number.isFinite(budgetPerCall) || budgetPerCall <= 0) return neutral("Invalid input: max_budget_usd_per_call must be a positive number.");
@@ -23081,20 +23108,27 @@ async function runAction(deps) {
     }
     const seen = /* @__PURE__ */ new Set();
     const ready2 = findings.map((f) => ({ f, fp: fingerprint(f, byPath.get(f.file)) })).filter(({ fp }) => seen.has(fp) ? false : (seen.add(fp), true));
-    const toPost = dryRun ? [] : ready2.slice(0, cap);
-    const inSummary = dryRun ? [...ready2] : ready2.slice(cap);
+    const { units, members: members2 } = groupBySameRule(ready2, groupAt);
+    const withMembers = (items) => items.flatMap((i) => [i, ...members2.get(i) ?? []]);
+    const toPost = dryRun ? [] : units.slice(0, cap);
+    const inSummary = dryRun ? [...ready2] : withMembers(units.slice(cap));
     let posted = 0;
+    let grouped = 0;
     for (const item of toPost) {
-      const where = await gh.postFindingComment(pr.number, headSha, item.f.file, commentBody(item.f, item.fp), placementCandidates(item.f, byPath.get(item.f.file)));
-      if (where) posted++;
-      else inSummary.push(item);
+      const also = (members2.get(item) ?? []).map((m) => ({ file: m.f.file, line: m.f.line_start, fp: m.fp }));
+      const body2 = commentBody(item.f, item.fp, void 0, also);
+      const where = await gh.postFindingComment(pr.number, headSha, item.f.file, body2, placementCandidates(item.f, byPath.get(item.f.file)));
+      if (where) {
+        posted++;
+        grouped += also.length;
+      } else inSummary.push(...withMembers([item]));
     }
     if (!dryRun && cap > 0) for (const { f } of inSummary) pending.add(f.file);
     const gone = new Map(knownGone);
     for (const c of ourInline) {
       const fp = fpOf(c.body);
       if (!fp) continue;
-      if (detected.has(fp)) gone.delete(fp);
+      if ([...readFingerprints([c.body])].some((x) => detected.has(x))) gone.delete(fp);
       else if (reviewedInFull.has(c.path)) gone.set(fp, { fp, path: c.path, rule: c.body.match(/\*\*([A-Z][A-Z0-9-]+)\*\*/)?.[1] ?? "a finding" });
     }
     const standing = ourInline.filter((c) => fpOf(c.body) && !gone.has(fpOf(c.body)));
@@ -23110,7 +23144,7 @@ async function runAction(deps) {
       GONE_MARKER([...gone.values()]),
       "### mobile-pr-reviewer",
       "",
-      `${files.length} file(s) reviewed${sinceLast ? " (changed since the last review, or left pending by it)" : ""} with ${config2}; ${posted} new comment(s)${dryRun ? " (dry run: nothing posted inline)" : ""}.`,
+      `${files.length} file(s) reviewed${sinceLast ? " (changed since the last review, or left pending by it)" : ""} with ${config2}; ${posted} new comment(s)${grouped ? `, covering ${posted + grouped} findings: repeated findings of one rule share a comment` : ""}${dryRun ? " (dry run: nothing posted inline)" : ""}.`,
       preExisting ? `${preExisting} finding(s) in code this pull request did not change were not posted.` : "",
       partialReason ? `**Partial:** ${partialReason}. Those files are reviewed again on the next push.` : "",
       section("Not posted inline", inSummary.map(({ f }) => `${f.rule_id} at \`${shownPath(f.file)}:${f.line_start}\``)),
