@@ -1,8 +1,8 @@
 # mobile-pr-reviewer
 
-Reviews React Native and Swift pull requests for four mobile bug classes that linters miss, and publishes how accurate it is.
+Reviews React Native and Swift pull requests for mobile bug classes that linters miss, and publishes how accurate it is.
 
-> **Status, 16 November 2026:** the pipeline, the evaluation harness and the GitHub Action are built and tested: 129 keyless tests, development runs, and real-code runs. **There are no published accuracy numbers yet.** The frozen test set is written by a person and has not been run. The numbers below are development and first-round real-code numbers, labelled as such.
+> **Status, 18 November 2026:** the pipeline, the evaluation harness and the GitHub Action are built and tested: 136 keyless tests, development runs, and two rounds of real-code runs. **There are no published accuracy numbers yet.** The frozen test set is written by a person and has not been run. The numbers below are development and tuning-window numbers, labelled as such.
 
 ## What it will report
 
@@ -13,13 +13,26 @@ Two results side by side, because neither is credible alone:
 
 ## Rules (provisional)
 
+Version 1, which the Action accepts. All are off until a workflow names them.
+
 | Rule | Bug class | Scope |
 |---|---|---|
 | SW-RETAIN-CYCLE | Retain cycle through a strongly captured `self` | Swift |
 | IAP-TXN-LIFECYCLE | Purchase transaction finished at the wrong time or never | Swift, React Native |
-| ~~IAP-UNVERIFIED-UNLOCK~~ | Deferred from version 1: the cross-file pass it needs is not built (plan, cut line 2) | |
 | RN-EFFECT-CLEANUP | Listener, subscription or timer in an effect with no cleanup | React Native |
 | RN-ASYNC-RACE | Stale async response can overwrite a newer one | React Native |
+
+In development: rule files and development cases exist, and the harness runs them, but the Action refuses them until each has a frozen test set and labelled real-code findings. They were chosen by a [research pass](docs/build-log.md) for how often their code changes in pull requests, documented cost, and no default linter covering them.
+
+| Rule | Bug class | Scope |
+|---|---|---|
+| SW-MAIN-THREAD | UI state changed off the main thread, or blocking work on it | Swift |
+| SW-TASK-LIFETIME | Stored task loops forever while holding `self` | Swift |
+| SW-SWIFTUI-OWNERSHIP | SwiftUI view owns or creates its model the wrong way | Swift |
+| ERR-SWALLOWED | Error silently dropped on a write, purchase or auth path | Swift, React Native |
+| RN-SECRET-STORAGE | Secret or token stored or shipped where it can be read | React Native |
+
+Deferred: IAP-UNVERIFIED-UNLOCK needs the cross-file pass, which is not built (plan, cut line 2).
 
 ## How it works
 
@@ -52,37 +65,40 @@ See [ADR 2](docs/adr/0002-auth-modes-and-isolation.md) for the measurements behi
 | CLI wrapper, grounding, change filter | Built and tested |
 | Configurations B0, B1, C1 (single call), B1V (with verifier), C2 (per file), C3 (per file with verifier) | Built and tested |
 | Evaluation harness, scorer, decision rule | Built and tested |
-| GitHub Action: posting, deduplication, re-review on push, earlier findings no longer detected, neutral checks | Bundled (`dist/`): only the pinned Claude Code CLI is installed at run time. Tested against a fake GitHub and a temporary git repository; **not yet run on a live repository**. Rules are off by default (plan section 2); the default configuration is B1, the development-set recommendation |
+| GitHub Action: posting, deduplication, grouping of repeated findings, re-review on push, earlier findings no longer detected, neutral checks | Bundled (`dist/`): only the pinned Claude Code CLI is installed at run time. Tested against a fake GitHub and a temporary git repository; **not yet run on a live repository**. Rules are off by default (plan section 2); the default configuration is B1, the development-set recommendation |
 | Linter baseline | Run on the development cases: SwiftLint and ESLint caught 2 of 40 positives, both incidentally ([results](results/dev/linter-baseline.md)) |
-| Development cases | 90, AI-assisted, for four rules |
+| Development cases | 200, AI-assisted, for nine rules |
 | Test cases | Not written. They are written by a person, in a private repository, and frozen before the one run |
 | Rule provenance notes | Not written. They are the author's own production experience |
+| Independent reviews | Six rounds by separate agents; every confirmed finding fixed |
 
 ## Development numbers (not results)
 
-These come from AI-assisted development cases that the rules were tuned on. Every run, including the superseded ones, is in [results/dev](results/dev/README.md). Each rule has 10 positives and 10 look-alikes, run 3 times. The rows give recall, then the look-alike false-positive rate.
+These come from AI-assisted development cases that the rules were tuned on. Every run, including the superseded ones, is in [results/dev](results/dev/README.md). The latest runs put all nine rules in one prompt, on 200 cases, each run 3 times. The rows give recall, then the look-alike false-positive rate.
 
-| Rule | B0 (names only) | B1 | C1 | B1V | C2 | C3 |
-|---|---|---|---|---|---|---|
-| SW-RETAIN-CYCLE | 100%, 3% | 100%, 0% | 100%, 0% | 100%, 0% | 100%, 0% | 100%, 0% |
-| IAP-TXN-LIFECYCLE | 100%, 0% | 100%, 0% | 100%, 0% | 100%, 0% | 100%, 0% | 100%, 0% |
-| RN-EFFECT-CLEANUP | 100%, 20% | 100%, 0% | – | – | – | 100%, 0% |
-| RN-ASYNC-RACE | 100%, 0% | 100%, 0% | – | – | – | 100%, 0% |
+| Rule | B1 | C3 |
+|---|---|---|
+| SW-RETAIN-CYCLE | 100%, 0% | 98%, 0% |
+| IAP-TXN-LIFECYCLE | 100%, 0% | 100%, 0% |
+| RN-EFFECT-CLEANUP | 100%, 0% | 100%, 0% |
+| RN-ASYNC-RACE | 100%, 0% | 100%, 0% |
+| SW-MAIN-THREAD | 100%, 0% | 89%, 0% |
+| SW-TASK-LIFETIME | 100%, 0% | 100%, 0% |
+| SW-SWIFTUI-OWNERSHIP | 100%, 0% | 76%, 0% |
+| ERR-SWALLOWED | 100%, 0% | 100%, 0% |
+| RN-SECRET-STORAGE | 100%, 0% | 100%, 0% |
 
-**What these numbers show.** A model with only the rule names already finds every planted bug, so these cases are too easy to separate the configurations; the [audit](results/dev/audit-1.md) says so. What the written criteria do show is the removal of B0's false positives on look-alikes.
+**What these numbers show.** The cases are easy: a model given only the rule names (B0) already finds 89 to 100% of them. What the written criteria do show is precision on look-alikes, and what correcting the rules did: with their earlier text, the version 1 rules missed 9 of the 11 bug shapes the research added. C3 reviews one file at a time, so it misses bugs whose evidence is in a second file; B1 does not, and costs about half as much.
 
-## Real code, first round
+## Real code, tuning windows
 
-On 107 commits from five private apps (950 files, some commits truncated), C3 posted 2 findings, and neither was a bug the reviewed commit introduced:
+**Private apps, round 2** ([summary](results/realworld-summary.md)). On 119 commits from four private apps, B1 with eight rules posted 27 distinct findings. One AI labeller judged 23 true, 4 plausible and none false. Round 1, with the four version 1 rules under C3, posted 2 findings in 107 commits. The rounds changed rules and configuration at once, but most of the gain is one rule: ERR-SWALLOWED found 19, mostly unchecked `try?` on database saves.
 
-- **The true one** was an old retain cycle in a construct the commit touched.
-- **The other** was arguable, and led to a rule refinement.
+**Public code** ([tune-window-2](eval/realworld/tune-window-2.md)). On 63 public pull requests merged before 1 May 2026 (Open edX iOS and Bluesky), B1 with eight rules posted 5 findings: 1 true, 3 plausible, 1 false. Version 1 alone had found 1. The false one, and two plausible ones, led to changes in SW-SWIFTUI-OWNERSHIP.
 
-It found 24 of 24 bugs injected into real files, with no other findings in them. Those injections are blatant: B0, which has no criteria, found all 12 Swift ones too (it was not run on the React Native ones). The [summary](results/realworld-summary.md) has the details and the caveats: one AI labeller, a tuning window, and very low yield.
+**Injected bugs.** It found 24 of 24 bugs injected into real files with the version 1 rules. Those injections are blatant: B0 found all 12 Swift ones too.
 
-## Public code, tuning window
-
-Of 63 public pull requests merged before 1 May 2026 (Open edX iOS and Bluesky), 59 were reviewed by at least one of B1 and C3, and between them they posted one distinct finding. It is a true retain cycle in Open edX, labelled by one AI reviewer, and there were no false positives. See [eval/realworld/tune-window-1.md](eval/realworld/tune-window-1.md). These commits are the tuning window; the published precision will come from a later window, labelled by two people.
+All of these are tuning windows: the rules were changed after seeing them, so they cannot be the published numbers. Those come from a later window, labelled by two people.
 
 ## Prior art
 
@@ -116,7 +132,8 @@ To be filled in with sample sizes and intervals once there are results. Known no
 - **Spend limits in the Action:** a token budget per review (`max_run_tokens`, 1 million by default, input and output), checked before each call, plus a timeout per call. When the budget runs out, the review is marked partial and the check is neutral.
 - **Spend limit in the evaluation harness:** `--max-run-tokens`, 2 million by default.
 - **Overshoot:** both are checked before a call starts, so one review can overshoot by the calls already running.
-- **Real-world yield is very low**, so no rule yet has the evidence to be switched on by default.
+- **Yield differs widely by codebase.** 27 findings in 119 private commits, but 5 in 63 public pull requests and none in Bluesky's 30. Rules stay off by default; teams switch on what fits their code.
+- **Repeated findings are grouped:** a rule that fires `group_threshold` times or more in one run (3 by default) gets one comment listing the rest.
 
 ## How it was built
 

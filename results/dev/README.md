@@ -35,4 +35,14 @@ These runs use a copy of the case folders taken at the commit named in each head
 
 The candidate rules are registered for development only; the Action refuses them until they have a test set and real-code labels.
 
+## 18 November 2026: all nine rules together, after the sixth review
+
+| File | Rules | Configuration | Status |
+|---|---|---|---|
+| dev-secret-B0-1 | RN-SECRET-STORAGE | B0 | Audited: one case was missed in every repeat because the change filter judged a finding by its first line only. Fixed in the filter (a022689) |
+| dev-all-B1-2 | all nine (four version 1, five in development) | B1 | Current. 200 cases × 3: 100% recall for every rule, no false positives, 0.5% flips. 20.30 USD |
+| dev-all-C3-2 | same | C3 | Current. 76 to 100% recall, no false positives. Its misses are two-file cases (main thread, SwiftUI ownership) whose evidence is in the other file. 36.76 USD |
+
+These runs use the rule text after the sixth review (8765453). B1 is better than C3 on these cases and costs about half as much, so B1 stays the default. A first attempt (dev-all-B1-1) was stopped part-way when the review's fixes changed the rule files, and discarded.
+
 **Summary of the 13 November runs:** every configuration found every planted bug, and the written criteria removed B0's look-alike false positives. The cases are too easy to separate configurations; see `audit-1.md`. The 17 November runs in the table above are not all at 100%.

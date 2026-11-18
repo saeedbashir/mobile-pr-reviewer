@@ -295,3 +295,14 @@ Tests: 129, all passing without a key.
 - **For the owner:** provenance notes for the four candidate rules; the draft calls marked in their guidelines; confirming the round-2 labels; whether to group repeated ERR-SWALLOWED findings before it ships; a freeze tag and test sets for any rule that ships.
 
 Tests: 130, all passing without a key.
+
+## 18 November 2026: a fifth candidate rule, grouping, public evidence, sixth review
+
+- **RN-SECRET-STORAGE**, the next rule the research ranked: guideline, 20 development cases, B0 audit, rule file.
+- **Change filter.** The B0 audit found a true finding discarded in every repeat: it covered a changed line but started one line early, inside an unchanged callback. A finding now also counts when one of its own lines is changed code.
+- **Grouping** (`group_threshold`, default 3): a rule that fires that often in one run gets one comment listing the rest, carrying every grouped fingerprint so none is posted again. Real code had produced a dozen comments for one pattern.
+- **Public tuning window with the candidate rules** (`eval/realworld/tune-window-2.md`): 5 findings in 63 pull requests, 1 true, 3 plausible, 1 false. SW-SWIFTUI-OWNERSHIP gained clause 5 and a narrower clause 4 from them.
+- **Sixth independent review**, of 7a57d57..61edac6: a wrong look-alike in SW-MAIN-THREAD, contradictions between and within rule files, an unlabelled bug in one case, untested refusal of the development rules, a credential-mismatch stop that a resume would skip, and two misleading claims in the docs. All fixed in 8765453.
+- **All nine rules on 200 development cases**: B1 100% recall and no false positives for every rule; C3 76 to 100%, missing two-file cases. B1 stays the default.
+
+Tests: 136, all passing without a key.
