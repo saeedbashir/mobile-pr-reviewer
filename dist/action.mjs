@@ -2632,7 +2632,8 @@ var RULES = {
     name: "Error silently dropped on a write, purchase or auth path",
     kinds: ["swift", "react-native"],
     pass: "per-file"
-  }
+  },
+  "RN-SECRET-STORAGE": { name: "Secret or token stored or shipped where it can be read", kinds: ["react-native"], pass: "per-file" }
 };
 var VERSION_1_RULES = ["SW-RETAIN-CYCLE", "IAP-TXN-LIFECYCLE", "RN-EFFECT-CLEANUP", "RN-ASYNC-RACE"];
 var SOURCE_EXT = {
@@ -22556,7 +22557,8 @@ var RULE_IDS = [
   "SW-MAIN-THREAD",
   "SW-TASK-LIFETIME",
   "SW-SWIFTUI-OWNERSHIP",
-  "ERR-SWALLOWED"
+  "ERR-SWALLOWED",
+  "RN-SECRET-STORAGE"
 ];
 var ModelFinding = external_exports.object({
   rule_id: external_exports.enum([...RULE_IDS, "other"]),

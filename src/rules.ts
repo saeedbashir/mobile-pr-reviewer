@@ -42,11 +42,12 @@ export const RULES: Record<RuleId, { name: string; kinds: FileKind[]; pass: "per
     kinds: ["swift", "react-native"],
     pass: "per-file",
   },
+  "RN-SECRET-STORAGE": { name: "Secret or token stored or shipped where it can be read", kinds: ["react-native"], pass: "per-file" },
 };
 
 /**
  * Rules in version 1. IAP-UNVERIFIED-UNLOCK is deferred with the cross-file pass (decision 18, ADR 9).
- * The four rules after it in RULES are in development (docs/build-log.md) and the Action refuses them.
+ * The five rules after it in RULES are in development (docs/build-log.md) and the Action refuses them.
  */
 export const VERSION_1_RULES: RuleId[] = ["SW-RETAIN-CYCLE", "IAP-TXN-LIFECYCLE", "RN-EFFECT-CLEANUP", "RN-ASYNC-RACE"];
 

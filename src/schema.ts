@@ -15,6 +15,7 @@ export const RULE_IDS = [
   "SW-TASK-LIFETIME",
   "SW-SWIFTUI-OWNERSHIP",
   "ERR-SWALLOWED",
+  "RN-SECRET-STORAGE",
 ] as const;
 
 export type RuleId = (typeof RULE_IDS)[number];
