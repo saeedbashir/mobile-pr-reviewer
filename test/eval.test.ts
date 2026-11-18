@@ -299,6 +299,23 @@ describe("harness end to end with a fake model", () => {
     expect(score.thresholdFlags.join(" ")).toMatch(/look-alike false-positive rate 100.0% is over 10%/);
   });
 
+  it("stops on a credential mismatch, and a resume after the fix runs the stopped case again", async () => {
+    // Stateless, unlike \`fake\`, so this test does not use up its one planned failure.
+    const stable: Runner = async (args, stdin, o) =>
+      stdin.includes("source.sink") ? fake(args, stdin, o) : { exitCode: 0, stdout: result([]), stderr: "", timedOut: false };
+    const wrongKey: Runner = async (args, stdin, o) => {
+      const r = await stable(args, stdin, o);
+      return { ...r, stdout: r.stdout.replace('"apiKeySource":"none"', '"apiKeySource":"ANTHROPIC_API_KEY"') };
+    };
+    const opts = { ...options(), runId: "auth", concurrency: 1, repeats: 1, runner: wrongKey };
+    await expect(runHarness(opts)).rejects.toThrow(/credential that does not match/);
+    const stopped = await readOutcomes(join(root, "results", "runs", "auth"));
+    expect(stopped.map((x) => x.failure)).toEqual(["auth-mismatch"]);
+    const resumed = await runHarness({ ...opts, runner: stable });
+    const byCase = new Map(resumed.outcomes.filter((x) => x.ok).map((x) => [x.caseId, x]));
+    expect(byCase.size).toBe(3);
+  });
+
   it("refuses a resume with different settings, the test set without --frozen-run, and unbuilt configurations", async () => {
     await expect(runHarness({ ...options(), model: "other" })).rejects.toThrow(/different model/);
     await expect(runHarness({ ...options(), maxBudgetUsdPerCall: 9 })).rejects.toThrow(/different max_budget_usd_per_call/);

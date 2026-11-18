@@ -2357,7 +2357,9 @@ function commentBody(f, fp, note, also = []) {
   ] : [];
   const footer = `<sub>mobile-pr-reviewer \xB7 suppress with \`mpr-ignore ${f.rule_id}\` on the flagged line</sub>`;
   const markers = [fp, ...also.map((g) => g.fp)].map(FP_MARKER).join("\n");
-  return `${redactSecrets(sanitise(model.join("\n"))).text}${group.join("\n")}
+  let text = redactSecrets(sanitise(model.join("\n"))).text;
+  if ((text.match(/^\s*(```|~~~)/gm) ?? []).length % 2 === 1) text += "\n```";
+  return `${text}${group.join("\n")}
 
 ${footer}
 ${markers}`;
@@ -22586,7 +22588,7 @@ var RULE_IDS = [
   "IAP-UNVERIFIED-UNLOCK",
   "RN-EFFECT-CLEANUP",
   "RN-ASYNC-RACE",
-  // Development only, not in version 1 (src/rules.ts): no rule file is shipped until each has been evaluated.
+  // Development only, not in version 1 (src/rules.ts): their rule files exist, but the Action refuses them until each has a test set.
   "SW-MAIN-THREAD",
   "SW-TASK-LIFETIME",
   "SW-SWIFTUI-OWNERSHIP",
@@ -22925,7 +22927,7 @@ async function runAction(deps) {
   const requested = input2(env, "rules", "").split(",").map((r2) => r2.trim()).filter(Boolean);
   const unknown2 = requested.filter((r2) => !VERSION_1_RULES.includes(r2));
   if (unknown2.length) {
-    const why = unknown2.map((r2) => r2 in RULES ? `${r2} (deferred from version 1)` : `${r2} (not a rule)`).join(", ");
+    const why = unknown2.map((r2) => r2 in RULES ? `${r2} (not in version 1: deferred or still in development)` : `${r2} (not a rule)`).join(", ");
     return skip(`mobile-pr-reviewer: invalid input rules: ${why}. Version 1 rules are ${VERSION_1_RULES.join(", ")}. Nothing was reviewed.`);
   }
   const rules = requested;
@@ -23131,7 +23133,8 @@ async function runAction(deps) {
       } else inSummary.push(...withMembers([item]));
     }
     if (!dryRun && cap > 0) for (const { f } of inSummary) pending.add(f.file);
-    const gone = new Map(knownGone);
+    const ourFps = readFingerprints(ourInline.map((c) => c.body));
+    const gone = new Map([...knownGone].filter(([fp]) => ourFps.has(fp)));
     for (const c of ourInline) {
       const fp = fpOf(c.body);
       if (!fp) continue;

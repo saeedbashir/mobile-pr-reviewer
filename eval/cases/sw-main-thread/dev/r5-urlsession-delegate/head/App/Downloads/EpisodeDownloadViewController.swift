@@ -19,8 +19,8 @@ final class EpisodeDownloadViewController: UIViewController, URLSessionDownloadD
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
                     didFinishDownloadingTo location: URL) {
-        try? FileManager.default.moveItem(at: location, to: EpisodeStore.localURL(for: episodeURL))
-        statusLabel.text = "Downloaded"
+        let saved = EpisodeStore.save(downloadedFile: location, for: episodeURL)
+        statusLabel.text = saved ? "Downloaded" : "Download failed"
     }
 }
 

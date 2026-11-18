@@ -7,16 +7,17 @@ A listener, subscription or repeating timer created in an effect and never remov
 1. A listener or subscription is created in `useEffect`, `useLayoutEffect` or `useFocusEffect` (for example `addEventListener`, `addListener`, `subscribe`, `on`, `NetInfo.addEventListener`, `Linking.addEventListener`, `Keyboard.addListener`, a socket `on`), and the effect returns no cleanup that removes it.
 2. A repeating timer (`setInterval`) is created in such an effect and not cleared in its cleanup.
 3. Broken fix: the effect returns a cleanup, but it does not remove every subscription the effect created.
-4. Broken fix: the cleanup calls a removal API that React Native no longer has (`AppState.removeEventListener`, `Dimensions.removeEventListener`, `Linking.removeEventListener`, `Keyboard.removeListener`) instead of calling `.remove()` on the subscription that `addEventListener` or `addListener` returned; or it removes a different function from the one that was subscribed.
-5. `useFocusEffect` whose callback is not wrapped in `useCallback`. React Navigation runs it again on every render while the screen is focused, so it unsubscribes and resubscribes, or refetches, on every render.
+4. Broken fix: the cleanup calls a removal API that React Native no longer has (`AppState.removeEventListener`, `Dimensions.removeEventListener`, `Linking.removeEventListener`, `Keyboard.removeListener`) instead of calling `.remove()` on the subscription that `addEventListener` or `addListener` returned, so the cleanup throws and the listener stays; or it removes a different function from the one that was subscribed.
+5. `useFocusEffect` whose callback is not wrapped in `useCallback` and creates a listener, subscription or timer. React Navigation runs it again on every render while the screen is focused, so it unsubscribes and resubscribes on every render. A request in such a callback is RN-ASYNC-RACE's concern, not this rule's.
 6. A `setTimeout` in an effect with a non-empty dependency list, whose callback uses those dependencies or has a side effect (navigation, a toast, analytics, a network request, storage), with no `clearTimeout` in the cleanup. An old timeout fires after the value changed. Severity low.
 7. A `requestAnimationFrame` loop started in an effect with no `cancelAnimationFrame` in the cleanup.
+8. Broken fix: an implicit return of a subscription object rather than a function, such as `useEffect(() => Keyboard.addListener("keyboardDidShow", f), [])`. React expects a cleanup function, so nothing is removed.
 
 Anchor a finding on the line that creates the listener, subscription or timer, or for clause 5 on the `useFocusEffect` line.
 
 ## Do not report
 
-- An effect that returns the subscription's own remove function, including the implicit-return form `useEffect(() => navigation.addListener("focus", f), [navigation])`.
+- An effect that returns the subscription's own remove function, including the implicit-return form for APIs that return a function, such as `useEffect(() => navigation.addListener("focus", f), [navigation])`.
 - `useSyncExternalStore(subscribe, …)` where `subscribe` returns the function that unsubscribes.
 - A subscription owned by a library hook, such as `useAppState` or `useKeyboard`.
 - A one-shot `setTimeout` in an effect with an empty dependency list whose callback only sets state.

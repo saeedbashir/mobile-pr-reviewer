@@ -4,15 +4,23 @@ import SwiftUI
 final class PlayerModel: ObservableObject {
     @Published var isPlaying = false
     @Published var trackTitle = ""
+    init(trackTitle: String = "") { self.trackTitle = trackTitle }
+}
+
+@MainActor
+final class PlayerQueue: ObservableObject {
+    @Published private(set) var current = PlayerModel()
+    func next(title: String) { current = PlayerModel(trackTitle: title) }
 }
 
 struct PlayerScreen: View {
-    @StateObject private var player = PlayerModel()
+    @StateObject private var queue = PlayerQueue()
 
     var body: some View {
         VStack {
-            Text(player.trackTitle)
-            PlayerControls(player: player)
+            Text(queue.current.trackTitle)
+            PlayerControls(player: queue.current)
+            Button("Next") { queue.next(title: "Up next") }
         }
     }
 }

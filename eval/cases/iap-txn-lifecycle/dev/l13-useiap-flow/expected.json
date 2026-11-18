@@ -3,7 +3,7 @@
   "kind": "lookalike",
   "rule": "IAP-TXN-LIFECYCLE",
   "composite": false,
-  "covers": "look-alike, library-managed purchase flow",
+  "covers": "look-alike 12, a useIAP flow that grants on the server, then finishes",
   "author": "ai-assisted",
   "expected": [],
   "lookalikes": [
@@ -13,5 +13,5 @@
       "anchor_line": 11
     }
   ],
-  "notes": "No installed react-native-iap or expo-iap version offers a flow that finishes purchases by itself, so this is a correct useIAP flow: grant on the server, then finishTransaction with isConsumable true."
+  "notes": "A correct useIAP flow: grant on the server, then finishTransaction with isConsumable true. Purchase errors go to onPurchaseError, so requestPurchase in onPress is not a swallowed error either. (Not a library-finishes-itself flow: the installed versions could not be checked.)"
 }

@@ -10,7 +10,7 @@ export const RULE_IDS = [
   "IAP-UNVERIFIED-UNLOCK",
   "RN-EFFECT-CLEANUP",
   "RN-ASYNC-RACE",
-  // Development only, not in version 1 (src/rules.ts): no rule file is shipped until each has been evaluated.
+  // Development only, not in version 1 (src/rules.ts): their rule files exist, but the Action refuses them until each has a test set.
   "SW-MAIN-THREAD",
   "SW-TASK-LIFETIME",
   "SW-SWIFTUI-OWNERSHIP",

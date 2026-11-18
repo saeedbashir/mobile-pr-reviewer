@@ -10,7 +10,7 @@ final class PaymentObserver: NSObject, SKPaymentTransactionObserver {
     func paymentQueue(_ queue: SKPaymentQueue, updatedTransactions transactions: [SKPaymentTransaction]) {
         for t in transactions {
             switch t.transactionState {
-            case .purchased:
+            case .purchased, .restored:
                 deliver(t)
                 queue.finishTransaction(t)
             default:

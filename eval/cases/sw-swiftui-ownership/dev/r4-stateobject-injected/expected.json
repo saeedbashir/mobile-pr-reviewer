@@ -3,7 +3,7 @@
   "kind": "positive",
   "rule": "SW-SWIFTUI-OWNERSHIP",
   "composite": false,
-  "covers": "4, @StateObject for a model the parent owns",
+  "covers": "4, @StateObject from an injected model the parent replaces",
   "author": "ai-assisted",
   "expected": [
     {
@@ -14,5 +14,6 @@
       "line_end": 4
     }
   ],
-  "lookalikes": []
+  "lookalikes": [],
+  "notes": "The parent's queue replaces the PlayerModel on Next, but the child's @StateObject keeps the first instance, so the controls drive a stale player. Revised 18 November 2026 after review: the earlier parent always passed the same instance, which is harmless."
 }

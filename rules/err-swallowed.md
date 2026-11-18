@@ -6,7 +6,7 @@ Scope: the operation is one whose failure the user or the data must know about, 
 
 ## Report when
 
-1. Swift: `try?` used as a statement on such a call (not bound, no `??`, no nil branch), with no fallback, log or user-visible error. For example `try? context.save()`, `try? FileManager.default.removeItem(at:)` on user data, `try? await api.updateProfile(...)`, `try? keychain.set(token)`, `try? await AppStore.sync()`.
+1. Swift: `try?` on such a call whose failure is not handled: used as a statement, or bound or compared (`guard (try? ...) != nil else { return }`) where the failure branch neither logs nor tells the user. For example `try? context.save()`, `try? FileManager.default.removeItem(at:)` on user data, `try? await api.updateProfile(...)`, `try? keychain.set(token)`, `try? await AppStore.sync()`.
 2. Swift: an empty `catch {}`, or a `catch` whose body is only a comment, around such a call.
 3. TypeScript or JavaScript: a promise from such a call (a network write, a storage write, auth, a purchase), in an event handler or effect, that is not awaited inside `try`/`catch`, has no `.catch` that handles it, and is not returned. An empty `.catch(() => {})` counts as no handling. For example `api.saveDraft(draft);` in `onPress`, `AsyncStorage.setItem(...)` followed by navigating away as if saved, `signOut();`.
 4. TypeScript or JavaScript: an empty `catch {}` or `catch (e) {}` around such a call.
@@ -23,6 +23,8 @@ Anchor a finding on the line with the `try?`, the `catch`, the call that floats,
 - A promise returned to the caller.
 - `.catch(showError)` or another `.catch` that reports the error.
 - React Query or SWR mutations with `onError`.
+- A `react-native-iap` or `expo-iap` purchase request whose errors arrive through a purchase error listener (`purchaseErrorListener`, `onPurchaseError`, `useIAP`'s error callback).
+- A `.catch` that ignores only an `AbortError`, the expected result of cancelling a stale request.
 - A `catch` that only prints. That is weak, but this rule does not report it.
 - Projects with typescript-eslint's `no-floating-promises` enabled, for clause 3. The linter already reports it.
 

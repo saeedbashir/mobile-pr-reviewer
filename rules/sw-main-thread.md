@@ -2,7 +2,7 @@
 
 UIKit and SwiftUI state must change on the main thread, and the main thread must not block. A UI change from a background callback produces crashes, corrupted layout and lost updates, usually rarely and hard to reproduce. Blocking work on the main thread freezes the screen and gets the app killed by the watchdog.
 
-Scope: code that Swift 6 strict concurrency does not check, that is Swift 5 language mode, or a type or function that is not `@MainActor`. Inside a `@MainActor` type in Swift 6 mode the compiler already rejects most of these.
+Scope: code that Swift 6 strict concurrency does not check. In Swift 5 language mode that includes callback closures inside a `@MainActor` type: a completion handler, a GCD closure or a Combine `sink` still runs on whatever queue calls it. In Swift 6 mode the compiler rejects most of these inside `@MainActor` types.
 
 "UI state" means view and view-controller state (outlets and their properties, `reloadData()`, `endRefreshing()`, a controller's stored properties that its views read, such as a table's data-source array), an `@Published` property of an `ObservableObject`, or a property of an `@Observable` model that a view reads. A plain property of a non-UI class is not UI state unless the code shows a view reads it.
 
@@ -18,7 +18,7 @@ UI state is changed in a callback that runs on a background thread:
 
 Blocking work on the main thread:
 
-6. In `viewDidLoad`, `viewWillAppear`, a SwiftUI `body`, an `@IBAction` or another main-thread entry point: `Data(contentsOf:)` or `String(contentsOf:)` with a remote URL or a large user file; `semaphore.wait()` or `group.wait()`; `DispatchQueue.main.sync` called from the main thread (a deadlock); a synchronous read or decode of a large file; a synchronous Core Data fetch through a background context (`performAndWait` from main).
+6. In `viewDidLoad`, `viewWillAppear`, a SwiftUI `body`, an `@IBAction` or another main-thread entry point: `Data(contentsOf:)` or `String(contentsOf:)` with a remote URL or a large user file; `semaphore.wait()` or `group.wait()`; `DispatchQueue.main.sync` called from the main thread (it traps at once); a synchronous read or decode of a large file; a synchronous Core Data fetch through a background context (`performAndWait` from main).
 
 Broken fixes count under the clause of the callback they sit in:
 
@@ -32,7 +32,7 @@ Anchor a finding on the first line in the background callback that changes UI st
 - Every UI change in the callback is inside `DispatchQueue.main.async { }`, `await MainActor.run { }` or `Task { @MainActor in }`.
 - A Combine pipeline with `receive(on: DispatchQueue.main)` or `receive(on: RunLoop.main)` after the last background step.
 - A block observer registered with `queue: .main` or `queue: OperationQueue.main`.
-- A `@MainActor` type or function, including one that awaits an async URLSession call such as `try await URLSession.shared.data(from:)`. After the `await` it resumes on the main actor.
+- Code running directly in a `@MainActor` function, including after an `await` such as `try await URLSession.shared.data(from:)`: it resumes on the main actor. This does not cover callback closures inside a `@MainActor` type in Swift 5 mode (see Scope).
 - A delegate set up with `delegateQueue: .main` or a main-queue sample buffer queue.
 - A background callback that changes only non-UI state: local variables, a thread-safe cache such as `NSCache`, or a value handed to a completion that the caller moves to the main thread.
 - SwiftUI `body`, `.task { }` and `.onAppear { }` closures, and `@State` writes after an `await` in `.task`.

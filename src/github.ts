@@ -199,7 +199,10 @@ export function commentBody(f: ModelFinding, fp: string, note?: string, also: Gr
   const footer = `<sub>mobile-pr-reviewer · suppress with \`mpr-ignore ${f.rule_id}\` on the flagged line</sub>`;
   // Every grouped finding's fingerprint is carried, so none of them is posted again on a later push.
   const markers = [fp, ...also.map((g) => g.fp)].map(FP_MARKER).join("\n");
-  return `${redactSecrets(sanitise(model.join("\n"))).text}${group.join("\n")}\n\n${footer}\n${markers}`;
+  let text = redactSecrets(sanitise(model.join("\n"))).text;
+  // An unclosed fence in the model's text would swallow everything after it, footer included.
+  if ((text.match(/^\s*(```|~~~)/gm) ?? []).length % 2 === 1) text += "\n```";
+  return `${text}${group.join("\n")}\n\n${footer}\n${markers}`;
 }
 
 // ---------------------------------------------------------------- where it is posted

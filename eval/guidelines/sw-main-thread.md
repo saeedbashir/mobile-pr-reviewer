@@ -14,7 +14,7 @@ TODO (owner): two or three sentences, in your own words, about a time you debugg
 
 ## Scope
 
-The rule applies to code that Swift 6 strict concurrency does not check: Swift 5 language mode, or a type or function that is not `@MainActor`. In Swift 6 mode the compiler already rejects most of clause 1 inside `@MainActor` types, so a finding there would duplicate a compile error.
+The rule applies to code that Swift 6 strict concurrency does not check: Swift 5 language mode (including callback closures inside a `@MainActor` type, which run on whatever queue calls them), or a type or function that is not `@MainActor`. In Swift 6 mode the compiler already rejects most of clause 1 inside `@MainActor` types, so a finding there would duplicate a compile error.
 
 "UI state" means: UIKit or AppKit view and view-controller state (outlets, their properties, `reloadData()`, `endRefreshing()`, the controller's own stored properties that its views read, such as a table's data-source array); an `@Published` property of an `ObservableObject`; a property of an `@Observable` model that a SwiftUI view reads. A plain stored property on a non-UI class (a loader's `image` var) is not reported unless the diff shows it feeds a view. **(draft)**
 
@@ -30,7 +30,7 @@ UI state is mutated in a callback that runs on a background thread:
 
 Blocking work on the main thread in UI code:
 
-6. A synchronous call that can block for a network round-trip, disk or lock wait, in `viewDidLoad`, `viewWillAppear`, a SwiftUI `body`, an `@IBAction` or another main-thread entry point: `Data(contentsOf:)` / `String(contentsOf:)` with a remote URL or a large user file; `semaphore.wait()` or `group.wait()`; `DispatchQueue.main.sync` called from main (deadlock); a synchronous read or JSON decode of a large file; a synchronous Core Data fetch on a background context (`performAndWait` from main) or touching a background context's objects from main.
+6. A synchronous call that can block for a network round-trip, disk or lock wait, in `viewDidLoad`, `viewWillAppear`, a SwiftUI `body`, an `@IBAction` or another main-thread entry point: `Data(contentsOf:)` / `String(contentsOf:)` with a remote URL or a large user file; `semaphore.wait()` or `group.wait()`; `DispatchQueue.main.sync` called from main (it traps at once); a synchronous read or JSON decode of a large file; a synchronous Core Data fetch on a background context (`performAndWait` from main) or touching a background context's objects from main.
 
 Broken fixes, reported under the clause of the callback they sit in: `DispatchQueue.main.async` that wraps only some of the UI mutations in a background callback (the ones outside it are reported); `receive(on: main)` upstream of a later background hop (clause 4).
 
@@ -40,7 +40,7 @@ Broken fixes, reported under the clause of the callback they sit in: `DispatchQu
 2. The mutation sits inside `await MainActor.run { }` or `Task { @MainActor in }`.
 3. A Combine pipeline with `receive(on: DispatchQueue.main)` or `receive(on: RunLoop.main)` after the last background hop and before the `sink` or `assign`.
 4. A block observer registered with `queue: .main` or `queue: OperationQueue.main`, wherever the notification is posted.
-5. A `@MainActor` type or function, including one that awaits an async URLSession call (`try await URLSession.shared.data(from:)`): after the `await` the function resumes on the main actor, in Swift 5 mode too.
+5. Code running directly in a `@MainActor` function, including after an `await` such as `try await URLSession.shared.data(from:)`: the function resumes on the main actor, in Swift 5 mode too. Callback closures inside a `@MainActor` type are not covered by this look-alike in Swift 5 mode (review, 18 November 2026).
 6. A background callback that touches only non-UI state: local variables, a thread-safe cache such as `NSCache`, a value handed to a completion that the caller dispatches to main.
 7. SwiftUI `body`, `.task { }` and `.onAppear { }` closures, and `@State` writes after an `await` in `.task`. `@State` is documented as safe to mutate from any thread. **(draft)**
 8. Small, bounded main-thread reads: `UserDefaults` reads, a small bundled resource (`Bundle.main.url(forResource:)`) read once, `FileManager.fileExists`. The reviewer cannot see file sizes; a bundled JSON file named for configuration or onboarding counts as small. **(draft)**

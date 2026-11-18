@@ -19,7 +19,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cliVersion, NON_RETRYABLE, parseAuthMode, type AuthMode, type FailureKind, type Runner } from "../src/claude.js";
 import { allTokens } from "../src/cost.js";
-import { isRuleId, RULE_IDS, type RuleId } from "../src/schema.js";
+import { VERSION_1_RULES } from "../src/rules.js";
+import { isRuleId, type RuleId } from "../src/schema.js";
 import { caseSetHash, loadCases, type Case, type CaseSet } from "./cases.js";
 import { CONFIGS, isConfigId, runConfig, type ConfigId, type Outcome } from "./configs.js";
 
@@ -262,11 +263,16 @@ export async function runHarness(o: HarnessOptions): Promise<{ runDir: string; m
   await repairOutcomes(runDir, log);
   const previous = await readOutcomes(runDir, log);
   // Done: succeeded, or failed in a way a retry would only repeat (and pay for again).
+  // A credential mismatch is not done: the run stops on it, and after the environment
+  // is fixed a resume must run the case again.
   const done = new Set(
-    previous.filter((x) => x.ok || NON_RETRYABLE.has(x.failure as FailureKind)).map((x) => outcomeKey(x.caseId, x.repeat)),
+    previous
+      .filter((x) => x.ok || (NON_RETRYABLE.has(x.failure as FailureKind) && x.failure !== "auth-mismatch"))
+      .map((x) => outcomeKey(x.caseId, x.repeat)),
   );
   let tokensSoFar = previous.reduce((a, x) => a + x.calls.reduce((b, c) => b + allTokens(c.usage), 0), 0);
   let stoppedForTokens = false;
+  let stoppedForAuth = false;
   const attempts = new Map<string, number>();
   for (const x of previous) attempts.set(outcomeKey(x.caseId, x.repeat), Math.max(attempts.get(outcomeKey(x.caseId, x.repeat)) ?? 0, x.attempt));
 
@@ -280,6 +286,7 @@ export async function runHarness(o: HarnessOptions): Promise<{ runDir: string; m
 
   let finished = 0;
   await pool(jobs, o.concurrency, async ({ c, repeat }) => {
+    if (stoppedForAuth) return;
     if (tokensSoFar >= o.maxRunTokens) {
       if (!stoppedForTokens) log(`stopping: ${tokensSoFar} tokens reached the run's cap of ${o.maxRunTokens}; raise --max-run-tokens and resume to continue`);
       stoppedForTokens = true;
@@ -302,6 +309,7 @@ export async function runHarness(o: HarnessOptions): Promise<{ runDir: string; m
     await Promise.all(raw.map((r, i) => writeFile(join(rawDir, `r${repeat}-a${attempt}-call${i + 1}.json`), r)));
     await appendOutcome(runDir, outcome);
     if (outcome.failure === "auth-mismatch") {
+      stoppedForAuth = true;
       // Every later call would run under the same wrong credential: stop the run.
       throw new Error(`${key}: a call ran under a credential that does not match ${o.mode} mode; the run is stopped. Fix the environment and resume.`);
     }
@@ -323,7 +331,8 @@ async function main() {
   if (!config || !isConfigId(config)) throw new Error(`--config must be one of ${Object.keys(CONFIGS).join(", ")}`);
   const set = arg("set", "dev");
   if (set !== "dev" && set !== "test") throw new Error("--set must be dev or test");
-  const rules = (arg("rules", RULE_IDS.join(",")) ?? "").split(",").filter(Boolean);
+  // Default: the version 1 rules. Others (in development, or deferred) are named explicitly.
+  const rules = (arg("rules", VERSION_1_RULES.join(",")) ?? "").split(",").filter(Boolean);
   const bad = rules.filter((r) => !isRuleId(r));
   if (bad.length) throw new Error(`unknown rules: ${bad.join(", ")}`);
   const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
@@ -340,7 +349,8 @@ async function main() {
     mode: parseAuthMode(process.env.MPR_AUTH_MODE),
     model: arg("model", process.env.MPR_MODEL || "claude-sonnet-5-5")!,
     effort: arg("effort", process.env.MPR_EFFORT || "medium")!,
-    maxBudgetUsdPerCall: Number(arg("budget-per-call", "0.5")),
+    // A backstop only (the CLI prices calls at several times list price and discards a marked call); --max-run-tokens is the limit.
+    maxBudgetUsdPerCall: Number(arg("budget-per-call", "5")),
     timeoutMs: Number(arg("timeout-ms", "300000")),
     maxAttempts: Number(arg("max-attempts", "3")),
     // About 2 million tokens: some 40 to 100 development cases at observed sizes. Raise it deliberately.

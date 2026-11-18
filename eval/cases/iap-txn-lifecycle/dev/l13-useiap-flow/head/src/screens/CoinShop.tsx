@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Button, Text, View } from "react-native";
+import { Alert, Button, Text, View } from "react-native";
 import { useIAP } from "react-native-iap";
 import { api } from "../api";
 
@@ -12,6 +12,7 @@ export function CoinShop() {
       if (!ok) return;
       await finishTransaction({ purchase, isConsumable: true });
     },
+    onPurchaseError: (error) => Alert.alert("Purchase failed", error.message),
   });
 
   useEffect(() => {

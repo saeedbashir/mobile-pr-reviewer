@@ -21,6 +21,8 @@ import {
   type Fetch,
 } from "../src/github.js";
 import { ParsedFile } from "../src/parse.js";
+import { VERSION_1_RULES } from "../src/rules.js";
+import { RULE_IDS } from "../src/schema.js";
 
 // A throwaway repository in a temp folder. Fixture code only.
 const BASE = `final class Model {
@@ -451,7 +453,10 @@ describe("action: state across pushes, and edge cases", () => {
       [{ INPUT_DRY_RUN: "yes" }, /dry_run "yes" must be true or false/],
       [{ INPUT_TIMEOUT_MS: "0" }, /timeout_ms must be at least 1/],
       [{ INPUT_RULES: "SW-RETAIN-CYCLE,SW-RETAIN-CYCL" }, /SW-RETAIN-CYCL \(not a rule\)/],
-      [{ INPUT_RULES: "IAP-UNVERIFIED-UNLOCK" }, /deferred from version 1/],
+      // Every rule outside version 1 (deferred, or in development without a test set) is refused.
+      ...RULE_IDS.filter((id) => !VERSION_1_RULES.includes(id)).map(
+        (id) => [{ INPUT_RULES: `SW-RETAIN-CYCLE,${id}` }, new RegExp(`${id} \\(not in version 1`)] as [Record<string, string>, RegExp],
+      ),
       [{ INPUT_AUTH_MODE: "key" }, /invalid input auth_mode/],
     ];
     for (const [over, message] of cases) {
@@ -496,6 +501,12 @@ describe("posting helpers", () => {
     expect(body).toContain("`App/B.swift:9`");
     expect(body).toContain("`App/_C_.swift:3`");
     expect([...readFingerprints([body])].sort()).toEqual(["a", "b", "c"].map((x) => x.repeat(16)));
+  });
+
+  it("closes a fence the model left open, so the footer still renders", () => {
+    const body = commentBody(finding({ suggested_fix: "Do this:\n```swift\nhandler = nil" }) as never, "0".repeat(16));
+    const fences = body.split("<sub>")[0]!.match(/^\s*```/gm) ?? [];
+    expect(fences.length % 2).toBe(0);
   });
 
   it("renders its own footer while escaping the model's HTML", () => {

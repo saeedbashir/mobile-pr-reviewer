@@ -52,7 +52,7 @@ Token-priced cost for the five real-commit runs was about 30 USD at published pr
 
 # Real-code testing, second round
 
-17 November 2026. Same four private apps and the same rules as above, with the four version 1 rules corrected against current documentation, plus four candidate rules (SW-MAIN-THREAD, SW-TASK-LIFETIME, SW-SWIFTUI-OWNERSHIP, ERR-SWALLOWED). Counts only, as above. Same caveats: one AI labeller, unblinded, and these commits are now tuning-window commits.
+17 November 2026. The same four private apps (the first round's fifth app was not re-run). The four version 1 rules as corrected against current documentation, plus four candidate rules (SW-MAIN-THREAD, SW-TASK-LIFETIME, SW-SWIFTUI-OWNERSHIP, ERR-SWALLOWED). Counts only, as above. Same caveats: one AI labeller, unblinded, and these commits are now tuning-window commits.
 
 - **Configuration:** B1, one call per commit with the rule criteria. B1 caught the round-1 true finding that C3 missed, and C3's per-file pass cannot see evidence in another file.
 - **Commits:** the latest 30 code commits of each app (one failed to review), so the windows overlap round 1 only in part.
@@ -67,7 +67,7 @@ Token-priced cost for the five real-commit runs was about 30 USD at published pr
 
 Distinct findings by rule: ERR-SWALLOWED 19, RN-ASYNC-RACE 5, SW-MAIN-THREAD 2, SW-RETAIN-CYCLE 1. No findings for the purchase, effect-cleanup, task-lifetime or SwiftUI-ownership rules.
 
-**What it shows.** Round 1 posted 2 findings in 107 commits. Round 2 posted 27 distinct in 119, with no false ones by this labeller, which is the yield the rule-set research predicted from how often each kind of code changes. Most of the gain is one new rule.
+**What it shows.** Round 1 posted 2 findings in 107 commits. Round 2 posted 27 distinct in 119, with no false ones by this labeller. The two rounds differ in two ways at once, so this is not a controlled comparison: the rule set (4 rules, then 8) and the configuration (C3 with its verifier, then B1 without one). By rule, the version 1 rules gave 6 of the 27 (5 RN-ASYNC-RACE, 1 SW-RETAIN-CYCLE) and the candidates 21 (19 ERR-SWALLOWED, 2 SW-MAIN-THREAD). So most of the gain is one new rule, and B1's missing verifier may account for some of the rest.
 
 **Tuning note.** 12 of app B's findings are one pattern (an unchecked `try?` on a database save) repeated across files and commits. Each is true, but a team would want the pattern raised once with a list, not a dozen comments. Grouping repeated same-rule findings is a candidate change before ERR-SWALLOWED ships. "Plausible" findings depend on context a reviewer of one diff lacks, such as a global error handler for mutations.
 

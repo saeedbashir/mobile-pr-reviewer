@@ -35,4 +35,4 @@ These runs use a copy of the case folders taken at the commit named in each head
 
 The candidate rules are registered for development only; the Action refuses them until they have a test set and real-code labels.
 
-**Summary of the current runs:** every configuration found every planted bug, and the written criteria removed B0's look-alike false positives. The cases are too easy to separate configurations; see `audit-1.md`.
+**Summary of the 13 November runs:** every configuration found every planted bug, and the written criteria removed B0's look-alike false positives. The cases are too easy to separate configurations; see `audit-1.md`. The 17 November runs in the table above are not all at 100%.

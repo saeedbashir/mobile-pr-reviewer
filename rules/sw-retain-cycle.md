@@ -15,7 +15,7 @@ An object keeps something that strongly captures the object itself, so neither i
 7. Nested capture: an escaping closure stored by `self` or by an object `self` owns (a handler property, `NWPathMonitor.pathUpdateHandler`, a stored `sink`) that has no capture list for `self`, and that contains a nested closure capturing `[weak self]` or `[unowned self]`. To hand `self` to the inner closure, the outer closure captures it strongly, so the inner `[weak self]` does not break the cycle.
 8. A block-based `NotificationCenter` observer whose returned token is discarded (unused, or assigned to `_`), even with `[weak self]`. The registration can never be removed and keeps firing, and a new one is added each time the code runs. Severity medium at most.
 
-Anchor a finding on the line where the stored closure, sink, observer block or timer starts. For clause 7, that is the outer closure.
+Anchor a finding on the line where the stored closure, sink, observer block or timer starts. For clause 7, that is the outer closure. For a method reference, the line that passes it; for `assign(to:on:)`, the line with `assign`.
 
 ## Do not report
 
@@ -29,8 +29,8 @@ Anchor a finding on the line where the stored closure, sink, observer block or t
 - A selector-based `addObserver(_:selector:name:object:)`, which does not retain the observer.
 - A closure passed to a type defined in another file when nothing in this file shows that type storing it. Do not assume storage you cannot see.
 - Strong delegate properties. Whether they form a cycle depends on ownership in another file.
-- A stored `Task` whose body loops (`for await`, `while true`). That is a different rule. Do not report it here.
-- A timer invalidated on a real path, such as `viewWillDisappear` or a `stop()` method that is called.
+- Any `Task` body, stored or not. A task that finishes releases `self`; one that loops forever is SW-TASK-LIFETIME.
+- A timer invalidated, or an observer token removed, on a real path, such as `viewWillDisappear` or a `stop()` method that is called.
 - A non-repeating timer.
 
 ## Severity

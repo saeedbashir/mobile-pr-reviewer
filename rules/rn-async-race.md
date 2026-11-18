@@ -13,7 +13,7 @@ A request started for one value of props or state can resolve after a request fo
    - a cleanup that set the flag, removed by the pull request.
 4. A request inside `useFocusEffect` that sets state when it resolves, with no `isActive` flag or cancellation in its cleanup. The screen gains and loses focus repeatedly, so this applies even with an empty dependency list.
 
-Anchor a finding on the line that starts the request.
+Anchor a finding on the line that starts the request. For the broken fix where an abort does not cover a later `await`, anchor on that later call.
 
 ## Do not report
 

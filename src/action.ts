@@ -116,7 +116,7 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     .filter(Boolean);
   const unknown = requested.filter((r) => !(VERSION_1_RULES as string[]).includes(r));
   if (unknown.length) {
-    const why = unknown.map((r) => (r in RULES ? `${r} (deferred from version 1)` : `${r} (not a rule)`)).join(", ");
+    const why = unknown.map((r) => (r in RULES ? `${r} (not in version 1: deferred or still in development)` : `${r} (not a rule)`)).join(", ");
     return skip(`mobile-pr-reviewer: invalid input rules: ${why}. Version 1 rules are ${VERSION_1_RULES.join(", ")}. Nothing was reviewed.`);
   }
   const rules = requested as RuleId[];
@@ -362,7 +362,9 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
 
     // Plan section 4: earlier findings no longer detected. Only files this run
     // reviewed in full count; their threads are not resolved automatically.
-    const gone = new Map(knownGone);
+    // Carried entries whose comment no longer exists (a person deleted it) are dropped.
+    const ourFps = readFingerprints(ourInline.map((c) => c.body));
+    const gone = new Map([...knownGone].filter(([fp]) => ourFps.has(fp)));
     for (const c of ourInline) {
       const fp = fpOf(c.body);
       if (!fp) continue;

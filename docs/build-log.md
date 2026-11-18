@@ -291,7 +291,7 @@ Tests: 129, all passing without a key.
 - **Rule-set research** (deep research across Apple, Google, react.dev, React Navigation, library and tool documentation, plus an exposure count over private commits; the report is kept outside the repository). Every version 1 rule was right in substance and needed specific corrections, now made: see the commit "Correct the four rules against current documentation".
 - **Development cases:** 22 new for the corrected clauses, 66 for four candidate rules. All AI-assisted.
 - **Development runs** (`results/dev/README.md`): the old rule text misses 9 of the 11 new bug shapes and reports 2 new look-alikes; the corrected text reaches 100% recall with no false positives under B1 and C3. The candidates reach 96 to 100% under B1. C3 misses two-file cases by design.
-- **Real code, round 2** (`results/realworld-summary.md`): 27 distinct findings in 119 private commits, against 2 in 107 before, with no false ones by the AI labeller. ERR-SWALLOWED gives most of them.
+- **Real code, round 2** (`results/realworld-summary.md`): 27 distinct findings in 119 private commits, against 2 in 107 before, with no false ones by the AI labeller. ERR-SWALLOWED gives most of them. Not a controlled comparison: round 2 also switched from C3 to B1.
 - **For the owner:** provenance notes for the four candidate rules; the draft calls marked in their guidelines; confirming the round-2 labels; whether to group repeated ERR-SWALLOWED findings before it ships; a freeze tag and test sets for any rule that ships.
 
 Tests: 130, all passing without a key.

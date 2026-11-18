@@ -17,7 +17,7 @@ Anchor a finding on the line that creates the `Task` (`task = Task {`, `Task { [
 - A SwiftUI `.task {}` modifier, even with an unbounded loop. SwiftUI cancels it when the view disappears.
 - A task that finishes: one request, one load, then the body returns.
 - A bounded loop, such as `for photo in photos`.
-- A loop cancelled from a lifecycle method that runs: `viewDidDisappear`, `viewWillDisappear`, `onDisappear`, logout, or a `stop()` that the code shows is called on such a path.
+- A loop cancelled from a lifecycle method that runs: `viewDidDisappear`, `viewWillDisappear`, `onDisappear`, logout, or a `stop()` or `cancel()` method that cancels the task. When the callers of that method are not in the diff, assume they exist and do not report.
 - Implicit `self` in a one-shot `Task {}`, such as a button action that saves and returns. That is allowed on purpose.
 - `async let` and task groups.
 - A `Task` created in a struct.
@@ -60,13 +60,15 @@ task = Task { [weak self] in
 Do not report: `self` rebound inside each iteration.
 
 ```swift
-task = Task { [weak self] in
+task = Task { [weak self, store] in
     for await items in store.$items.values {
         guard let self else { return }
         self.render(items)
     }
 }
 ```
+
+The task stops at the first element after `self` is gone.
 
 ## Provenance
 

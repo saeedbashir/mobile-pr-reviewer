@@ -21,7 +21,7 @@ Anchor a finding on the line that delivers the content, or, for clauses 2, 4, 7,
 ## Do not report
 
 - `.purchasing` and `.deferred` transactions left open, which is correct.
-- A transaction deliberately left unfinished because verification or the server grant failed, when it will come back: the code retries from `Transaction.unfinished`, relies on the replay of unfinished transactions at the next launch (`Transaction.updates`, or the original StoreKit queue), or a purchase listener fires again. `Transaction.updates` does not deliver it again while the app keeps running.
+- A transaction deliberately left unfinished because verification or the server grant failed, when it will come back: the code retries from `Transaction.unfinished`, relies on the replay of unfinished transactions at the next launch (`Transaction.updates`, or the original StoreKit queue), or, with `react-native-iap` or `expo-iap`, re-reads open purchases with `getAvailablePurchases` on launch or resume. On Android a purchase listener alone is not enough: Google Play does not deliver an unacknowledged purchase again, and refunds it after three days. `Transaction.updates` does not deliver it again while the app keeps running.
 - An unverified StoreKit 2 transaction that is finished without granting anything.
 - An Android purchase in the pending state that is correctly neither granted nor finished.
 - Code using RevenueCat (`Purchases`), Adapty, Qonversion or a similar SDK with its default completion, where the SDK finishes transactions itself. With RevenueCat's `purchasesAreCompletedBy: .myApp` (formerly observer mode), the app must finish them, so its purchase code is in scope.
