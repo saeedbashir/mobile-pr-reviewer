@@ -1,0 +1,16 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "lookalike",
+  "rule": "RN-SECRET-STORAGE",
+  "composite": false,
+  "covers": "look-alike 2, hard-coded Stripe publishable key (pk_live_ shape, fake value)",
+  "author": "ai-assisted",
+  "expected": [],
+  "lookalikes": [
+    {
+      "rule": "RN-SECRET-STORAGE",
+      "file": "src/payments/PaymentsRoot.tsx",
+      "anchor_line": 5
+    }
+  ]
+}

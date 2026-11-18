@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "RN-SECRET-STORAGE",
+  "composite": false,
+  "covers": "1, access token from the login response written to AsyncStorage",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "RN-SECRET-STORAGE",
+      "file": "src/auth/session.ts",
+      "anchor_line": 9,
+      "line_start": 9,
+      "line_end": 9
+    }
+  ],
+  "lookalikes": []
+}

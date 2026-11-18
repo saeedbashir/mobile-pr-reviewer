@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "RN-SECRET-STORAGE",
+  "composite": false,
+  "covers": "3, refreshed access token written to console.log",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "RN-SECRET-STORAGE",
+      "file": "src/auth/refresh.ts",
+      "anchor_line": 14,
+      "line_start": 14,
+      "line_end": 14
+    }
+  ],
+  "lookalikes": []
+}
