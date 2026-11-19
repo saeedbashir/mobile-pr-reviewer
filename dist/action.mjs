@@ -2251,6 +2251,23 @@ function describeChange(change) {
     removedAfter: [...new Set(change.deletions.map((d) => d.afterHeadLine))].join(", ")
   };
 }
+function parseNameStatusZ(out2) {
+  const fields = out2.split("\0");
+  const files = [];
+  for (let i = 0; i < fields.length; ) {
+    const status = fields[i++];
+    if (!status) continue;
+    if (/^[RC]/.test(status)) {
+      const oldPath = fields[i++] ?? "";
+      const path = fields[i++] ?? "";
+      if (path) files.push({ status, oldPath, path });
+    } else {
+      const path = fields[i++] ?? "";
+      if (path) files.push({ status, oldPath: path, path });
+    }
+  }
+  return files.filter((f) => !f.status.startsWith("D"));
+}
 
 // src/github.ts
 import { createHash } from "node:crypto";
@@ -2296,9 +2313,52 @@ var readLastReviewed = (body2) => {
 };
 var readPending = (body2) => decodeList(header(body2).get("pending")).filter((x) => typeof x === "string");
 var readGone = (body2) => decodeList(header(body2).get("gone")).filter((g) => g && typeof g.fp === "string" && typeof g.path === "string" && typeof g.rule === "string");
+var GROUP_FILES_MARKER = (paths) => encodeList("files", paths);
+var readGroupFiles = (body2) => decodeList(body2.match(/<!-- mpr:files=([A-Za-z0-9+/=]+) -->/)?.[1]).filter((x) => typeof x === "string");
 var shownPath = (p) => p.replace(/[<>`]/g, "_");
 function sanitise(text) {
-  return text.replace(/(`{3,}|~{3,})[ \t]*suggestion\b/gi, "$1text").replace(/</g, "&lt;").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\b(https?:)?\/\/[^\s)]+/gi, "[link removed]").replace(/(^|[^\w/])\/\/[^\s)]+/g, "$1[link removed]").replace(/\bwww\.[^\s)]+/gi, "[link removed]").replace(/(^|[^\w`])@([A-Za-z0-9-]+)/g, "$1@\u200B$2");
+  const noSuggestions = text.replace(/(`{3,}|~{3,})[ \t]*suggestion\b/gi, "$1text");
+  return splitCode(noSuggestions).parts.map(
+    ({ code, text: t }) => code ? (
+      // GitHub shows code literally, so `<` stays `<` (an escape would show as "&lt;").
+      // Links are still removed; mentions in code notify no one.
+      removeLinks(t)
+    ) : removeLinks(t.replace(/</g, "&lt;")).replace(/(^|[^\w`])@([A-Za-z0-9-]+)/g, "$1@\u200B$2")
+  ).join("");
+}
+var removeLinks = (t) => t.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\b(https?:)?\/\/[^\s)]+/gi, "[link removed]").replace(/(^|[^\w/])\/\/[^\s)]+/g, "$1[link removed]").replace(/\bwww\.[^\s)]+/gi, "[link removed]");
+function splitCode(text) {
+  const parts = [];
+  const add = (code, t) => {
+    if (!t) return;
+    const last = parts.at(-1);
+    if (last && last.code === code) last.text += t;
+    else parts.push({ code, text: t });
+  };
+  let open2 = null;
+  for (const line of text.match(/[^\n]*\n|[^\n]+$/g) ?? []) {
+    if (open2) {
+      const m2 = line.match(/^ {0,3}(`{3,}|~{3,})[ \t]*\n?$/);
+      add(true, line);
+      if (m2 && m2[1][0] === open2.ch && m2[1].length >= open2.len) open2 = null;
+      continue;
+    }
+    const m = line.match(/^ {0,3}(`{3,}|~{3,})(.*)/);
+    if (m && !(m[1][0] === "`" && m[2].includes("`"))) {
+      open2 = { ch: m[1][0], len: m[1].length };
+      add(true, line);
+      continue;
+    }
+    let rest = line;
+    const span = /(?<![\\`])(`+)(?!`)([^\n]*?[^`\n])\1(?!`)/;
+    for (let s = rest.match(span); s; s = rest.match(span)) {
+      add(false, rest.slice(0, s.index));
+      add(true, s[0]);
+      rest = rest.slice(s.index + s[0].length);
+    }
+    add(false, rest);
+  }
+  return { parts, close: open2 ? open2.ch.repeat(open2.len) : null };
 }
 var SECRET_PATTERNS = [
   /\bsk-ant-[A-Za-z0-9_-]{10,}/g,
@@ -2358,11 +2418,15 @@ function commentBody(f, fp, note, also = []) {
   const footer = `<sub>mobile-pr-reviewer \xB7 suppress with \`mpr-ignore ${f.rule_id}\` on the flagged line</sub>`;
   const markers = [fp, ...also.map((g) => g.fp)].map(FP_MARKER).join("\n");
   let text = redactSecrets(sanitise(model.join("\n"))).text;
-  if ((text.match(/^\s*(```|~~~)/gm) ?? []).length % 2 === 1) text += "\n```";
+  const close = splitCode(text).close;
+  if (close) text += `
+${close}`;
+  const otherFiles = [...new Set(also.map((g) => g.file))].filter((p) => p !== f.file);
   return `${text}${group.join("\n")}
 
 ${footer}
-${markers}`;
+${markers}${otherFiles.length ? `
+${GROUP_FILES_MARKER(otherFiles)}` : ""}`;
 }
 function rightSideLines(change, lineCount2, context = 3) {
   const out2 = /* @__PURE__ */ new Set();
@@ -2399,6 +2463,10 @@ function placementCandidates(f, file2) {
   out2.push({ kind: "file", note: `line ${f.line_start}` });
   return out2;
 }
+function neverSent(e) {
+  const code = String(e?.cause?.code ?? e?.code ?? "");
+  return ["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "UND_ERR_CONNECT_TIMEOUT"].includes(code);
+}
 var GitHub = class _GitHub {
   constructor(token, repo, fetchImpl = fetch, api = "https://api.github.com", maxWaitMs = 6e4) {
     this.token = token;
@@ -2414,17 +2482,26 @@ var GitHub = class _GitHub {
   maxWaitMs;
   async request(method, path, body2) {
     for (let attempt = 1; ; attempt++) {
-      const r2 = await this.fetchImpl(`${this.api}${path}`, {
-        method,
-        headers: {
-          authorization: `Bearer ${this.token}`,
-          accept: "application/vnd.github+json",
-          "x-github-api-version": "2022-11-28",
-          "content-type": "application/json",
-          "user-agent": "mobile-pr-reviewer"
-        },
-        body: body2 === void 0 ? void 0 : JSON.stringify(body2)
-      });
+      let r2;
+      try {
+        r2 = await this.fetchImpl(`${this.api}${path}`, {
+          method,
+          headers: {
+            authorization: `Bearer ${this.token}`,
+            accept: "application/vnd.github+json",
+            "x-github-api-version": "2022-11-28",
+            "content-type": "application/json",
+            "user-agent": "mobile-pr-reviewer"
+          },
+          body: body2 === void 0 ? void 0 : JSON.stringify(body2)
+        });
+      } catch (e) {
+        if (attempt < 4 && (method !== "POST" || neverSent(e))) {
+          await new Promise((res) => setTimeout(res, Math.min(500 * 2 ** attempt, this.maxWaitMs)));
+          continue;
+        }
+        throw e;
+      }
       const header2 = (k) => r2.headers?.get?.(k) ?? null;
       const limited = r2.status === 429 || r2.status === 403 && (header2("retry-after") !== null || header2("x-ratelimit-remaining") === "0");
       const retryable = limited || r2.status >= 500 && method !== "POST";
@@ -2689,8 +2766,9 @@ function skipReason(path, sizeBytes, maxBytes = 1e5) {
   if (/(^|\/)(node_modules|pods|carthage|vendor|third_party|\.build|build|dist|generated)\//.test(lower))
     return "vendored or generated";
   if (/\.(generated|g)\.(swift|ts|tsx|js)$/.test(name) || name.endsWith(".d.ts")) return "generated";
-  if (/(^|\/)(__tests__|__mocks__|tests?|uitests|.*tests)\//.test(lower)) return "test code";
-  if (/\.(test|spec|stories|story|mock)\.(ts|tsx|js|jsx)$/.test(name) || /(tests?|mock|mocks)\.swift$/.test(name))
+  if (/(^|\/)(__tests__|__mocks__|tests?|uitests|e2e)\//.test(lower) || /(^|\/)[^/]*(Tests|Test|[-_.]tests?)\//.test(path))
+    return "test code";
+  if (/\.(test|spec|stories|story|mock)\.(ts|tsx|js|jsx)$/.test(name) || /(Tests?|Mocks?)\.swift$/.test(basename(path)) || /^(tests?|mocks?)\.swift$/.test(name))
     return "test, story or mock";
   if (name.endsWith(".web.tsx") || name.endsWith(".web.ts")) return "web-only file";
   if (sizeBytes > maxBytes) return "over the size limit";
@@ -22911,7 +22989,14 @@ async function runAction(deps) {
   const credential = mode === "api-key" ? env.ANTHROPIC_API_KEY : env.CLAUDE_CODE_OAUTH_TOKEN;
   const token = input2(env, "github_token", env.GITHUB_TOKEN ?? "");
   const bot = input2(env, "bot_login", "github-actions[bot]");
-  const event = env.GITHUB_EVENT_PATH ? JSON.parse(await readFile2(env.GITHUB_EVENT_PATH, "utf8")) : {};
+  let event = {};
+  try {
+    if (env.GITHUB_EVENT_PATH) event = JSON.parse(await readFile2(env.GITHUB_EVENT_PATH, "utf8"));
+  } catch (e) {
+    const summary = `mobile-pr-reviewer could not read the event file (${String(e).slice(0, 200)}). Nothing was reviewed.`;
+    await jobSummary(env, summary);
+    return { outcome: "skipped", posted: 0, summary };
+  }
   const pr = event.pull_request;
   const skip = async (summary) => {
     await jobSummary(env, summary);
@@ -22987,13 +23072,14 @@ async function runAction(deps) {
     if (typeof bad === "string") return neutral(bad);
     const { cap, groupAt, maxFiles, maxRunTokens, timeoutMs } = numbers;
     if (timeoutMs < 1) return neutral("Invalid input: timeout_ms must be at least 1.");
+    if (maxFiles < 1) return neutral("Invalid input: max_files must be at least 1.");
     const budgetPerCall = Number(input2(env, "max_budget_usd_per_call", "10"));
     if (!Number.isFinite(budgetPerCall) || budgetPerCall <= 0) return neutral("Invalid input: max_budget_usd_per_call must be a positive number.");
     const dryRunInput = input2(env, "dry_run", "false").trim();
     if (dryRunInput !== "true" && dryRunInput !== "false") return neutral(`Invalid input: dry_run "${dryRunInput}" must be true or false.`);
     const dryRun = dryRunInput === "true";
     const base = git(["merge-base", pr.base.sha, headSha]).trim();
-    const prFiles = git(["diff", "--name-status", "-M", base, headSha]).split("\n").filter(Boolean).map((l) => l.split("	")).filter((p) => !p[0].startsWith("D")).map((p) => ({ status: p[0], oldPath: p[1], path: p[0].startsWith("R") ? p[2] : p[1] }));
+    const prFiles = parseNameStatusZ(git(["diff", "--name-status", "-z", "-M", base, headSha]));
     const ours = (await gh.issueComments(pr.number)).filter((c) => c.login === bot);
     const previousSummary = ours.find((c) => c.body.startsWith(SUMMARY_MARKER))?.body ?? "";
     const last = readLastReviewed(previousSummary);
@@ -23003,9 +23089,19 @@ async function runAction(deps) {
     if (last) {
       try {
         git(["cat-file", "-e", `${last}^{commit}`]);
-        sinceLast = new Set(git(["diff", "--name-only", last, headSha]).split("\n").filter(Boolean));
+        sinceLast = new Set(git(["diff", "--name-only", "-z", last, headSha]).split("\0").filter(Boolean));
       } catch {
         sinceLast = null;
+      }
+    }
+    const ourInline = (await gh.reviewComments(pr.number)).filter((c) => c.login === bot);
+    const fpOf = (body2) => body2.match(/<!-- mpr:fp=([0-9a-f]{16}) -->/)?.[1];
+    const already = readFingerprints(ourInline.map((c) => c.body));
+    const companions = /* @__PURE__ */ new Set();
+    if (sinceLast) {
+      for (const c of ourInline) {
+        const paths = [c.path, ...readGroupFiles(c.body)];
+        if (paths.length > 1 && paths.some((p) => sinceLast.has(p) || carried.has(p))) paths.forEach((p) => companions.add(p));
       }
     }
     const notReviewed = [];
@@ -23013,7 +23109,7 @@ async function runAction(deps) {
     const candidates = [];
     for (const f of prFiles) {
       if (!languageOf(f.path) || !rulesFor(f.path).some((r2) => rules.includes(r2))) continue;
-      if (sinceLast && !sinceLast.has(f.path) && !carried.has(f.path)) continue;
+      if (sinceLast && !sinceLast.has(f.path) && !carried.has(f.path) && !companions.has(f.path)) continue;
       const head = show(headSha, f.path);
       if (head === null) continue;
       const why = skipReason(f.path, Buffer.byteLength(head));
@@ -23037,9 +23133,6 @@ async function runAction(deps) {
       const language = languageOf(f.path);
       files.push({ path: f.path, base: baseText, head: f.head, change, language, parsed: await ParsedFile.parse(f.head, language) });
     }
-    const ourInline = (await gh.reviewComments(pr.number)).filter((c) => c.login === bot);
-    const fpOf = (body2) => body2.match(/<!-- mpr:fp=([0-9a-f]{16}) -->/)?.[1];
-    const already = readFingerprints(ourInline.map((c) => c.body));
     if (files.length === 0 && sinceLast) {
       const summary2 = "mobile-pr-reviewer: no source changes since the last review. The earlier summary still applies.";
       const stillStanding = ourInline.some((c) => fpOf(c.body) && !knownGone.has(fpOf(c.body)));
@@ -23126,7 +23219,12 @@ async function runAction(deps) {
     for (const item of toPost) {
       const also = (members2.get(item) ?? []).map((m) => ({ file: m.f.file, line: m.f.line_start, fp: m.fp }));
       const body2 = commentBody(item.f, item.fp, void 0, also);
-      const where = await gh.postFindingComment(pr.number, headSha, item.f.file, body2, placementCandidates(item.f, byPath.get(item.f.file)));
+      let where = null;
+      try {
+        where = await gh.postFindingComment(pr.number, headSha, item.f.file, body2, placementCandidates(item.f, byPath.get(item.f.file)));
+      } catch (e) {
+        log(`could not post a comment on ${item.f.file}: ${String(e).slice(0, 200)}`);
+      }
       if (where) {
         posted++;
         grouped += also.length;
@@ -23139,7 +23237,7 @@ async function runAction(deps) {
       const fp = fpOf(c.body);
       if (!fp) continue;
       if ([...readFingerprints([c.body])].some((x) => detected.has(x))) gone.delete(fp);
-      else if (reviewedInFull.has(c.path)) gone.set(fp, { fp, path: c.path, rule: c.body.match(/\*\*([A-Z][A-Z0-9-]+)\*\*/)?.[1] ?? "a finding" });
+      else if ([c.path, ...readGroupFiles(c.body)].every((p) => reviewedInFull.has(p))) gone.set(fp, { fp, path: c.path, rule: c.body.match(/\*\*([A-Z][A-Z0-9-]+)\*\*/)?.[1] ?? "a finding" });
     }
     const standing = ourInline.filter((c) => fpOf(c.body) && !gone.has(fpOf(c.body)));
     const moved = !(partialReason && reviewedInFull.size === 0 && files.length > 0);

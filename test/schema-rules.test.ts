@@ -67,6 +67,11 @@ describe("rule registry and routing", () => {
     expect(skipReason("src/Button.stories.tsx", 100)).toMatch(/test, story/);
     expect(skipReason("AppTests/StoreTests.swift", 100)).toMatch(/test/);
     expect(skipReason("src/Screen.web.tsx", 100)).toMatch(/web-only/);
+    // Names that only look like tests are reviewed.
+    for (const p of ["Sources/Latest.swift", "Sources/Contest.swift", "Sources/Fastest.swift", "Sources/Hammock.swift", "src/contests/Board.tsx", "src/pretests/Run.tsx"])
+      expect(skipReason(p, 100), p).toBeNull();
+    for (const p of ["AppUITests/LoginFlow.swift", "Sources/StoreMock.swift", "Sources/Tests.swift", "src/e2e/login.tsx", "src/screen-tests/a.tsx"])
+      expect(skipReason(p, 100), p).not.toBeNull();
     expect(skipReason("src/types.d.ts", 100)).toMatch(/generated/);
     expect(skipReason("src/App.tsx", 200_000)).toMatch(/size/);
   });

@@ -21,11 +21,13 @@ import { languageOf, rulesFor, skipReason, VERSION_1_RULES } from "../src/rules.
 import { isRuleId, RULE_IDS, type RuleId } from "../src/schema.js";
 import type { Case, CaseFile } from "../eval/cases.js";
 import { isConfigId, runConfig, type Outcome } from "../eval/configs.js";
-import { fileAt, ghJson } from "./github.js";
+import { arg, intArg } from "./args.js";
+import { assertPublicRepo, fileAt, ghJson } from "./github.js";
 
-const arg = (n: string, d?: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : d);
-const repo = arg("repo")!;
-const limit = Number(arg("limit", "50"));
+const repo = arg("repo") ?? "";
+if (!repo.includes("/")) throw new Error("--repo owner/name is required");
+await assertPublicRepo(repo);
+const limit = intArg("limit", 50);
 const at = arg("at", "merged") as "merged" | "opening";
 // --config B1 or C3 runs the product's configurations (rules files needed); B0 is the crude spike.
 const config = arg("config", "B0")!;
@@ -33,7 +35,7 @@ if (!isConfigId(config)) throw new Error(`unknown config ${config}`);
 // --before YYYY-MM-DD keeps pull requests merged before that date: a tuning window,
 // leaving newer pull requests unseen for the report window.
 const before = arg("before");
-const concurrency = Number(arg("concurrency", "3"));
+const concurrency = intArg("concurrency", 3);
 // --rules picks the rules (default: version 1). Anything else, such as the development-only rules, tags the output file.
 const ruleArg = arg("rules");
 const chosenRules: RuleId[] = ruleArg ? ruleArg.split(",").filter(isRuleId) : VERSION_1_RULES;

@@ -37,7 +37,7 @@ The line that creates the strong capture:
 6. A closure passed to a type defined in another file, when nothing shows that it is stored.
 7. Strong delegate properties. Out of scope: ownership is in another file.
 8. A stored `Task` with `for await`. That belongs to the deferred SW-TASK-LIFETIME rule.
-9. A timer invalidated in `viewWillDisappear` or another real path. **(draft)**
+9. A timer invalidated, or an observer removed, in `viewWillDisappear` or another real path, including a `stop()`-style method whose callers are not in the diff (assume they exist, as SW-TASK-LIFETIME does). **(draft)**
 10. `[weak self]` on the outer stored closure, with a nested closure inside it that uses `self?` (the inner closure captures the outer's weak reference).
 11. `assign(to:on: self)` on a publisher that completes, such as `Just` or a one-shot `dataTaskPublisher` with `replaceError`. `Subscribers.Assign` releases its object on completion. **(draft)**
 12. A one-shot block observer that removes itself in its block, with `[weak self]` (`var token; token = addObserver(...) { [weak self] _ in ...; removeObserver(token) }`).

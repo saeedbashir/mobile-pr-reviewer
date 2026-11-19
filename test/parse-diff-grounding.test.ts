@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { constructTouched, describeChange, fileChange, keepFinding, keepFindingRange } from "../src/diff.js";
+import { parseNameStatusZ, constructTouched, describeChange, fileChange, keepFinding, keepFindingRange } from "../src/diff.js";
 import { ground, groundingError, quotedLinesInFile, retryMessage } from "../src/grounding.js";
 import { ParsedFile } from "../src/parse.js";
 import type { ModelFinding } from "../src/schema.js";
@@ -313,5 +313,17 @@ describe("whole-case removals that start with a blank or comment line", () => {
     expect(keepFindingRange(parsed, change, 5, 6)).toBe(true);
     // A range over unchanged lines only stays pre-existing.
     expect(keepFindingRange(parsed, change, 3, 5)).toBe(false);
+  });
+});
+
+describe("git diff --name-status -z", () => {
+  it("keeps paths as stored, follows renames and copies, and drops deletions", () => {
+    const out = ["M", "src/screens/Café.tsx", "R087", "App/Old\tName.swift", "App/New.swift", "C100", "a.ts", "b.ts", "D", "gone.swift", "A", "App/Añadido.swift", ""].join("\0");
+    expect(parseNameStatusZ(out)).toEqual([
+      { status: "M", oldPath: "src/screens/Café.tsx", path: "src/screens/Café.tsx" },
+      { status: "R087", oldPath: "App/Old\tName.swift", path: "App/New.swift" },
+      { status: "C100", oldPath: "a.ts", path: "b.ts" },
+      { status: "A", oldPath: "App/Añadido.swift", path: "App/Añadido.swift" },
+    ]);
   });
 });

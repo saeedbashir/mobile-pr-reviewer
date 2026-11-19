@@ -90,6 +90,11 @@ export const readPending = (body: string) => decodeList<unknown>(header(body).ge
 export const readGone = (body: string) =>
   decodeList<Gone>(header(body).get("gone")).filter((g) => g && typeof g.fp === "string" && typeof g.path === "string" && typeof g.rule === "string");
 
+/** In a grouped comment: the other files its findings are in (not the file it is posted on). */
+export const GROUP_FILES_MARKER = (paths: string[]) => encodeList("files", paths);
+export const readGroupFiles = (body: string) =>
+  decodeList<unknown>(body.match(/<!-- mpr:files=([A-Za-z0-9+/=]+) -->/)?.[1]).filter((x): x is string => typeof x === "string");
+
 /** A path as it appears in the summary: shown as code, with nothing that could become markup. */
 export const shownPath = (p: string) => p.replace(/[<>`]/g, "_");
 
@@ -101,19 +106,67 @@ export const shownPath = (p: string) => p.replace(/[<>`]/g, "_");
  * into plain code blocks (plan section 6).
  */
 export function sanitise(text: string): string {
-  return (
-    text
-      // Any fence opening a suggestion block, with backticks or tildes of any length.
-      .replace(/(`{3,}|~{3,})[ \t]*suggestion\b/gi, "$1text")
-      // HTML is shown as text, never rendered (no <a href>, no <img>).
-      .replace(/</g, "&lt;")
-      // Markdown links first, so their URL is not half-replaced by the bare-link rule.
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-      .replace(/\b(https?:)?\/\/[^\s)]+/gi, "[link removed]")
-      .replace(/(^|[^\w/])\/\/[^\s)]+/g, "$1[link removed]")
-      .replace(/\bwww\.[^\s)]+/gi, "[link removed]")
-      .replace(/(^|[^\w`])@([A-Za-z0-9-]+)/g, "$1@\u200b$2")
-  );
+  // Any fence opening a suggestion block, with backticks or tildes of any length.
+  const noSuggestions = text.replace(/(`{3,}|~{3,})[ \t]*suggestion\b/gi, "$1text");
+  return splitCode(noSuggestions)
+    .parts.map(({ code, text: t }) =>
+      code
+        ? // GitHub shows code literally, so `<` stays `<` (an escape would show as "&lt;").
+          // Links are still removed; mentions in code notify no one.
+          removeLinks(t)
+        : removeLinks(t.replace(/</g, "&lt;")).replace(/(^|[^\w`])@([A-Za-z0-9-]+)/g, "$1@\u200b$2"),
+    )
+    .join("");
+}
+
+/** No links of any kind: Markdown links first, so their URL is not half-replaced by the bare-link rule. */
+const removeLinks = (t: string) =>
+  t
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\b(https?:)?\/\/[^\s)]+/gi, "[link removed]")
+    .replace(/(^|[^\w/])\/\/[^\s)]+/g, "$1[link removed]")
+    .replace(/\bwww\.[^\s)]+/gi, "[link removed]");
+
+/**
+ * Splits Markdown into code (fenced blocks, and inline code spans on one line)
+ * and prose, and says how to close a fence left open at the end. Only what
+ * GitHub also treats as code is marked as code: fences indented 0 to 3 spaces,
+ * closed by the same character at least as long; a span's backticks not escaped.
+ * Anything it is unsure of is prose, where HTML is escaped.
+ */
+export function splitCode(text: string): { parts: { code: boolean; text: string }[]; close: string | null } {
+  const parts: { code: boolean; text: string }[] = [];
+  const add = (code: boolean, t: string) => {
+    if (!t) return;
+    const last = parts.at(-1);
+    if (last && last.code === code) last.text += t;
+    else parts.push({ code, text: t });
+  };
+  let open: { ch: string; len: number } | null = null;
+  for (const line of text.match(/[^\n]*\n|[^\n]+$/g) ?? []) {
+    if (open) {
+      const m = line.match(/^ {0,3}(`{3,}|~{3,})[ \t]*\n?$/);
+      add(true, line);
+      if (m && m[1]![0] === open.ch && m[1]!.length >= open.len) open = null;
+      continue;
+    }
+    const m = line.match(/^ {0,3}(`{3,}|~{3,})(.*)/);
+    // A backtick fence's info string cannot contain a backtick.
+    if (m && !(m[1]![0] === "`" && m[2]!.includes("`"))) {
+      open = { ch: m[1]![0]!, len: m[1]!.length };
+      add(true, line);
+      continue;
+    }
+    let rest = line;
+    const span = /(?<![\\`])(`+)(?!`)([^\n]*?[^`\n])\1(?!`)/;
+    for (let s = rest.match(span); s; s = rest.match(span)) {
+      add(false, rest.slice(0, s.index));
+      add(true, s[0]);
+      rest = rest.slice(s.index! + s[0].length);
+    }
+    add(false, rest);
+  }
+  return { parts, close: open ? open.ch.repeat(open.len) : null };
 }
 
 const SECRET_PATTERNS: RegExp[] = [
@@ -201,8 +254,13 @@ export function commentBody(f: ModelFinding, fp: string, note?: string, also: Gr
   const markers = [fp, ...also.map((g) => g.fp)].map(FP_MARKER).join("\n");
   let text = redactSecrets(sanitise(model.join("\n"))).text;
   // An unclosed fence in the model's text would swallow everything after it, footer included.
-  if ((text.match(/^\s*(```|~~~)/gm) ?? []).length % 2 === 1) text += "\n```";
-  return `${text}${group.join("\n")}\n\n${footer}\n${markers}`;
+  // It is closed with the same character and length that opened it (``` does not close ~~~ or ````).
+  const close = splitCode(text).close;
+  if (close) text += `\n${close}`;
+  // A grouped comment names the files its other findings are in, so a later run can tell
+  // whether all of them were reviewed again before calling the comment gone.
+  const otherFiles = [...new Set(also.map((g) => g.file))].filter((p) => p !== f.file);
+  return `${text}${group.join("\n")}\n\n${footer}\n${markers}${otherFiles.length ? `\n${GROUP_FILES_MARKER(otherFiles)}` : ""}`;
 }
 
 // ---------------------------------------------------------------- where it is posted
@@ -260,6 +318,12 @@ export function placementCandidates(f: ModelFinding, file: PostFile): Placement[
 
 // ---------------------------------------------------------------- REST client
 
+/** Network errors that happen before a request is sent (no connection was made), so a retry cannot duplicate it. */
+function neverSent(e: unknown): boolean {
+  const code = String((e as { cause?: { code?: unknown } })?.cause?.code ?? (e as { code?: unknown })?.code ?? "");
+  return ["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "UND_ERR_CONNECT_TIMEOUT"].includes(code);
+}
+
 export type Fetch = (url: string, init: { method: string; headers: Record<string, string>; body?: string }) => Promise<{
   status: number;
   json: () => Promise<unknown>;
@@ -278,17 +342,28 @@ export class GitHub {
 
   private async request(method: string, path: string, body?: unknown): Promise<{ status: number; data: unknown }> {
     for (let attempt = 1; ; attempt++) {
-      const r = await this.fetchImpl(`${this.api}${path}`, {
-        method,
-        headers: {
-          authorization: `Bearer ${this.token}`,
-          accept: "application/vnd.github+json",
-          "x-github-api-version": "2022-11-28",
-          "content-type": "application/json",
-          "user-agent": "mobile-pr-reviewer",
-        },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
+      let r: Awaited<ReturnType<Fetch>>;
+      try {
+        r = await this.fetchImpl(`${this.api}${path}`, {
+          method,
+          headers: {
+            authorization: `Bearer ${this.token}`,
+            accept: "application/vnd.github+json",
+            "x-github-api-version": "2022-11-28",
+            "content-type": "application/json",
+            "user-agent": "mobile-pr-reviewer",
+          },
+          body: body === undefined ? undefined : JSON.stringify(body),
+        });
+      } catch (e) {
+        // A network failure. Retried, so one dropped connection does not throw away a review
+        // already paid for; a POST only when the request cannot have reached GitHub.
+        if (attempt < 4 && (method !== "POST" || neverSent(e))) {
+          await new Promise((res) => setTimeout(res, Math.min(500 * 2 ** attempt, this.maxWaitMs)));
+          continue;
+        }
+        throw e;
+      }
       const header = (k: string) => r.headers?.get?.(k) ?? null;
       const limited = r.status === 429 || (r.status === 403 && (header("retry-after") !== null || header("x-ratelimit-remaining") === "0"));
       // A POST that failed with 5xx may still have been applied, so it is not repeated.

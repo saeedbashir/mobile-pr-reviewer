@@ -14,18 +14,18 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { assertSafeOut, readOnlyGit } from "./safe-paths.js";
+import { arg, assertRev, intArg } from "./args.js";
 import { fileURLToPath } from "node:url";
 import { ParsedFile } from "../src/parse.js";
 import { CANARY, CANARY_TAG } from "../eval/cases.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const arg = (n: string, d?: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : d);
 if (!arg("repo") || !arg("out")) throw new Error("--repo and --out are required");
 const repo = resolve(arg("repo")!);
 const out = resolve(arg("out")!);
 assertSafeOut(ROOT, repo, out);
-const rev = arg("rev", "HEAD")!;
-const count = Number(arg("count", "12"));
+const rev = assertRev(arg("rev", "HEAD")!);
+const count = intArg("count", 12);
 const git = readOnlyGit(repo);
 
 if (arg("shape") === "rn-interval") {

@@ -23,6 +23,7 @@ import { VERSION_1_RULES } from "../src/rules.js";
 import { isRuleId, type RuleId } from "../src/schema.js";
 import { caseSetHash, loadCases, type Case, type CaseSet } from "./cases.js";
 import { CONFIGS, isConfigId, runConfig, type ConfigId, type Outcome } from "./configs.js";
+import { intArg, positiveArg } from "../scripts/args.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -340,8 +341,8 @@ async function main() {
     config,
     set,
     rules: rules as RuleId[],
-    repeats: Number(arg("repeats", "3")),
-    concurrency: Number(arg("concurrency", "4")),
+    repeats: intArg("repeats", 3),
+    concurrency: intArg("concurrency", 4),
     runId: arg("run-id", `${stamp}-${config}-${set}`)!,
     casesDir: resolve(arg("cases-dir", join(ROOT, "eval", "cases"))!),
     rulesDir: resolve(arg("rules-dir", join(ROOT, "rules"))!),
@@ -350,11 +351,11 @@ async function main() {
     model: arg("model", process.env.MPR_MODEL || "claude-sonnet-5-5")!,
     effort: arg("effort", process.env.MPR_EFFORT || "medium")!,
     // A backstop only (the CLI prices calls at several times list price and discards a marked call); --max-run-tokens is the limit.
-    maxBudgetUsdPerCall: Number(arg("budget-per-call", "5")),
-    timeoutMs: Number(arg("timeout-ms", "300000")),
-    maxAttempts: Number(arg("max-attempts", "3")),
+    maxBudgetUsdPerCall: positiveArg("budget-per-call", 5),
+    timeoutMs: intArg("timeout-ms", 300_000),
+    maxAttempts: intArg("max-attempts", 3),
     // About 2 million tokens: some 40 to 100 development cases at observed sizes. Raise it deliberately.
-    maxRunTokens: Number(arg("max-run-tokens", "2000000")),
+    maxRunTokens: intArg("max-run-tokens", 2_000_000),
     freezeTag: arg("freeze-tag"),
     frozenRun: process.argv.includes("--frozen-run"),
   });

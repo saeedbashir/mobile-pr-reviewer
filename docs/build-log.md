@@ -306,3 +306,19 @@ Tests: 130, all passing without a key.
 - **All nine rules on 200 development cases**: B1 100% recall and no false positives for every rule; C3 76 to 100%, missing two-file cases. B1 stays the default.
 
 Tests: 136, all passing without a key.
+
+## 19 November 2026: seventh review and fixes
+
+A seventh independent review covered 61edac6..1e52b74 (grouping, the range filter, RN-SECRET-STORAGE) and made a fresh security pass. Fixed, each with a regression test:
+
+- **A grouped comment could turn the check green while one of its findings still stood.** A push that fixed only the lead's file marked the whole comment gone. A grouped comment now records its other files; when a push touches any of them, all are reviewed again, and the comment is gone only when every file was reviewed in full. The test reproduces the two-file case and fails on the old code.
+- **Non-ASCII file names were skipped silently**: git quoted them (`"Caf\303\251.tsx"`), so the extension did not match. The Action and `review-local.ts` now read `git diff -z`, which also fixes tabs in names and copies.
+- **Real source files skipped as tests**: `contests/`, `Latest.swift`, `Hammock.swift`. Test folders and Swift test files now match by Xcode naming (capital `Tests`, `Mock`).
+- **Script safeguards for the private repositories**: the `--out` check compares paths as macOS does (letter case ignored); the read-only git wrapper refuses `--output`, `--ext-diff` and `--textconv`; `--commits` takes only hashes and `--rev` only revision names; `--repo` is resolved to its repository root and, for a linked worktree, the main repository; the spike scripts refuse a private repository before writing anything under `eval/realworld/`.
+- **Script numbers are validated**: a missing or mistyped `--count` (`3O`) stopped the limit from limiting. Every numeric option in the scripts and the evaluation runner is now checked.
+- **Smaller**: code in comments keeps `<` (generics showed as `Task&lt;Void, Never>`) and `@` (attributes gained an invisible space); an open `~~~` or four-backtick fence is closed with its own marker; network errors on GitHub calls are retried (a POST only when it cannot have been sent), and a comment that cannot be posted goes to the summary instead of discarding the review; `max_files: 0` is refused; an unreadable event file ends with a summary.
+- **Rule text**: SW-SWIFTUI-OWNERSHIP clause 4 gave `@ObservedObject` as the fix for an `@Observable` model too (it is a plain property or `@Bindable`); SW-RETAIN-CYCLE now treats a `stop()` whose callers are not in the diff as SW-TASK-LIFETIME does. The development runs of 18 November used the earlier text and have not been rerun.
+
+Not changed: `build/` stays skipped (documented). A `useFocusEffect` callback without `useCallback`, guarded by an `active` flag, refetches in a loop and neither React Native rule reports it; it is noted as a candidate rule. RN-SECRET-STORAGE's problems (comments taken as proof, any MMKV key counted as secure, matching by name) are listed in the README; the rule needs rewriting before it can graduate.
+
+Tests: 147, all passing without a key.

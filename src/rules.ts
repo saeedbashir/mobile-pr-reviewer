@@ -69,11 +69,17 @@ export function skipReason(path: string, sizeBytes: number, maxBytes = 100_000):
   const lower = path.toLowerCase();
   const name = basename(lower);
   if (!SOURCE_EXT[extname(lower)]) return "not a Swift or React Native source file";
+  // build/ is skipped in any letter case: a folder with that name is almost always Xcode or Gradle output.
   if (/(^|\/)(node_modules|pods|carthage|vendor|third_party|\.build|build|dist|generated)\//.test(lower))
     return "vendored or generated";
   if (/\.(generated|g)\.(swift|ts|tsx|js)$/.test(name) || name.endsWith(".d.ts")) return "generated";
-  if (/(^|\/)(__tests__|__mocks__|tests?|uitests|.*tests)\//.test(lower)) return "test code";
-  if (/\.(test|spec|stories|story|mock)\.(ts|tsx|js|jsx)$/.test(name) || /(tests?|mock|mocks)\.swift$/.test(name))
+  // Test folders: whole names (tests, __tests__), or an Xcode test target such as AppTests/ or
+  // AppUITests/, matched by its capital T so contests/ and pretests/ are still reviewed.
+  if (/(^|\/)(__tests__|__mocks__|tests?|uitests|e2e)\//.test(lower) || /(^|\/)[^/]*(Tests|Test|[-_.]tests?)\//.test(path))
+    return "test code";
+  // Swift test and mock files by Xcode's naming (FooTests.swift, FooMock.swift), so Latest.swift,
+  // Contest.swift and Hammock.swift are still reviewed.
+  if (/\.(test|spec|stories|story|mock)\.(ts|tsx|js|jsx)$/.test(name) || /(Tests?|Mocks?)\.swift$/.test(basename(path)) || /^(tests?|mocks?)\.swift$/.test(name))
     return "test, story or mock";
   if (name.endsWith(".web.tsx") || name.endsWith(".web.ts")) return "web-only file";
   if (sizeBytes > maxBytes) return "over the size limit";

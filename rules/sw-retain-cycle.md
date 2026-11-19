@@ -30,7 +30,7 @@ Anchor a finding on the line where the stored closure, sink, observer block or t
 - A closure passed to a type defined in another file when nothing in this file shows that type storing it. Do not assume storage you cannot see.
 - Strong delegate properties. Whether they form a cycle depends on ownership in another file.
 - Any `Task` body, stored or not. A task that finishes releases `self`; one that loops forever is SW-TASK-LIFETIME.
-- A timer invalidated, or an observer token removed, on a real path, such as `viewWillDisappear` or a `stop()` method that is called.
+- A timer invalidated, or an observer token removed, on a real path: `viewWillDisappear`, `onDisappear`, logout, or a `stop()`, `cancel()` or `invalidate()` method that does it. When the callers of that method are not in the diff, assume they exist and do not report (the same test as SW-TASK-LIFETIME).
 - A non-repeating timer.
 
 ## Severity

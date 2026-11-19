@@ -18,10 +18,10 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { RULE_IDS, type RuleId } from "../src/schema.js";
+import { arg } from "./args.js";
 import { loadCases, type Case } from "../eval/cases.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const arg = (n: string, d?: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : d);
 const eslintDir = resolve(arg("eslint-dir") ?? "");
 const swiftlint = arg("swiftlint", "swiftlint")!;
 const set = arg("set", "dev") as "dev" | "test";

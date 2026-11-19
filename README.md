@@ -2,7 +2,7 @@
 
 Reviews React Native and Swift pull requests for mobile bug classes that linters miss, and publishes how accurate it is.
 
-> **Status, 18 November 2026:** the pipeline, the evaluation harness and the GitHub Action are built and tested: 136 keyless tests, development runs, and two rounds of real-code runs. **There are no published accuracy numbers yet.** The frozen test set is written by a person and has not been run. The numbers below are development and tuning-window numbers, labelled as such.
+> **Status, 19 November 2026:** the pipeline, the evaluation harness and the GitHub Action are built and tested: 147 keyless tests, development runs, and two rounds of real-code runs. **There are no published accuracy numbers yet.** The frozen test set is written by a person and has not been run. The numbers below are development and tuning-window numbers, labelled as such.
 
 ## What it will report
 
@@ -133,7 +133,9 @@ To be filled in with sample sizes and intervals once there are results. Known no
 - **Spend limit in the evaluation harness:** `--max-run-tokens`, 2 million by default.
 - **Overshoot:** both are checked before a call starts, so one review can overshoot by the calls already running.
 - **Yield differs widely by codebase.** 27 findings in 119 private commits, but 5 in 63 public pull requests and none in Bluesky's 30. Rules stay off by default; teams switch on what fits their code.
-- **Repeated findings are grouped:** a rule that fires `group_threshold` times or more in one run (3 by default) gets one comment listing the rest.
+- **Repeated findings are grouped:** a rule that fires `group_threshold` times or more in one run (3 by default) gets one comment listing the rest. When a later push touches any file a grouped comment covers, all its files are reviewed again, so the comment is judged on every finding it stands for.
+- **Files skipped as tests or generated:** folders named `tests`, `__tests__`, `e2e` or ending in `Tests`, Swift files ending in `Tests.swift` or `Mock.swift`, and any `build/` folder in any letter case (almost always Xcode or Gradle output). A hand-written `Build/` source folder would be skipped and listed under "Not reviewed".
+- **RN-SECRET-STORAGE is not ready to graduate.** It trusts code comments such as `// restricted` (text in the reviewed code should not excuse a finding), counts any MMKV `encryptionKey` as secure even a hard-coded one, and may flag non-credentials by name (push tokens, `nextPageToken`). It needs rewriting to judge keys by their shape (`pk_` against `sk_`) before it gets a test set.
 
 ## How it was built
 

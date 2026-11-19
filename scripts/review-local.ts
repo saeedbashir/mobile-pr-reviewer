@@ -17,10 +17,11 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { assertSafeOut, readOnlyGit } from "./safe-paths.js";
+import { arg, assertSha, intArg } from "./args.js";
 import { fileURLToPath } from "node:url";
 import { parseAuthMode } from "../src/claude.js";
 import { costFromUsage, addUsage } from "../src/cost.js";
-import { fileChange, isChanged } from "../src/diff.js";
+import { fileChange, isChanged, parseNameStatusZ } from "../src/diff.js";
 import { ParsedFile } from "../src/parse.js";
 import { languageOf, rulesFor, skipReason } from "../src/rules.js";
 import { isRuleId, type RuleId } from "../src/schema.js";
@@ -29,7 +30,6 @@ import type { Case, CaseFile } from "../eval/cases.js";
 import { isConfigId, runConfig } from "../eval/configs.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const arg = (n: string, d?: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : d);
 
 const repo = resolve(arg("repo") ?? "");
 const out = resolve(arg("out") ?? "");
@@ -38,9 +38,9 @@ assertSafeOut(ROOT, repo, out);
 const config = arg("config", "C3")!;
 if (!isConfigId(config)) throw new Error(`unknown config ${config}`);
 const rules = arg("rules", "SW-RETAIN-CYCLE,IAP-TXN-LIFECYCLE")!.split(",").filter(isRuleId) as RuleId[];
-const count = Number(arg("count", "30"));
-const maxFiles = Number(arg("max-files", "40"));
-const maxChars = Number(arg("max-chars", "400000"));
+const count = intArg("count", 30);
+const maxFiles = intArg("max-files", 40);
+const maxChars = intArg("max-chars", 400_000);
 
 const git = readOnlyGit(repo);
 const showAt = (rev: string, path: string): string | null => {
@@ -60,8 +60,8 @@ if (arg("since")) logArgs.push(`--since=${arg("since")}`);
 if (arg("until")) logArgs.push(`--until=${arg("until")}`);
 if (arg("match")) logArgs.push(`-G${arg("match")}`);
 // --commits a,b,c reviews exactly those commits (each against its first parent).
-const only = arg("commits")?.split(",").filter(Boolean);
-const commits = (only ? only.map((sha) => git(["log", "-1", "--format=%H%x09%P%x09%cs%x09%s", sha]).trim()).join("\n") : git(logArgs))
+const only = arg("commits")?.split(",").filter(Boolean).map(assertSha);
+const commits = (only ? only.map((sha) => git(["log", "-1", "--format=%H%x09%P%x09%cs%x09%s", "--end-of-options", sha]).trim()).join("\n") : git(logArgs))
   .split("\n")
   .filter(Boolean)
   .map((l) => {
@@ -78,13 +78,7 @@ const total: Record<string, ModelUsage> = {};
 let reviewed = 0;
 for (const commit of commits) {
   if (reviewed >= count) break;
-  const changed = git(["diff", "--name-status", "-M", commit.parent, commit.sha])
-    .split("\n")
-    .filter(Boolean)
-    .map((l) => l.split("\t"))
-    .filter((p) => !p[0]!.startsWith("D"))
-    .map((p) => ({ status: p[0]!, oldPath: p[0]!.startsWith("R") ? p[1]! : p[1]!, path: p[0]!.startsWith("R") ? p[2]! : p[1]! }))
-    .filter((f) => applies(f.path));
+  const changed = parseNameStatusZ(git(["diff", "--name-status", "-z", "-M", commit.parent, commit.sha, "--"])).filter((f) => applies(f.path));
   if (changed.length === 0) continue;
   const files: CaseFile[] = [];
   let chars = 0;

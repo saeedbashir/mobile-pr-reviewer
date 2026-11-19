@@ -422,15 +422,6 @@ describe("action: state across pushes, and edge cases", () => {
     expect(check(fourth)).toMatchObject({ conclusion: "success" });
   });
 
-  it("carries files over the cap as pending, encoded in the summary header", async () => {
-    const gh = fakeGitHub();
-    const r = await run(gh, reviewer([finding()]), { INPUT_MAX_FILES: "0" });
-    expect(r.summary).toMatch(/over the 0-file cap/);
-    const body = gh.issue.find((c) => c.user.login === BOT)!.body;
-    expect(readPending(body)).toEqual(["App/Model.swift"]);
-    expect(check(gh)).toMatchObject({ conclusion: "neutral" });
-  });
-
   it("says plainly, in the summary and the check, when bot_login is wrong", async () => {
     const gh = fakeGitHub({ login: "my-app[bot]" });
     const r = await run(gh, reviewer([finding()]));
@@ -458,6 +449,7 @@ describe("action: state across pushes, and edge cases", () => {
         (id) => [{ INPUT_RULES: `SW-RETAIN-CYCLE,${id}` }, new RegExp(`${id} \\(not in version 1`)] as [Record<string, string>, RegExp],
       ),
       [{ INPUT_AUTH_MODE: "key" }, /invalid input auth_mode/],
+      [{ INPUT_MAX_FILES: "0" }, /max_files must be at least 1/],
     ];
     for (const [over, message] of cases) {
       const gh = fakeGitHub();
@@ -514,6 +506,24 @@ describe("posting helpers", () => {
     expect(body).toContain("<sub>mobile-pr-reviewer");
     expect(body).not.toContain("&lt;sub>");
     expect(body).toContain("&lt;img");
+  });
+
+  it("leaves code as written: generics and attributes inside fences and code spans are not escaped", () => {
+    expect(sanitise("Use:\n```swift\nlet t: Task<Void, Never>\n@MainActor func f() {}\n```\nthen <img src=x>")).toBe(
+      "Use:\n```swift\nlet t: Task<Void, Never>\n@MainActor func f() {}\n```\nthen &lt;img src=x>",
+    );
+    expect(sanitise("a `Array<Int>` b <b>")).toBe("a `Array<Int>` b &lt;b>");
+    // An escaped backtick does not open a span, so the HTML after it is escaped.
+    expect(sanitise("\\`<img>`")).toContain("&lt;img");
+    // A fence opened by four backticks is not closed by three.
+    expect(sanitise("````\n<a>\n```\n<b>\n````\n<c>")).toBe("````\n<a>\n```\n<b>\n````\n&lt;c>");
+  });
+
+  it("closes an open fence with the marker that opened it", () => {
+    const tilde = commentBody(finding({ suggested_fix: "Do this:\n~~~swift\nhandler = nil" }) as never, "0".repeat(16));
+    expect(tilde.split("\n\n<sub>")[0]).toMatch(/\n~~~$/);
+    const four = commentBody(finding({ suggested_fix: "Do this:\n````swift\nhandler = nil" }) as never, "0".repeat(16));
+    expect(four.split("\n\n<sub>")[0]).toMatch(/\n````$/);
   });
 
   it("rewrites suggestion fences nested in quotes and lists", () => {
@@ -653,5 +663,153 @@ describe("GitHub client: rate limits", () => {
     };
     expect(await new GitHub("t", "o/r", spent, undefined, 5000).issueComments(7)).toEqual([]);
     expect(m).toBe(2);
+  });
+});
+
+describe("action: a grouped comment across two files", () => {
+  it("is not called gone while a finding it stands for may remain in a file this push did not change", async () => {
+    // Run 1 groups a high finding in Model.swift with a low one in Other.swift (one comment, on Model.swift).
+    // The next push fixes only Model.swift. Other.swift's finding must keep the comment standing.
+    const r2 = await mkdtemp(join(tmpdir(), "mpr-action-group-"));
+    const g = (args: string[]) => execFileSync("git", args, { cwd: r2, encoding: "utf8" }).trim();
+    const other = (s: string) => s.replace("class Model", "class Other");
+    try {
+      g(["init", "-q", "-b", "main"]);
+      g(["config", "user.email", "t@example.com"]);
+      g(["config", "user.name", "t"]);
+      await mkdir(join(r2, "App"));
+      await writeFile(join(r2, "App/Model.swift"), BASE);
+      await writeFile(join(r2, "App/Other.swift"), other(BASE));
+      g(["add", "."]);
+      g(["commit", "-qm", "base"]);
+      const base = g(["rev-parse", "HEAD"]);
+      await writeFile(join(r2, "App/Model.swift"), HEAD);
+      await writeFile(join(r2, "App/Other.swift"), other(HEAD));
+      g(["commit", "-qam", "first push"]);
+      const first = g(["rev-parse", "HEAD"]);
+      await writeFile(join(r2, "App/Model.swift"), HEAD.replace("handler = {\n            self.refresh()", "handler = { [weak self] in\n            self?.refresh()"));
+      g(["commit", "-qam", "fix Model only"]);
+      const second = g(["rev-parse", "HEAD"]);
+      const envFor = async (sha: string, over: Record<string, string> = {}) => {
+        const eventPath = join(r2, "..", `event-grp-${Math.random().toString(36).slice(2)}.json`);
+        await writeFile(eventPath, JSON.stringify({ pull_request: { number: 7, base: { sha: base, repo: { full_name: "o/r" } }, head: { sha, repo: { full_name: "o/r" } } } }));
+        return { GITHUB_EVENT_PATH: eventPath, INPUT_AUTH_MODE: "subscription", CLAUDE_CODE_OAUTH_TOKEN: "o", INPUT_GITHUB_TOKEN: "t", INPUT_CONFIG: "C3", INPUT_RULES: "SW-RETAIN-CYCLE", INPUT_GROUP_THRESHOLD: "2", PATH: process.env.PATH, ...over };
+      };
+      let modelFixed = false;
+      const runner: Runner = async (a, stdin, o) => {
+        if (stdin.includes('path="App/Model.swift"')) return modelFixed ? ok({ findings: [] }) : reviewer([finding()])(a, stdin, o);
+        if (stdin.includes('path="App/Other.swift"')) return reviewer([finding({ file: "App/Other.swift", severity: "low" })])(a, stdin, o);
+        return reviewer([])(a, stdin, o);
+      };
+      const gh = fakeGitHub();
+      const r1 = await runAction({ env: await envFor(first), cwd: r2, fetch: gh.fetchImpl, runner, log: () => {} });
+      expect(r1.posted).toBe(1);
+      expect(gh.review).toHaveLength(1);
+      expect(gh.review[0]!.path).toBe("App/Model.swift");
+      expect(readFingerprints([gh.review[0]!.body]).size).toBe(2);
+
+      modelFixed = true;
+      // Other.swift is reviewed with Model.swift, finds its bug again, and the comment stands.
+      const next = fakeGitHub({ review: gh.review, issue: gh.issue });
+      const r2run = await runAction({ env: await envFor(second), cwd: r2, fetch: next.fetchImpl, runner, log: () => {} });
+      expect(r2run.summary).not.toMatch(/no longer detected/);
+      expect(check(next)).toMatchObject({ conclusion: "neutral" });
+
+      // Other.swift cannot be reviewed this time (file cap of 1): still not gone, still neutral.
+      // (Run 2 updated the summary in place, so its last-reviewed commit is set back to the first push.)
+      const capped = fakeGitHub({ review: gh.review, issue: gh.issue.map((c) => ({ ...c, body: c.body.replace(/mpr:last=[0-9a-f]+/, `mpr:last=${first}`) })) });
+      const r3 = await runAction({ env: await envFor(second, { INPUT_MAX_FILES: "1" }), cwd: r2, fetch: capped.fetchImpl, runner, log: () => {} });
+      expect(r3.summary).not.toMatch(/no longer detected/);
+      expect(check(capped)).toMatchObject({ conclusion: "neutral" });
+      // The file over the cap is carried as pending, encoded in the summary header.
+      expect(r3.summary).toMatch(/App\/Other.swift \(over the 1-file cap/);
+      expect(readPending(capped.issue.find((c) => c.user.login === BOT)!.body)).toEqual(["App/Other.swift"]);
+    } finally {
+      await rm(r2, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("action: file names and failures", () => {
+  it("reviews a file whose name has non-ASCII characters", async () => {
+    const r2 = await mkdtemp(join(tmpdir(), "mpr-action-name-"));
+    const g = (args: string[]) => execFileSync("git", args, { cwd: r2, encoding: "utf8" }).trim();
+    try {
+      g(["init", "-q", "-b", "main"]);
+      g(["config", "user.email", "t@example.com"]);
+      g(["config", "user.name", "t"]);
+      await mkdir(join(r2, "App"));
+      await writeFile(join(r2, "App/Café.swift"), BASE);
+      g(["add", "."]);
+      g(["commit", "-qm", "base"]);
+      const base = g(["rev-parse", "HEAD"]);
+      await writeFile(join(r2, "App/Café.swift"), HEAD);
+      g(["commit", "-qam", "head"]);
+      const head = g(["rev-parse", "HEAD"]);
+      const eventPath = join(r2, "..", `event-name-${Math.random().toString(36).slice(2)}.json`);
+      await writeFile(eventPath, JSON.stringify({ pull_request: { number: 7, base: { sha: base, repo: { full_name: "o/r" } }, head: { sha: head, repo: { full_name: "o/r" } } } }));
+      const gh = fakeGitHub();
+      const r = await runAction({
+        env: { GITHUB_EVENT_PATH: eventPath, INPUT_AUTH_MODE: "subscription", CLAUDE_CODE_OAUTH_TOKEN: "o", INPUT_GITHUB_TOKEN: "t", INPUT_CONFIG: "C3", INPUT_RULES: "SW-RETAIN-CYCLE", PATH: process.env.PATH },
+        cwd: r2,
+        fetch: gh.fetchImpl,
+        runner: reviewer([finding({ file: "App/Café.swift" })]),
+        log: () => {},
+      });
+      expect(r.summary).toMatch(/1 file\(s\) reviewed/);
+      expect(r.posted).toBe(1);
+      expect(gh.review[0]!.path).toBe("App/Café.swift");
+    } finally {
+      await rm(r2, { recursive: true, force: true });
+    }
+  });
+
+  it("ends with a summary, not an exception, when the event file cannot be read", async () => {
+    const gh = fakeGitHub();
+    const r = await run(gh, reviewer([finding()]), { GITHUB_EVENT_PATH: join(repo, "..", "no-such-event.json") });
+    expect(r.outcome).toBe("skipped");
+    expect(r.summary).toMatch(/could not read the event file/);
+  });
+
+  it("keeps the review when a comment cannot be posted: the finding goes to the summary", async () => {
+    const gh = fakeGitHub();
+    const broken: Fetch = async (url, init) => {
+      if (init.method === "POST" && url.endsWith("/pulls/7/comments")) throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNRESET" } });
+      return gh.fetchImpl(url, init);
+    };
+    const r = await runAction({ env: await env(), cwd: repo, fetch: broken, runner: reviewer([finding()]), log: () => {} });
+    expect(r.outcome).toBe("reviewed");
+    expect(r.posted).toBe(0);
+    expect(r.summary).toMatch(/Not posted inline:\n- SW-RETAIN-CYCLE at `App\/Model.swift:4`/);
+  });
+});
+
+describe("GitHub client: network errors", () => {
+  it("retries a read after a dropped connection, and a POST only when it was never sent", async () => {
+    const { GitHub } = await import("../src/github.js");
+    const net = (code: string) => Object.assign(new TypeError("fetch failed"), { cause: { code } });
+    let gets = 0;
+    const dropOnce: Fetch = async () => {
+      if (++gets === 1) throw net("ECONNRESET");
+      return { status: 200, json: async () => [], text: async () => "[]" };
+    };
+    expect(await new GitHub("t", "o/r", dropOnce, undefined, 5).issueComments(7)).toEqual([]);
+    expect(gets).toBe(2);
+
+    let posts = 0;
+    const resetPost: Fetch = async () => {
+      posts++;
+      throw net("ECONNRESET");
+    };
+    await expect(new GitHub("t", "o/r", resetPost, undefined, 5).checkRun("abc", "neutral", "t", "s")).rejects.toThrow(/fetch failed/);
+    expect(posts).toBe(1);
+
+    let refused = 0;
+    const refusedOnce: Fetch = async () => {
+      if (++refused === 1) throw net("ECONNREFUSED");
+      return { status: 201, json: async () => ({}), text: async () => "{}" };
+    };
+    await new GitHub("t", "o/r", refusedOnce, undefined, 5).checkRun("abc", "neutral", "t", "s");
+    expect(refused).toBe(2);
   });
 });

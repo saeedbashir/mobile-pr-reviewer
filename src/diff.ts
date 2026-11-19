@@ -122,3 +122,26 @@ export function describeChange(change: FileChange): { changed: string; removedAf
     removedAfter: [...new Set(change.deletions.map((d) => d.afterHeadLine))].join(", "),
   };
 }
+
+/**
+ * Parses `git diff --name-status -z`: paths exactly as stored, so names with
+ * non-ASCII characters or tabs are not quoted or split. Deletions are dropped.
+ * A rename or copy carries the path it came from as `oldPath`.
+ */
+export function parseNameStatusZ(out: string): { status: string; oldPath: string; path: string }[] {
+  const fields = out.split("\0");
+  const files: { status: string; oldPath: string; path: string }[] = [];
+  for (let i = 0; i < fields.length; ) {
+    const status = fields[i++];
+    if (!status) continue;
+    if (/^[RC]/.test(status)) {
+      const oldPath = fields[i++] ?? "";
+      const path = fields[i++] ?? "";
+      if (path) files.push({ status, oldPath, path });
+    } else {
+      const path = fields[i++] ?? "";
+      if (path) files.push({ status, oldPath: path, path });
+    }
+  }
+  return files.filter((f) => !f.status.startsWith("D"));
+}

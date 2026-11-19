@@ -17,12 +17,13 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { languageOf, skipReason } from "../src/rules.js";
-import { commitExists, ghJson, graphql } from "./github.js";
+import { arg, intArg } from "./args.js";
+import { assertPublicRepo, commitExists, ghJson, graphql } from "./github.js";
 
-const arg = (n: string, d?: string) => (process.argv.includes(`--${n}`) ? process.argv[process.argv.indexOf(`--${n}`) + 1] : d);
 const repo = arg("repo");
 if (!repo || !repo.includes("/")) throw new Error("--repo owner/name is required");
-const count = Number(arg("count", "50"));
+const count = intArg("count", 50);
+await assertPublicRepo(repo);
 const lang = arg("lang", "swift") as "swift" | "tsx";
 // --before YYYY-MM-DD lists pull requests merged before that date (a tuning window), into its own file.
 const before = arg("before");

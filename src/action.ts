@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseAuthMode, type AuthMode, type ModelUsage, type Runner } from "./claude.js";
 import { addUsage, costFromUsage } from "./cost.js";
-import { fileChange, isChanged } from "./diff.js";
+import { fileChange, isChanged, parseNameStatusZ } from "./diff.js";
 import {
   atLeast,
   commentBody,
@@ -16,6 +16,7 @@ import {
   readGone,
   placementCandidates,
   readFingerprints,
+  readGroupFiles,
   readLastReviewed,
   readPending,
   groupBySameRule,
@@ -87,7 +88,14 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
   const token = input(env, "github_token", env.GITHUB_TOKEN ?? "");
   // Markers are trusted only in comments this identity wrote (anyone can comment on a pull request).
   const bot = input(env, "bot_login", "github-actions[bot]");
-  const event = env.GITHUB_EVENT_PATH ? (JSON.parse(await readFile(env.GITHUB_EVENT_PATH, "utf8")) as Record<string, unknown>) : {};
+  let event: Record<string, unknown> = {};
+  try {
+    if (env.GITHUB_EVENT_PATH) event = JSON.parse(await readFile(env.GITHUB_EVENT_PATH, "utf8")) as Record<string, unknown>;
+  } catch (e) {
+    const summary = `mobile-pr-reviewer could not read the event file (${String(e).slice(0, 200)}). Nothing was reviewed.`;
+    await jobSummary(env, summary);
+    return { outcome: "skipped", posted: 0, summary };
+  }
   const pr = event.pull_request as
     | { number: number; draft?: boolean; base: { sha: string; repo: { full_name: string } }; head: { sha: string; repo: { full_name: string } | null } }
     | undefined;
@@ -181,6 +189,8 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     if (typeof bad === "string") return neutral(bad);
     const { cap, groupAt, maxFiles, maxRunTokens, timeoutMs } = numbers as Record<keyof typeof numbers, number>;
     if (timeoutMs < 1) return neutral("Invalid input: timeout_ms must be at least 1.");
+    // 0 would review nothing, and the next push would then report "no source changes".
+    if (maxFiles < 1) return neutral("Invalid input: max_files must be at least 1.");
     const budgetPerCall = Number(input(env, "max_budget_usd_per_call", "10"));
     if (!Number.isFinite(budgetPerCall) || budgetPerCall <= 0) return neutral("Invalid input: max_budget_usd_per_call must be a positive number.");
     // Exactly "true" or "false": a dry run misread as a real one would post comments.
@@ -189,12 +199,8 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     const dryRun = dryRunInput === "true";
 
     const base = git(["merge-base", pr.base.sha, headSha]).trim();
-    const prFiles = git(["diff", "--name-status", "-M", base, headSha])
-      .split("\n")
-      .filter(Boolean)
-      .map((l) => l.split("\t"))
-      .filter((p) => !p[0]!.startsWith("D"))
-      .map((p) => ({ status: p[0]!, oldPath: p[1]!, path: p[0]!.startsWith("R") ? p[2]! : p[1]! }));
+    // -z: paths exactly as stored, not quoted or escaped (non-ASCII names, tabs in names).
+    const prFiles = parseNameStatusZ(git(["diff", "--name-status", "-z", "-M", base, headSha]));
 
     // Re-review on push: files changed since the last review, plus files the last
     // review left pending (over the cap, failed, or with findings held back). If
@@ -210,9 +216,23 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     if (last) {
       try {
         git(["cat-file", "-e", `${last}^{commit}`]);
-        sinceLast = new Set(git(["diff", "--name-only", last, headSha]).split("\n").filter(Boolean));
+        sinceLast = new Set(git(["diff", "--name-only", "-z", last, headSha]).split("\0").filter(Boolean));
       } catch {
         sinceLast = null;
+      }
+    }
+
+    // Our earlier inline comments: the deduplication state (plan section 4).
+    const ourInline = (await gh.reviewComments(pr.number)).filter((c) => c.login === bot);
+    const fpOf = (body: string) => body.match(/<!-- mpr:fp=([0-9a-f]{16}) -->/)?.[1];
+    const already = readFingerprints(ourInline.map((c) => c.body));
+    // A grouped comment stands for findings in several files. When one of them is reviewed
+    // again, so are the others, so the comment is judged on all its findings at once.
+    const companions = new Set<string>();
+    if (sinceLast) {
+      for (const c of ourInline) {
+        const paths = [c.path, ...readGroupFiles(c.body)];
+        if (paths.length > 1 && paths.some((p) => sinceLast!.has(p) || carried.has(p))) paths.forEach((p) => companions.add(p));
       }
     }
 
@@ -221,7 +241,7 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     const candidates: { path: string; oldPath: string; status: string; head: string }[] = [];
     for (const f of prFiles) {
       if (!languageOf(f.path) || !rulesFor(f.path).some((r) => rules.includes(r))) continue;
-      if (sinceLast && !sinceLast.has(f.path) && !carried.has(f.path)) continue;
+      if (sinceLast && !sinceLast.has(f.path) && !carried.has(f.path) && !companions.has(f.path)) continue;
       const head = show(headSha, f.path);
       if (head === null) continue;
       const why = skipReason(f.path, Buffer.byteLength(head));
@@ -245,11 +265,6 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       const language = languageOf(f.path)!;
       files.push({ path: f.path, base: baseText, head: f.head, change, language, parsed: await ParsedFile.parse(f.head, language) });
     }
-
-    // Our earlier inline comments: the deduplication state (plan section 4).
-    const ourInline = (await gh.reviewComments(pr.number)).filter((c) => c.login === bot);
-    const fpOf = (body: string) => body.match(/<!-- mpr:fp=([0-9a-f]{16}) -->/)?.[1];
-    const already = readFingerprints(ourInline.map((c) => c.body));
 
     if (files.length === 0 && sinceLast) {
       // Nothing new to review. Keep the earlier summary as it is; the check is
@@ -350,7 +365,13 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     for (const item of toPost) {
       const also = (members.get(item) ?? []).map((m) => ({ file: m.f.file, line: m.f.line_start, fp: m.fp }));
       const body = commentBody(item.f, item.fp, undefined, also);
-      const where = await gh.postFindingComment(pr.number, headSha, item.f.file, body, placementCandidates(item.f, byPath.get(item.f.file)!));
+      // A comment that cannot be posted goes to the summary; it does not throw away the rest of the review.
+      let where: Awaited<ReturnType<typeof gh.postFindingComment>> = null;
+      try {
+        where = await gh.postFindingComment(pr.number, headSha, item.f.file, body, placementCandidates(item.f, byPath.get(item.f.file)!));
+      } catch (e) {
+        log(`could not post a comment on ${item.f.file}: ${String(e).slice(0, 200)}`);
+      }
       if (where) {
         posted++;
         grouped += also.length;
@@ -370,7 +391,9 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       if (!fp) continue;
       // Seen again, or (for a grouped comment) any finding it stands for seen again: it stands.
       if ([...readFingerprints([c.body])].some((x) => detected.has(x))) gone.delete(fp);
-      else if (reviewedInFull.has(c.path)) gone.set(fp, { fp, path: c.path, rule: c.body.match(/\*\*([A-Z][A-Z0-9-]+)\*\*/)?.[1] ?? "a finding" });
+      // Gone only if every file it stands for was reviewed in full: a grouped comment whose
+      // other findings are in files this run did not review may still stand for them.
+      else if ([c.path, ...readGroupFiles(c.body)].every((p) => reviewedInFull.has(p))) gone.set(fp, { fp, path: c.path, rule: c.body.match(/\*\*([A-Z][A-Z0-9-]+)\*\*/)?.[1] ?? "a finding" });
     }
     // Earlier comments that may still stand: not known to be gone.
     const standing = ourInline.filter((c) => fpOf(c.body) && !gone.has(fpOf(c.body)!));

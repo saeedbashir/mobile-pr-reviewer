@@ -26,6 +26,16 @@ export async function gh(args: string[], accept?: string): Promise<string> {
   }
 }
 
+/**
+ * Results from these scripts are written inside this public repository
+ * (eval/realworld/<owner>__<name>/), so a private repository is refused before
+ * anything is fetched: even its name would be exposed by the folder.
+ */
+export async function assertPublicRepo(repo: string): Promise<void> {
+  const visibility = (await gh([`repos/${repo}`, "--jq", ".private"])).trim();
+  if (visibility !== "false") throw new Error(`${repo} is not a public repository; these scripts run on public repositories only`);
+}
+
 export const ghJson = async <T>(args: string[]): Promise<T> => JSON.parse(await gh(args)) as T;
 
 export async function graphql<T>(query: string, vars: Record<string, string | number>): Promise<T> {
