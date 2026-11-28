@@ -8,7 +8,9 @@
 
 It looks for a short list of bugs that crash or leak in production and pass every linter: a view model that never deallocates, a listener added on every render, a stale search response that overwrites a newer one, and a purchase finished before the content is delivered. Each finding is a comment on the exact line, quoting the code it relies on.
 
-<!-- DEMO-SCREENSHOT: replaced with the demo pull request's comment once it has run -->
+<p align="center"><img src="docs/images/example-comment.png" width="720" alt="A mobile-pr-reviewer comment on a Swift pull request: the NotificationCenter block observer uses self strongly, so deinit never runs and the view model leaks, with a suggested fix."></p>
+
+<p align="center"><sub>From the <a href="https://github.com/saeedbashir/mobile-pr-reviewer-demo/pull/2">demo pull request</a>: three planted bugs and one real one found, the safe look-alike left alone, for 0.04 USD.</sub></p>
 
 ## What it catches
 
@@ -75,7 +77,7 @@ jobs:
 - **It never blocks a merge.** The check is always neutral; findings are comments, not failures.
 - **On each push** it reviews only what changed since its last review, does not repeat a comment it has already made, and says when an earlier finding is no longer detected.
 
-See it on a real pull request in the [demo repository](https://github.com/saeedbashir/mobile-pr-reviewer-demo).
+See it on a real pull request: [the demo](https://github.com/saeedbashir/mobile-pr-reviewer-demo/pull/2) plants three bugs next to a safe look-alike. It found all three, plus one real bug nobody planted, and left the look-alike alone. The [first run](https://github.com/saeedbashir/mobile-pr-reviewer-demo/pull/1), on v0.1.0, flagged the look-alike; that led to the v0.1.1 fix.
 
 ## Results so far
 
