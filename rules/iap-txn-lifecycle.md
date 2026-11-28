@@ -77,4 +77,13 @@ case .purchasing, .deferred:
 
 ## Provenance
 
-TODO (owner): two or three sentences, in your own words, about debugging this in production. No client detail.
+**Why it matters.** Purchase bugs cost money directly, and they are rare in pull requests, which makes them easy to miss in review. An unfinished StoreKit transaction comes back at every launch; an unacknowledged Google Play purchase is refunded after three days; a transaction finished before the grant succeeds loses the purchase if the grant then fails.
+
+**Sources.**
+
+- [Apple, `Transaction.finish()`](https://developer.apple.com/documentation/storekit/transaction/finish()): "Call `finish()` to complete a transaction after you deliver the purchased content or enable the purchased service."
+- [Apple, `Transaction.updates`](https://developer.apple.com/documentation/storekit/transaction/updates): Unfinished transactions are delivered "once, immediately after the app launches"; without a listener "your app may miss them".
+- [Apple, `finishTransaction(_:)`](https://developer.apple.com/documentation/storekit/skpaymentqueue/finishtransaction(_:)): Calling it on a transaction in the purchasing state makes StoreKit raise an exception.
+- [Android, Integrate the Google Play Billing Library](https://developer.android.com/google/play/billing/integrate): Acknowledgement "must be done within three days so that the purchase isn't automatically refunded and entitlement revoked"; "Only grant entitlement when the purchase transitions from PENDING to PURCHASED."
+
+**Known gaps.** Whether the app listens to `Transaction.updates` at all needs the whole app, and granting from an unverified payload is IAP-UNVERIFIED-UNLOCK, which is deferred because it needs a cross-file pass. Server-side receipt handling is not visible to the reviewer. Code using RevenueCat or a similar SDK with its default completion is out of scope.

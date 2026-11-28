@@ -76,4 +76,13 @@ URLSession.shared.dataTaskPublisher(for: url)
 
 ## Provenance
 
-TODO (owner): two or three sentences, in your own words, about debugging this in production. No client detail.
+**Why it matters.** A UI change from a background thread fails rarely and hard to reproduce: a crash, a corrupted layout, a lost update. Blocking work on the main thread freezes the app. In Swift 5 mode the compiler does not catch either, and the Main Thread Checker only finds them at run time, on a path someone exercised.
+
+**Sources.**
+
+- [Afjehei, Chen and Tsantalis, iPerfDetector: Characterizing and detecting performance anti-patterns in iOS applications (Empirical Software Engineering, 2019)](https://doi.org/10.1007/s10664-019-09703-y): An empirical study of performance anti-patterns in iOS apps, for background reading.
+- [Apple, `addObserver(forName:object:queue:using:)`](https://developer.apple.com/documentation/foundation/notificationcenter/addobserver(forname:object:queue:using:)): With a `nil` queue, "the block runs synchronously on the posting thread".
+- [Apple, Diagnosing memory, thread, and crash issues early](https://developer.apple.com/documentation/xcode/diagnosing-memory-thread-and-crash-issues-early): The Main Thread Checker "verifies that system APIs that must run on the main thread actually do run on that thread", at run time.
+- [SE-0423, Dynamic actor isolation enforcement](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0423-dynamic-actor-isolation.md): Swift 6 adds runtime checks for some cases the compiler cannot verify statically.
+
+**Known gaps.** Code in Swift 6 language mode gets most of this from the compiler, so findings there are lower severity. The queue a delegate or callback runs on is often set in another file; when it is not visible, the rule does not guess.

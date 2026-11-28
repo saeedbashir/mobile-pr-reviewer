@@ -58,4 +58,13 @@ Do not report: the view owns the object it creates.
 
 ## Provenance
 
-TODO (owner): two or three sentences, in your own words, about debugging this in production. No client detail.
+**Why it matters.** The wrong property wrapper fails silently: a model created by `@ObservedObject` is rebuilt when the parent redraws and the user's input disappears, and a `@StateObject` seeded from a parameter ignores every later value. Nothing crashes and no tool reports it.
+
+**Sources.**
+
+- [Apple, `StateObject`](https://developer.apple.com/documentation/swiftui/stateobject): "SwiftUI creates a new instance of the model object only once during the lifetime of the container"; the initial-value autoclosure runs only the first time.
+- [Apple, `ObservedObject`](https://developer.apple.com/documentation/swiftui/observedobject): "Don't specify a default or initial value for the observed object."
+- [Apple, Migrating to the Observable macro](https://developer.apple.com/documentation/swiftui/migrating-from-the-observable-object-protocol-to-the-observable-macro): With `@Observable`, the `@ObservedObject` property wrapper is removed: a view that receives a model holds it in a plain property.
+- [Apple, `Bindable`](https://developer.apple.com/documentation/swiftui/bindable): Creates bindings to the mutable properties of an `@Observable` model.
+
+**Known gaps.** Clause 4 needs the parent in the diff to show that it can pass a different instance; otherwise it is not reported. The per-file configuration (C3) misses cases whose evidence is in the parent's file.

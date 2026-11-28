@@ -72,4 +72,11 @@ The task stops at the first element after `self` is gone.
 
 ## Provenance
 
-TODO (owner): two or three sentences, in your own words, about debugging this in production. No client detail.
+**Why it matters.** A task that loops over notifications or an `AsyncStream` while holding `self` strongly keeps its owner alive for the rest of the process, so a cancel in `deinit` never runs. No compiler or linter reports it, and each new screen or model adds another loop.
+
+**Sources.**
+
+- [SE-0304, Structured concurrency](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0304-structured-concurrency.md): Cancellation is explicit, by "calling `cancel()` on the task handle"; a task whose handle is unused still "run[s] to completion".
+- [Swift Forums, Is weak self actually necessary in a Task closure?](https://forums.swift.org/t/is-weak-self-actually-necessary-in-a-task-closure/88555): Community discussion of when a task's capture of `self` matters.
+
+**Known gaps.** A `stop()` or `cancel()` whose callers are not in the diff is assumed to be called. The rule cannot see how long the owner is expected to live, so a task in an object meant to live for the whole app may be reported; that is a severity question for the reviewer.

@@ -75,4 +75,12 @@ useEffect(() => {
 
 ## Provenance
 
-TODO (owner).
+**Why it matters.** The bug shows only when responses arrive out of order, which happens on slow or changing networks and almost never on a developer's machine. The user sees results for the previous query or profile, with nothing in the logs.
+
+**Sources.**
+
+- [react.dev, You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect): The fetching example: "Imagine you type \"hello\" fast"; the fix is "a cleanup function to ignore stale responses".
+- [react.dev, Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects): For fetching, "the cleanup function should either abort the fetch or ignore its result", shown with an `ignore` flag.
+- [React Navigation, `useFocusEffect`](https://reactnavigation.org/docs/use-focus-effect/): "If you don't ignore the result, then you might end up with inconsistent data due to race conditions", fixed with an `isActive` flag.
+
+**Known gaps.** Races through a global store (a Redux thunk, a context provider in another file) are not visible from one file. React Query and SWR are trusted to handle staleness. A debounce alone is treated as no safeguard, which is this rule's reading rather than react.dev's text.

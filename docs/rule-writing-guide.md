@@ -16,7 +16,7 @@ To silence one finding, put `mpr-ignore RULE-ID` in a comment on the flagged lin
 
 The order is what makes the published numbers mean something (plan section 3, decision 15).
 
-1. **Provenance.** Two or three sentences about debugging this class of failure in production, with no client detail. If you cannot write them honestly, do not add the rule.
+1. **Provenance.** Why the failure matters, the official sources the rule rests on (each with the sentence it relies on, checked against the page), and the rule's known gaps. A line from your own production experience can be added, with no client detail. If you cannot point to sources, do not add the rule.
 2. **Guideline.** Copy `eval/guidelines/TEMPLATE.md`. Write the anchoring convention, the clauses, the acceptable look-alikes, and a coverage matrix with at least three planned cases each.
 3. **Registry.** Add the id, a one-line name and the file types to `src/rules.ts` and `src/schema.ts`.
 4. **Development cases** in `eval/cases/<rule>/dev/`. The format is in `eval/cases/README.md`. AI help is allowed here; mark such cases `ai-assisted`.

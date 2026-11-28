@@ -101,4 +101,13 @@ source.sink { [weak self] value in
 
 ## Provenance
 
-TODO (owner): two or three sentences, in your own words, about debugging this in production. No client detail.
+**Why it matters.** Retained objects are reachable memory, so the Leaks instrument and the memory graph do not flag them: a `self` held by a run loop, the notification center or a stored closure looks like normal use. The cost shows up instead as observers firing on screens the user has left, work running twice, and memory that grows with each visit. Clause 7, a `[weak self]` only on the inner closure, was the shape of the one true finding in this project's first real-code run.
+
+**Sources.**
+
+- [Apple, `addObserver(forName:object:queue:using:)`](https://developer.apple.com/documentation/foundation/notificationcenter/addobserver(forname:object:queue:using:)): "The notification center strongly holds the copied block until you remove the observer registration."
+- [Apple, `Timer`](https://developer.apple.com/documentation/foundation/timer): "Run loops maintain strong references to their timers"; a repeating timer must be invalidated by the app.
+- [Apple, `assign(to:on:)`](https://developer.apple.com/documentation/combine/publisher/assign(to:on:)): The subscriber "maintains a strong reference to `object`, and sets it to `nil` when the upstream publisher completes".
+- [WWDC24, Analyze heap memory](https://developer.apple.com/videos/play/wwdc2024/10173/): "Be very careful when using methods as closures": a method reference captures `self`.
+
+**Known gaps.** One file at a time: a closure handed to a type defined elsewhere is not reported unless this file shows it being stored, and strong delegate properties are left alone because the ownership is in another file. A `stop()` or `invalidate()` whose callers are not in the diff is assumed to be called.

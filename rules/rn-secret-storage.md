@@ -50,4 +50,14 @@ await SecureStore.setItemAsync("refreshToken", tokens.refreshToken);
 
 ## Provenance
 
-TODO (owner): two or three sentences, in your own words, about debugging this in production. No client detail.
+**Why it matters.** Everything in a React Native bundle can be read by anyone who downloads the app, and AsyncStorage is unencrypted on the device, so a token or secret key placed there is exposed to every user. A leaked server key is usually found by someone else first.
+
+**Sources.**
+
+- [React Native, Security](https://reactnative.dev/docs/security): AsyncStorage is "an asynchronous, unencrypted, key-value store", not for tokens or secrets; "Anything included in your code could be accessed in plain text by anyone inspecting the app bundle."
+- [Expo, Environment variables](https://docs.expo.dev/guides/environment-variables/): `EXPO_PUBLIC_` variables "will be visible in plain-text in your compiled application".
+- [Expo, SecureStore](https://docs.expo.dev/versions/latest/sdk/securestore/): Stores values with the iOS keychain services and Android's Keystore system.
+- [Stripe, API keys](https://docs.stripe.com/keys): "Only publishable keys are safe to expose outside your application's back end."
+- [RevenueCat, API keys](https://www.revenuecat.com/docs/projects/authentication): Secret keys, prefixed `sk_`, "should be kept confidential and only stored on your own servers".
+
+**Known gaps.** Not ready to graduate. The rule currently accepts code comments such as `// restricted` as proof that a key is safe, which text in the reviewed code should never be; it counts any MMKV `encryptionKey` as secure, even a hard-coded one; and matching by name can flag values that are not credentials, such as push tokens or `nextPageToken`. It needs to judge keys by their shape (`pk_` against `sk_`) before it gets a test set.

@@ -59,4 +59,12 @@ let settings = (try? decoder.decode(Settings.self, from: data)) ?? .default
 
 ## Provenance
 
-TODO (owner): two or three sentences, in your own words, about debugging this in production. No client detail.
+**Why it matters.** A dropped error on a write makes the app behave as if it succeeded: the user believes the data is saved or the purchase restored, and nothing is logged. In this project's second real-code round this rule produced most of the findings, mostly unchecked `try?` on database saves. React Native's default lint configuration does not enable the type-aware rule that catches unhandled promises.
+
+**Sources.**
+
+- [The Swift Programming Language, Error Handling](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/errorhandling/): "You use `try?` to handle an error by converting it to an optional value."
+- [typescript-eslint, `no-floating-promises`](https://typescript-eslint.io/rules/no-floating-promises/): Reports promises "created without any code set up to handle any errors"; it "requires type information to run".
+- [React Native ESLint config, `shared.js`](https://github.com/facebook/react-native/blob/main/packages/eslint-config-react-native/shared.js): Enables no type-aware rules, and not `no-floating-promises`.
+
+**Known gaps.** A `catch` that only prints is not reported. Errors routed to a global handler, or to a purchase error listener, are trusted. Which calls are writes is judged from names and context, so an unusual persistence API can be missed.

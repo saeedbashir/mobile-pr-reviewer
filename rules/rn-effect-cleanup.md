@@ -76,4 +76,13 @@ useEffect(() => navigation.addListener("focus", reload), [navigation]);
 
 ## Provenance
 
-TODO (owner).
+**Why it matters.** A missing cleanup does not fail on the first render. It adds another listener, interval or subscription every time the effect's dependencies change, so handlers fire twice, then three times, on screens the user has left. No rule in the recommended React Hooks lint preset checks for a missing cleanup; `exhaustive-deps` checks dependencies only.
+
+**Sources.**
+
+- [react.dev, Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects): "If your Effect subscribes to something, the cleanup function should unsubscribe."
+- [react.dev, `useEffect`](https://react.dev/reference/react/useEffect): "After every commit with changed dependencies, React will first run the cleanup function", and again on unmount.
+- [React Native, AppState](https://reactnative.dev/docs/appstate): `addEventListener` returns an `EventSubscription`; the page's example cleans up with `subscription.remove()`.
+- [React Navigation, `useFocusEffect`](https://reactnavigation.org/docs/use-focus-effect/): "If you don't wrap your effect in `React.useCallback`, the effect will run every render if the screen is focused."
+
+**Known gaps.** Class components are out of scope, and subscriptions owned by library hooks are trusted. A `useFocusEffect` callback that is not wrapped in `useCallback` but fetches behind an `isActive` flag refetches on every render, and neither this rule nor RN-ASYNC-RACE reports it yet; it is a candidate clause.
