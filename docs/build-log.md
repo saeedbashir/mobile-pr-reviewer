@@ -322,3 +322,9 @@ A seventh independent review covered 61edac6..1e52b74 (grouping, the range filte
 Not changed: `build/` stays skipped (documented). A `useFocusEffect` callback without `useCallback`, guarded by an `active` flag, refetches in a loop and neither React Native rule reports it; it is noted as a candidate rule. RN-SECRET-STORAGE's problems (comments taken as proof, any MMKV key counted as secure, matching by name) are listed in the README; the rule needs rewriting before it can graduate.
 
 Tests: 147, all passing without a key.
+
+## 28 November 2026: README for adopters, demo pull request, v0.1.1
+
+- **README rewritten for someone deciding whether to use it**: examples of each version 1 rule, a quick start with measured cost (about 0.16 USD per commit), what is sent to Anthropic, and results with what is not yet measured. Configurations, development numbers and maintainer notes moved to `docs/project-status.md`.
+- **First run on a live repository**: [the demo pull request](https://github.com/saeedbashir/mobile-pr-reviewer-demo/pull/1) plants three bugs next to one look-alike. v0.1.0 found all three, plus a fourth real one not planted (the order-status fetch in an effect can resolve after `orderId` changes), and flagged the look-alike: a `[weak self]` timer, reported because the observer cycle stops `deinit`. 0.05 USD.
+- **Fix (v0.1.1)**: SW-RETAIN-CYCLE clause 5 now requires a block timer to use `self` strongly, as the evaluation guideline already said; a "Do not report" item stops consequences of one cycle being reported on other lines. A development case reproduces the demo file. SW-RETAIN-CYCLE development cases after the fix: 100% recall, no false positives (`results/dev/dev-retain-B1-demo-fix.md`). My first expected anchor for the new case was wrong (the opening of the call, not of the block, as the other observer case has it), which the first run showed as a miss.

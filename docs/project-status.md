@@ -11,7 +11,7 @@ Detail moved out of the README. Last updated 28 November 2026.
 | Evaluation harness, scorer, decision rule | Built and tested |
 | GitHub Action: posting, deduplication, grouping of repeated findings, re-review on push, findings no longer detected, neutral checks | Bundled in `dist/`; only the pinned Claude Code CLI is installed at run time. Tested against a fake GitHub and a temporary git repository, and run on the [demo repository](https://github.com/saeedbashir/mobile-pr-reviewer-demo) |
 | Linter baseline | SwiftLint and ESLint caught 2 of 40 positives in the development cases, both incidentally ([results](../results/dev/linter-baseline.md)) |
-| Development cases | 200, AI-assisted, for nine rules |
+| Development cases | 201, AI-assisted, for nine rules |
 | Test cases | Not written. They are written by a person, in a private repository, and frozen before the one run |
 | Rule provenance | Each rule file states why the bug matters, the official sources it rests on (quotes checked against the page) and its known gaps |
 | Independent reviews | Seven rounds by separate agents; every confirmed finding fixed |

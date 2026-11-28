@@ -1,0 +1,25 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-RETAIN-CYCLE",
+  "composite": false,
+  "covers": "4, block observer, next to look-alike 14 ([weak self] timer invalidated in deinit)",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-RETAIN-CYCLE",
+      "file": "App/Profile/ProfileViewModel.swift",
+      "anchor_line": 18,
+      "line_start": 18,
+      "line_end": 21
+    }
+  ],
+  "lookalikes": [
+    {
+      "rule": "SW-RETAIN-CYCLE",
+      "file": "App/Profile/ProfileViewModel.swift",
+      "anchor_line": 24
+    }
+  ],
+  "notes": "From the demo pull request (28 November 2026), where v0.1.0 flagged the timer as a consequence of the observer cycle."
+}

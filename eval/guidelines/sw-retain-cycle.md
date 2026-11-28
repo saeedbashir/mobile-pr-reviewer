@@ -42,6 +42,7 @@ The line that creates the strong capture:
 11. `assign(to:on: self)` on a publisher that completes, such as `Just` or a one-shot `dataTaskPublisher` with `replaceError`. `Subscribers.Assign` releases its object on completion. **(draft)**
 12. A one-shot block observer that removes itself in its block, with `[weak self]` (`var token; token = addObserver(...) { [weak self] _ in ...; removeObserver(token) }`).
 13. A selector-based `addObserver(self, selector:...)`. Since iOS 9 the center does not retain the observer. **(draft, unconfirmed: no case yet)**
+14. A `[weak self]` timer invalidated in `deinit`, next to a different strong capture that stops `deinit` from running. Report only the strong capture. **(draft, from the demo pull request, 28 November 2026)**
 
 ## Coverage matrix
 
@@ -63,6 +64,7 @@ Development rows are written (AI-assisted, as the plan allows for the developmen
 | L11 | look-alike 11, assign(to:on: self) on a publisher that completes | lookalike | dev | no | 1 |
 | L12 | look-alike 12, one-shot observer that removes itself in its block | lookalike | dev | no | 1 |
 | L13 | look-alike 13, selector-based addObserver (unconfirmed) | lookalike | dev | no | 0 |
+| L14 | look-alike 14, [weak self] timer next to an observer cycle | positive with look-alike | dev | no | 1 |
 | T* | every clause and look-alike, at least 3 each | both | test | a third of positives | owner |
 
 ## Timing

@@ -46,3 +46,11 @@ The candidate rules are registered for development only; the Action refuses them
 These runs use the rule text after the sixth review (8765453). On 19 November two rules changed slightly after the seventh review (SW-SWIFTUI-OWNERSHIP's fix for clause 4, SW-RETAIN-CYCLE's `stop()` excuse); these runs were not repeated. B1 is better than C3 on these cases and costs about half as much, so B1 stays the default. A first attempt (dev-all-B1-1) was stopped part-way when the review's fixes changed the rule files, and discarded.
 
 **Summary of the 13 November runs:** every configuration found every planted bug, and the written criteria removed B0's look-alike false positives. The cases are too easy to separate configurations; see `audit-1.md`. The 17 November runs in the table above are not all at 100%.
+
+## 28 November 2026: SW-RETAIN-CYCLE after the demo pull request
+
+| File | Rules | Configuration | Status |
+|---|---|---|---|
+| dev-retain-B1-demo-fix | SW-RETAIN-CYCLE | B1 | Current for this rule. 33 cases × 1 (15 positives, 13 look-alikes, the clean diffs), including the new r4-observer-weak-timer: 100% recall, no false positives. 0.44 USD |
+
+On the demo pull request, v0.1.0 flagged a `[weak self]` timer invalidated in `deinit`, as a consequence of an observer cycle in the same class. Clause 5 now says a block timer counts only when its block uses `self` strongly, and a new "Do not report" item stops one cycle being reported again on other lines. The case reproduces the demo file. One repeat only, so it shows the change did not cost recall; it is not a stability measurement.
