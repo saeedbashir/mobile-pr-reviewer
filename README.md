@@ -34,6 +34,23 @@ In development: rule files and development cases exist, and the harness runs the
 
 Deferred: IAP-UNVERIFIED-UNLOCK needs the cross-file pass, which is not built (plan, cut line 2).
 
+## Try it
+
+Add [docs/examples/workflow.yml](docs/examples/workflow.yml) to the repository you want reviewed, as `.github/workflows/mobile-pr-reviewer.yml`, and add an `ANTHROPIC_API_KEY` secret. The core of it:
+
+```yaml
+- uses: actions/checkout@v6
+  with:
+    fetch-depth: 0
+- uses: saeedbashir/mobile-pr-reviewer@v0.1.0
+  with:
+    rules: SW-RETAIN-CYCLE,RN-EFFECT-CLEANUP
+  env:
+    ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+```
+
+Every rule is off until you list it. The check is never red, so it cannot block a merge. Fork and Dependabot pull requests are skipped, because they get no secrets. Inputs and their defaults are in [action.yml](action.yml).
+
 ## How it works
 
 ```mermaid
