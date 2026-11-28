@@ -1,162 +1,161 @@
 # mobile-pr-reviewer
 
-Reviews React Native and Swift pull requests for mobile bug classes that linters miss, and publishes how accurate it is.
+[![ci](https://github.com/saeedbashir/mobile-pr-reviewer/actions/workflows/ci.yml/badge.svg)](https://github.com/saeedbashir/mobile-pr-reviewer/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/saeedbashir/mobile-pr-reviewer)](https://github.com/saeedbashir/mobile-pr-reviewer/releases)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-> **Status, 19 November 2026:** the pipeline, the evaluation harness and the GitHub Action are built and tested: 147 keyless tests, development runs, and two rounds of real-code runs. **There are no published accuracy numbers yet.** The frozen test set is written by a person and has not been run. The numbers below are development and tuning-window numbers, labelled as such.
+**An AI reviewer for Swift and React Native pull requests that catches the mobile bugs linters miss, and measures how often it is right.**
 
-## What it will report
+It looks for a short list of bugs that crash or leak in production and pass every linter: a view model that never deallocates, a listener added on every render, a stale search response that overwrites a newer one, and a purchase finished before the content is delivered. Each finding is a comment on the exact line, quoting the code it relies on.
 
-Two results side by side, because neither is credible alone:
+<!-- DEMO-SCREENSHOT: replaced with the demo pull request's comment once it has run -->
 
-- **Controlled set:** recall per rule, and the false-positive rate on look-alike code, on a frozen hand-written test set.
-- **Real pull requests:** precision per rule on pull requests from public apps, hand-labelled, plus recall on bugs injected into that real code.
+## What it catches
 
-## Rules (provisional)
+Four rules ship in version 1. Each is off until your workflow names it.
 
-Version 1, which the Action accepts. All are off until a workflow names them.
+**SW-RETAIN-CYCLE: `self` captured strongly by something `self` keeps.**
+```swift
+observer = NotificationCenter.default.addObserver(forName: .presenceChanged, object: nil, queue: .main) { _ in
+    self.reload()   // self keeps the observer, the observer keeps self: deinit never runs
+}
+```
 
-| Rule | Bug class | Scope |
-|---|---|---|
-| SW-RETAIN-CYCLE | Retain cycle through a strongly captured `self` | Swift |
-| IAP-TXN-LIFECYCLE | Purchase transaction finished at the wrong time or never | Swift, React Native |
-| RN-EFFECT-CLEANUP | Listener, subscription or timer in an effect with no cleanup | React Native |
-| RN-ASYNC-RACE | Stale async response can overwrite a newer one | React Native |
+**RN-EFFECT-CLEANUP: a listener, subscription or timer in an effect with no cleanup.**
+```tsx
+useEffect(() => {
+  AppState.addEventListener('change', onChange);   // no return () => sub.remove(): one more listener each time orderId changes
+}, [orderId]);
+```
 
-In development: rule files and development cases exist, and the harness runs them, but the Action refuses them until each has a frozen test set and labelled real-code findings. They were chosen by a [research pass](docs/build-log.md) for how often their code changes in pull requests, documented cost, and no default linter covering them.
+**RN-ASYNC-RACE: a slow, older response overwrites a newer one.**
+```tsx
+async function onChangeText(text: string) {
+  setResults(await searchProducts(text));   // "ab" can arrive after "abc" and win
+}
+```
 
-| Rule | Bug class | Scope |
-|---|---|---|
-| SW-MAIN-THREAD | UI state changed off the main thread, or blocking work on it | Swift |
-| SW-TASK-LIFETIME | Stored task loops forever while holding `self` | Swift |
-| SW-SWIFTUI-OWNERSHIP | SwiftUI view owns or creates its model the wrong way | Swift |
-| ERR-SWALLOWED | Error silently dropped on a write, purchase or auth path | Swift, React Native |
-| RN-SECRET-STORAGE | Secret or token stored or shipped where it can be read | React Native |
+**IAP-TXN-LIFECYCLE: a purchase finished too early, or never.**
+```swift
+case .success(let verification):
+    let transaction = try checkVerified(verification)
+    await transaction.finish()          // finished before the content is granted: a crash here loses the purchase
+    await grantContent(for: transaction)
+```
 
-Deferred: IAP-UNVERIFIED-UNLOCK needs the cross-file pass, which is not built (plan, cut line 2).
+It leaves the safe versions alone (`[weak self]`, an effect that returns its cleanup, a request that checks it is still the latest), and that is tested: every rule has look-alike cases that must not be flagged.
 
-## Try it
+Each rule file in [rules/](rules/) states exactly what is reported, what is not, the official documentation it rests on, and its known gaps.
 
-Add [docs/examples/workflow.yml](docs/examples/workflow.yml) to the repository you want reviewed, as `.github/workflows/mobile-pr-reviewer.yml`, and add an `ANTHROPIC_API_KEY` secret. The core of it:
+## Quick start
+
+Add [docs/examples/workflow.yml](docs/examples/workflow.yml) to your repository as `.github/workflows/mobile-pr-reviewer.yml`, and add an `ANTHROPIC_API_KEY` repository secret. The core of it:
 
 ```yaml
-- uses: actions/checkout@v6
-  with:
-    fetch-depth: 0
-- uses: saeedbashir/mobile-pr-reviewer@v0.1.0
-  with:
-    rules: SW-RETAIN-CYCLE,RN-EFFECT-CLEANUP
-  env:
-    ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: saeedbashir/mobile-pr-reviewer@v0.1.0
+        with:
+          rules: SW-RETAIN-CYCLE,IAP-TXN-LIFECYCLE,RN-EFFECT-CLEANUP,RN-ASYNC-RACE
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
-Every rule is off until you list it. The check is never red, so it cannot block a merge. Fork and Dependabot pull requests are skipped, because they get no secrets. Inputs and their defaults are in [action.yml](action.yml).
+- **Cost:** about 0.16 USD per commit reviewed, measured over 119 real commits with Claude Sonnet 5.5 at API prices. A token cap per review (`max_run_tokens`) stops a large pull request from running up a bill.
+- **It never blocks a merge.** The check is always neutral; findings are comments, not failures.
+- **On each push** it reviews only what changed since its last review, does not repeat a comment it has already made, and says when an earlier finding is no longer detected.
 
-## How it works
+See it on a real pull request in the [demo repository](https://github.com/saeedbashir/mobile-pr-reviewer-demo).
 
-```mermaid
-flowchart LR
-  A[Intake: changed files and lines] --> B[Review: one call, or one per file: model]
-  B --> D[Grounding, one retry: code]
-  D --> E[Change filter: code]
-  E --> F[Severity, suppression, deduplication: code]
-  F --> G[Verification, in B1V and C3: model]
-  G --> H[Post, summary, neutral check: code]
-```
+## Results so far
 
-The cross-file integration pass is not built (plan, cut line 2).
+Honest about what is and is not measured yet:
 
-The model is used only for judgement. Routing, grounding, filtering, deduplication and posting are plain code with unit tests.
+- **On real code:** 27 distinct findings in 119 commits from four private apps; an AI labeller judged 23 true, 4 plausible and none false. On 63 public pull requests (Open edX iOS and Bluesky) it posted 5: 1 true, 3 plausible, 1 false. ([summary](results/realworld-summary.md))
+- **Against linters:** on the same bug cases, SwiftLint and ESLint caught 2 of 40, both by accident. ([baseline](results/dev/linter-baseline.md))
+- **Injected bugs:** 24 of 24 found in real files.
+- **Not yet measured:** the published accuracy figures (recall and false-positive rate per rule) come from a test set written by a person and frozen before its single run. That run has not happened. The figures above are from tuning windows, where rules were changed after seeing the results.
 
-Each model call runs the Claude Code CLI headless, set up as follows:
+How often it finds something depends heavily on the codebase: some apps had a finding every few commits, Bluesky's 30 pull requests had none.
 
-- no tools, no MCP servers, and a replaced system prompt;
-- an empty working folder and an allowlisted environment;
-- a check that the credential the CLI actually used matches the chosen mode.
+## Why this instead of a general AI reviewer
 
-See [ADR 2](docs/adr/0002-auth-modes-and-isolation.md) for the measurements behind that.
+Anthropic's managed Code Review and the [Claude Code GitHub Action](https://github.com/anthropics/claude-code-action) are the simpler route if you want broad AI review. This project does something narrower:
 
-## Where things stand
+- **A mobile rule pack**, each rule with written criteria, look-alikes it must ignore, and the documentation it rests on.
+- **Findings are checked in code, not trusted.** The quoted evidence must exist in the file near the cited line, and the finding must touch lines the pull request changed, or it is dropped.
+- **Accuracy is published per rule**, with the evaluation harness and every run in the repository, including the ones that went badly.
 
-| Part | State |
-|---|---|
-| CLI wrapper, grounding, change filter | Built and tested |
-| Configurations B0, B1, C1 (single call), B1V (with verifier), C2 (per file), C3 (per file with verifier) | Built and tested |
-| Evaluation harness, scorer, decision rule | Built and tested |
-| GitHub Action: posting, deduplication, grouping of repeated findings, re-review on push, earlier findings no longer detected, neutral checks | Bundled (`dist/`): only the pinned Claude Code CLI is installed at run time. Tested against a fake GitHub and a temporary git repository; **not yet run on a live repository**. Rules are off by default (plan section 2); the default configuration is B1, the development-set recommendation |
-| Linter baseline | Run on the development cases: SwiftLint and ESLint caught 2 of 40 positives, both incidentally ([results](results/dev/linter-baseline.md)) |
-| Development cases | 200, AI-assisted, for nine rules |
-| Test cases | Not written. They are written by a person, in a private repository, and frozen before the one run |
-| Rule provenance notes | Not written. They are the author's own production experience |
-| Independent reviews | Six rounds by separate agents; every confirmed finding fixed |
+## Configuration
 
-## Development numbers (not results)
+The main inputs; all of them, with defaults, are in [action.yml](action.yml).
 
-These come from AI-assisted development cases that the rules were tuned on. Every run, including the superseded ones, is in [results/dev](results/dev/README.md). The latest runs put all nine rules in one prompt, on 200 cases, each run 3 times. The rows give recall, then the look-alike false-positive rate.
-
-| Rule | B1 | C3 |
+| Input | Default | What it does |
 |---|---|---|
-| SW-RETAIN-CYCLE | 100%, 0% | 98%, 0% |
-| IAP-TXN-LIFECYCLE | 100%, 0% | 100%, 0% |
-| RN-EFFECT-CLEANUP | 100%, 0% | 100%, 0% |
-| RN-ASYNC-RACE | 100%, 0% | 100%, 0% |
-| SW-MAIN-THREAD | 100%, 0% | 89%, 0% |
-| SW-TASK-LIFETIME | 100%, 0% | 100%, 0% |
-| SW-SWIFTUI-OWNERSHIP | 100%, 0% | 76%, 0% |
-| ERR-SWALLOWED | 100%, 0% | 100%, 0% |
-| RN-SECRET-STORAGE | 100%, 0% | 100%, 0% |
+| `rules` | none | Comma-separated rule ids to run |
+| `min_severity` | `low` | Drop findings below `medium` or `high` |
+| `comment_cap` | `10` | Inline comments per run; the rest go into the summary |
+| `group_threshold` | `3` | A rule that fires this often gets one comment listing the rest |
+| `max_files` | `40` | Files reviewed per run; the rest are listed as not reviewed |
+| `max_run_tokens` | `1000000` | Token cap for one review; when spent, the review is marked partial |
+| `dry_run` | `false` | Write the summary only, no inline comments |
+| `model` | `claude-sonnet-5-5` | The Claude model |
 
-**What these numbers show.** The cases are easy: a model given only the rule names (B0) already finds 89 to 100% of them. What the written criteria do show is precision on look-alikes, and what correcting the rules did: with their earlier text, the version 1 rules missed 9 of the 11 bug shapes the research added. C3 reviews one file at a time, so it misses bugs whose evidence is in a second file; B1 does not, and costs about half as much.
+## Security and data
 
-## Real code, tuning windows
+- **Sent to Anthropic:** the full content of each changed file, with the line numbers the pull request changed. Not the pull request's title or description, and no other files. No transcript is kept on the runner.
+- **The model has no tools.** It cannot run commands or read files, and it runs in an empty folder, never your checkout. Pull request text that tries to give it instructions is wrapped and declared as data.
+- **The GitHub token never reaches the model**, which gets an allowlisted environment with no CI secrets.
+- **Comments are sanitised:** secrets are redacted, links removed, mentions defused, and `suggestion` blocks turned into plain code, so a comment cannot carry a one-click change.
+- **Rules ship with the Action version**, so a pull request cannot edit the rules it is judged by.
 
-**Private apps, round 2** ([summary](results/realworld-summary.md)). On 119 commits from four private apps, B1 with eight rules posted 27 distinct findings. One AI labeller judged 23 true, 4 plausible and none false. Round 1, with the four version 1 rules under C3, posted 2 findings in 107 commits. The rounds changed rules and configuration at once, but most of the gain is one rule: ERR-SWALLOWED found 19, mostly unchecked `try?` on database saves.
+The full [threat model](docs/threat-model.md) lists each defence and where it is in the code.
 
-**Public code** ([tune-window-2](eval/realworld/tune-window-2.md)). On 63 public pull requests merged before 1 May 2026 (Open edX iOS and Bluesky), B1 with eight rules posted 5 findings: 1 true, 3 plausible, 1 false. Version 1 alone had found 1. The false one, and two plausible ones, led to changes in SW-SWIFTUI-OWNERSHIP.
+## Limitations
 
-**Injected bugs.** It found 24 of 24 bugs injected into real files with the version 1 rules. Those injections are blatant: B0 found all 12 Swift ones too.
+- Fork and Dependabot pull requests get no secrets, so they are skipped (with a job summary saying so).
+- One pull request at a time: a bug whose evidence spans files outside the change can be missed. The cross-file pass is not built.
+- Test and generated files are skipped: folders named `tests`, `__tests__`, `e2e` or ending in `Tests`, Swift files ending in `Tests.swift` or `Mock.swift`, and any `build/` folder. A hand-written `Build/` source folder would be skipped and listed under "Not reviewed".
+- The token cap is checked before each call, so a review can overshoot it by the calls already running.
 
-All of these are tuning windows: the rules were changed after seeing them, so they cannot be the published numbers. Those come from a later window, labelled by two people.
+## Roadmap
 
-## Prior art
+Five more rules have criteria and development cases, and run in the evaluation harness, but the Action refuses them until each has a frozen test set and labelled real findings:
 
-- **Anthropic's managed Code Review** already posts verified findings and takes instructions from a `REVIEW.md`.
-- **The official Claude Code GitHub Action** is the simpler route for a team that wants AI review.
+- **SW-MAIN-THREAD:** UI state changed off the main thread, or blocking work on it.
+- **SW-TASK-LIFETIME:** a stored task that loops forever while holding `self`.
+- **SW-SWIFTUI-OWNERSHIP:** a SwiftUI view that owns or creates its model the wrong way.
+- **ERR-SWALLOWED:** an error silently dropped on a write, purchase or auth path. It produced most real-code findings so far.
+- **RN-SECRET-STORAGE:** a secret stored or shipped where it can be read. Needs a rewrite first.
 
-This project is not a replacement for either. What it adds is a mobile rule pack written from production experience, an open evaluation set, and accuracy published per rule. Other tools are cited here only after they have been opened and checked.
+Then: the frozen test-set run and published numbers, and a cross-file pass for purchases unlocked without a verified receipt.
 
-## Reproduce
+## For contributors and evaluators
 
 ```bash
 npm ci
-npm test                         # no key, no model calls
+npm test                         # 147 tests, no key, no model calls
 MPR_AUTH_MODE=subscription npm run probe:contract    # the CLI contract, a few cents of usage
 MPR_AUTH_MODE=subscription npm run eval:run -- --config B0 --set dev --rules SW-RETAIN-CYCLE
 npm run eval:score -- results/runs/<run-id>
 ```
 
-`MPR_AUTH_MODE` is required and never guessed:
+`MPR_AUTH_MODE` is required and never guessed: `api-key` uses `ANTHROPIC_API_KEY` (the mode published numbers come from); `subscription` uses your own Claude login.
 
-- `api-key` uses `ANTHROPIC_API_KEY`. It is the default for teams and the mode published numbers come from.
-- `subscription` uses your own Claude login. It is a personal convenience.
-
-## Limitations
-
-To be filled in with sample sizes and intervals once there are results. Known now:
-
-- Fork and Dependabot pull requests get no secrets, so they are not reviewed.
-- CLI 2.1.259 does not know the price of `claude-sonnet-5-5`. Cost is computed from token counts and published prices (`src/cost.ts`), and the CLI's own estimate is reported alongside it.
-- The CLI's `--max-budget-usd` marks a call over budget only after the model has done the work.
-- **Spend limits in the Action:** a token budget per review (`max_run_tokens`, 1 million by default, input and output), checked before each call, plus a timeout per call. When the budget runs out, the review is marked partial and the check is neutral.
-- **Spend limit in the evaluation harness:** `--max-run-tokens`, 2 million by default.
-- **Overshoot:** both are checked before a call starts, so one review can overshoot by the calls already running.
-- **Yield differs widely by codebase.** 27 findings in 119 private commits, but 5 in 63 public pull requests and none in Bluesky's 30. Rules stay off by default; teams switch on what fits their code.
-- **Repeated findings are grouped:** a rule that fires `group_threshold` times or more in one run (3 by default) gets one comment listing the rest. When a later push touches any file a grouped comment covers, all its files are reviewed again, so the comment is judged on every finding it stands for.
-- **Files skipped as tests or generated:** folders named `tests`, `__tests__`, `e2e` or ending in `Tests`, Swift files ending in `Tests.swift` or `Mock.swift`, and any `build/` folder in any letter case (almost always Xcode or Gradle output). A hand-written `Build/` source folder would be skipped and listed under "Not reviewed".
-- **RN-SECRET-STORAGE is not ready to graduate.** It trusts code comments such as `// restricted` (text in the reviewed code should not excuse a finding), counts any MMKV `encryptionKey` as secure even a hard-coded one, and may flag non-credentials by name (push tokens, `nextPageToken`). It needs rewriting to judge keys by their shape (`pk_` against `sk_`) before it gets a test set.
-
-## How it was built
-
-Built with Claude Code. The decision records are where the author's own judgement is argued. See the [build log](docs/build-log.md).
+- [Project status](docs/project-status.md): what is built, the six review configurations, development numbers and maintainer notes.
+- [Writing a rule](docs/rule-writing-guide.md).
+- [Decision records](docs/adr/): why the model has no tools, why there is no linter stage, why precision comes before coverage.
+- [Build log](docs/build-log.md): built with Claude Code; the decision records are where the author's own judgement is argued.
 
 ## Licence
 

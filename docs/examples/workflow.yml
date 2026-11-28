@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - uses: saeedbashir/mobile-pr-reviewer@v0.1.0
         with:
-          # Off by default until each rule has real-world evidence (plan section 2).
+          # Every rule is off until it is listed here.
           rules: SW-RETAIN-CYCLE,RN-EFFECT-CLEANUP
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

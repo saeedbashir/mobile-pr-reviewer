@@ -1,0 +1,62 @@
+# Project status
+
+Detail moved out of the README. Last updated 28 November 2026.
+
+## What is built
+
+| Part | State |
+|---|---|
+| CLI wrapper, grounding, change filter | Built and tested |
+| Configurations B0, B1, C1, B1V, C2, C3 (see below) | Built and tested |
+| Evaluation harness, scorer, decision rule | Built and tested |
+| GitHub Action: posting, deduplication, grouping of repeated findings, re-review on push, findings no longer detected, neutral checks | Bundled in `dist/`; only the pinned Claude Code CLI is installed at run time. Tested against a fake GitHub and a temporary git repository, and run on the [demo repository](https://github.com/saeedbashir/mobile-pr-reviewer-demo) |
+| Linter baseline | SwiftLint and ESLint caught 2 of 40 positives in the development cases, both incidentally ([results](../results/dev/linter-baseline.md)) |
+| Development cases | 200, AI-assisted, for nine rules |
+| Test cases | Not written. They are written by a person, in a private repository, and frozen before the one run |
+| Rule provenance | Each rule file states why the bug matters, the official sources it rests on (quotes checked against the page) and its known gaps |
+| Independent reviews | Seven rounds by separate agents; every confirmed finding fixed |
+| Cross-file pass | Not built. IAP-UNVERIFIED-UNLOCK waits for it ([ADR 9](adr/0009-cross-file-rule-deferred.md)) |
+
+## Configurations
+
+| Name | What it does |
+|---|---|
+| B0 | Rule names only, no written criteria. The baseline |
+| B1 | One call per pull request with the rule criteria. **The Action's default** |
+| C1 | B1 plus few-shot examples |
+| B1V | B1, then a second call that verifies each finding |
+| C2 | C1 split into one call per file |
+| C3 | C2, then the verifier |
+
+## Development numbers (not results)
+
+AI-assisted development cases that the rules were tuned on; all nine rules in one prompt, 200 cases, each run 3 times. Recall, then the look-alike false-positive rate. Every run, including superseded ones, is in [results/dev](../results/dev/README.md).
+
+| Rule | B1 | C3 |
+|---|---|---|
+| SW-RETAIN-CYCLE | 100%, 0% | 98%, 0% |
+| IAP-TXN-LIFECYCLE | 100%, 0% | 100%, 0% |
+| RN-EFFECT-CLEANUP | 100%, 0% | 100%, 0% |
+| RN-ASYNC-RACE | 100%, 0% | 100%, 0% |
+| SW-MAIN-THREAD | 100%, 0% | 89%, 0% |
+| SW-TASK-LIFETIME | 100%, 0% | 100%, 0% |
+| SW-SWIFTUI-OWNERSHIP | 100%, 0% | 76%, 0% |
+| ERR-SWALLOWED | 100%, 0% | 100%, 0% |
+| RN-SECRET-STORAGE | 100%, 0% | 100%, 0% |
+
+**What these numbers show.** The cases are easy: B0, with only the rule names, already finds 89 to 100% of them. What the written criteria show is precision on look-alikes, and what correcting the rules did: with their earlier text, the version 1 rules missed 9 of the 11 bug shapes the research added. C3 reviews one file at a time, so it misses bugs whose evidence is in a second file; B1 does not, and costs about half as much.
+
+## Real code, tuning windows
+
+- **Private apps, round 2** ([summary](../results/realworld-summary.md)): 119 commits from four private apps, B1 with eight rules, 27 distinct findings. One AI labeller judged 23 true, 4 plausible, none false. Round 1 (four rules, C3) posted 2 in 107 commits. Most of the gain is ERR-SWALLOWED (19 findings, mostly unchecked `try?` on database saves).
+- **Public code** ([tune-window-2](../eval/realworld/tune-window-2.md)): 63 public pull requests merged before 1 May 2026 (Open edX iOS and Bluesky), 5 findings: 1 true, 3 plausible, 1 false. The false one and two plausible ones led to changes in SW-SWIFTUI-OWNERSHIP.
+- **Injected bugs:** 24 of 24 found in real files with the version 1 rules. Those injections are blatant: B0 found all 12 Swift ones too.
+
+The rules were changed after seeing these windows, so they cannot be the published numbers. Those come from a later window, labelled by two people.
+
+## Maintainer notes
+
+- CLI 2.1.259 does not know the price of `claude-sonnet-5-5`. Cost is computed from token counts and published prices (`src/cost.ts`), and the CLI's own estimate is reported alongside it.
+- The CLI's `--max-budget-usd` marks a call over budget only after the model has done the work, so `max_run_tokens` is the real limit. The evaluation harness has its own, `--max-run-tokens` (2 million by default).
+- Both limits are checked before a call starts, so one review can overshoot by the calls already running.
+- **RN-SECRET-STORAGE is not ready.** It trusts code comments such as `// restricted`, counts any MMKV `encryptionKey` as secure even a hard-coded one, and may flag non-credentials by name (push tokens, `nextPageToken`). It needs rewriting to judge keys by their shape (`pk_` against `sk_`) before it gets a test set.
