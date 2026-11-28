@@ -508,7 +508,8 @@ describe("decision rule", () => {
     expect(r.ties).toEqual([["C1", "C2"]]);
     // Decision 12: the cheaper configuration wins a tie.
     expect(r.recommended).toBe("C1");
-  });
+    // A bootstrap over 2,000 paired cases: about 4 s locally, slower on a CI runner.
+  }, 30_000);
 
   it("refuses to compare different case sets", () => {
     expect(() => compare("B1", values(0.5, 0.1).slice(1), "B0", values(0.5, 0.1), 1)).toThrow(/same cases/);
