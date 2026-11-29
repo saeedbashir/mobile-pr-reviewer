@@ -38,6 +38,7 @@ npm run testset:checklist      # what to cover, and what is covered so far
 npm run testset:new -- --rule RN-ASYNC-RACE --kind positive --covers "clause 2" --file src/screens/Search.tsx
 # write base/ and head/, set the line numbers in expected.json, delete the TODO note
 npm run testset:check          # loads every case the way the evaluation does
+npm run testset:backup         # copies them to the private repository and pushes
 ```
 
 **How many.** One positive per report clause (29 across the four rules) and one look-alike per "Do not report" item that could really fool a reviewer. Skip items that are obviously out of scope. Add about six clean diffs (`--kind clean`, no `--rule`), half Swift and half React Native. Around 50 to 60 cases in all.
@@ -57,7 +58,7 @@ npm run testset:check          # loads every case the way the evaluation does
 
 When `npm run testset:check` prints no problems and the checklist looks covered:
 
-1. Keep a copy of the cases in a private repository (they stay out of the public repository until after the run).
+1. Back up the cases to the private repository with `npm run testset:backup` (do this after every writing session too). They stay out of the public repository until after the run.
 2. Print the hash every run records, and publish it with a signed tag:
 
 ```bash

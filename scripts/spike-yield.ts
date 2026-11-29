@@ -180,7 +180,7 @@ const summary = {
   rules: chosenRules,
   at,
   config,
-  window: before ? `merged before ${before} (tuning window)` : "most recent",
+  window: before ? `merged before ${before} (${windowName === "tune" ? "tuning window" : `${windowName} window`})` : "most recent",
   model,
   effort,
   mode,
