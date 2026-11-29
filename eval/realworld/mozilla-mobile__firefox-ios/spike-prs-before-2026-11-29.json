@@ -1,0 +1,902 @@
+{
+  "summary": {
+    "repo": "mozilla-mobile/firefox-ios",
+    "language": "swift",
+    "fetched_at": "2026-11-29T14:12:20.435Z",
+    "pull_requests": 50,
+    "span": {
+      "newest_created": "2026-11-26T17:09:57Z",
+      "oldest_created": "2026-11-19T12:55:48Z"
+    },
+    "opening_commit": {
+      "by_force_push_before": 22,
+      "by_commit_dates": 26,
+      "unrecoverable": 2,
+      "recovered_and_fetchable": 48,
+      "differs_from_merged_head": 27
+    },
+    "note": "Commit dates can be set by authors; a recovered opening commit is a best estimate. GH Archive was not checked."
+  },
+  "prs": [
+    {
+      "number": 36862,
+      "created_at": "2026-11-26T17:09:57Z",
+      "merged_at": "2026-11-26T18:09:28Z",
+      "merged_head": "7e430b500ce284d70341eef3a04efe8adc3ade7e",
+      "base_ref": "cef12f37c3f1f710b9d87f6caf83f977a2413a04",
+      "files_total": 2,
+      "source_files": [
+        "firefox-ios/Client/TabManagement/Tab.swift"
+      ],
+      "opening_commit": "7e430b500ce284d70341eef3a04efe8adc3ade7e",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36860,
+      "created_at": "2026-11-26T10:16:33Z",
+      "merged_at": "2026-11-28T09:24:12Z",
+      "merged_head": "d206da3f6ff2d8440e9ee83bf828d10504234b83",
+      "base_ref": "18f13668288615c57b6aef504024ce63b3fcc323",
+      "files_total": 10,
+      "source_files": [
+        "BrowserKit/Sources/WebDataTransfer/Import/BrowserDataImportSession.swift",
+        "BrowserKit/Sources/WebDataTransfer/Import/BrowserDataImporter.swift",
+        "firefox-ios/Client/Application/SceneDelegate.swift",
+        "firefox-ios/Client/Frontend/BrowserDataTransfer/BrowserDataImportHandler.swift",
+        "firefox-ios/Client/Frontend/BrowserDataTransfer/BrowserDataTransferActivityHandler.swift"
+      ],
+      "opening_commit": "07871afe83da1ed60929d22f9582f7d2e33776ee",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36852,
+      "created_at": "2026-11-25T19:39:33Z",
+      "merged_at": "2026-11-26T04:27:29Z",
+      "merged_head": "4f5167e02964bda3f85aecb618462bdcc2d4765a",
+      "base_ref": "177895ecc85e538ea888a9a7a5a9c7b832bc107b",
+      "files_total": 6,
+      "source_files": [
+        "BrowserKit/Sources/SiteImageView/ImageProcessing/HeroImageFetcher/HeroImageFetcher.swift",
+        "BrowserKit/Sources/SiteImageView/ImageProcessing/ImageHandler.swift",
+        "BrowserKit/Sources/SiteImageView/SiteImageHandler.swift"
+      ],
+      "opening_commit": "28475b4f98d966906daacaece961be0e1a42063d",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36848,
+      "created_at": "2026-11-25T17:19:01Z",
+      "merged_at": "2026-11-25T23:48:04Z",
+      "merged_head": "98e78ca72ddd1f6c7f3a3291cfbe0ae39bbbedfd",
+      "base_ref": "8a50496b71fc9db1f0804f083a3a7ee0bd2cab67",
+      "files_total": 3,
+      "source_files": [
+        "firefox-ios/Client/Coordinators/Browser/BrowserCoordinator.swift",
+        "firefox-ios/Client/Frontend/Settings/Main/Debug/TriggerVPNAttestationSetting.swift"
+      ],
+      "opening_commit": "9565ee789889b84ff6cff0c97a0e7ea570b6ef43",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36845,
+      "created_at": "2026-11-25T16:50:34Z",
+      "merged_at": "2026-11-25T18:43:21Z",
+      "merged_head": "d6b4989949895b949f638b3b0836cd870d123edd",
+      "base_ref": "3e47f9c3eff60a878f8bf75f520c71ded09036d1",
+      "files_total": 2,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarState.swift"
+      ],
+      "opening_commit": "d6b4989949895b949f638b3b0836cd870d123edd",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36842,
+      "created_at": "2026-11-25T16:17:44Z",
+      "merged_at": "2026-11-25T23:48:01Z",
+      "merged_head": "922bf253eec9cac664f45a9a4f447460288fcb0f",
+      "base_ref": "d17b08edfa5702075182e4eade0cb50aa9424d4e",
+      "files_total": 2,
+      "source_files": [
+        "firefox-ios/Client/Application/UITestAppDelegate.swift"
+      ],
+      "opening_commit": "166a0feea2978c80143b6a722f164ce87d8f3de1",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36840,
+      "created_at": "2026-11-25T16:11:19Z",
+      "merged_at": "2026-11-25T23:48:02Z",
+      "merged_head": "8a50496b71fc9db1f0804f083a3a7ee0bd2cab67",
+      "base_ref": "922bf253eec9cac664f45a9a4f447460288fcb0f",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Client/Frontend/VPN/Onboarding/VPNOnboardingCoordinator.swift"
+      ],
+      "opening_commit": "02ab698f7e90e65fe56e8f10abb606265e6ae81a",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36838,
+      "created_at": "2026-11-25T15:29:03Z",
+      "merged_at": "2026-11-25T23:47:59Z",
+      "merged_head": "d17b08edfa5702075182e4eade0cb50aa9424d4e",
+      "base_ref": "177895ecc85e538ea888a9a7a5a9c7b832bc107b",
+      "files_total": 5,
+      "source_files": [
+        "firefox-ios/Client/FeatureFlags/FeatureFlagID.swift",
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift",
+        "firefox-ios/Client/Frontend/Settings/Main/Debug/FeatureFlags/FeatureFlagsDebugViewController.swift",
+        "firefox-ios/Client/Nimbus/NimbusFeatureFlagLayer.swift"
+      ],
+      "opening_commit": "42f0a5c2f10a24074f10f1984d782d017558f11a",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36837,
+      "created_at": "2026-11-25T15:28:45Z",
+      "merged_at": "2026-11-26T19:34:47Z",
+      "merged_head": "d8f469bd6500b9b0e139330d1b4658fdbf9d44b2",
+      "base_ref": "a0821757379d501d8f727d2adb03dfbc7c1fe098",
+      "files_total": 10,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarAction.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarMiddleware.swift",
+        "firefox-ios/Client/Frontend/Settings/SearchSettingsModernAction.swift",
+        "firefox-ios/Client/Frontend/Settings/SearchSettingsTableViewController.swift"
+      ],
+      "opening_commit": "8624d37dce7b18caae7da6518952efe65b60ce7e",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36827,
+      "created_at": "2026-11-25T08:01:10Z",
+      "merged_at": "2026-11-26T18:42:32Z",
+      "merged_head": "9a6cd96e38147deb81c5a33bcac9f208186b90cc",
+      "base_ref": "98a238d026df8b789ab6a1c786e19a0423b4be86",
+      "files_total": 6,
+      "source_files": [
+        "MozillaRustComponents/Package.swift",
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/FxAClient/PersistedFirefoxAccount.swift"
+      ],
+      "opening_commit": "28605e8370c801caa93a76675ab84c3d2d7c7bfc",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36821,
+      "created_at": "2026-11-24T20:19:55Z",
+      "merged_at": "2026-11-24T22:08:26Z",
+      "merged_head": "54ea5c480a6e76cb5d87ee8422c44d3c9e64167a",
+      "base_ref": "713034a541667be26c26517b469a938fc403dfbf",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Reader/ReadabilityService.swift"
+      ],
+      "opening_commit": "3861068dc41b35b64f0c14ba0cb8886aa16a139f",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36819,
+      "created_at": "2026-11-24T19:51:57Z",
+      "merged_at": "2026-11-24T22:08:25Z",
+      "merged_head": "713034a541667be26c26517b469a938fc403dfbf",
+      "base_ref": "98e81f4c1e4024597d7a0393f3eb0d0613ef6b3d",
+      "files_total": 5,
+      "source_files": [
+        "BrowserKit/Sources/WebEngine/WKWebview/DefaultWKEngineConfigurationProvider.swift",
+        "firefox-ios/Client/Frontend/TabContentsScripts/ProxyLeakGuardHelper.swift"
+      ],
+      "opening_commit": "2aa2c3c2fb0dc789f0ad8b0a0c244fbbecb200f4",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36817,
+      "created_at": "2026-11-24T19:19:38Z",
+      "merged_at": "2026-11-24T20:06:09Z",
+      "merged_head": "98fdaf4889f48d994c6613264c93c147c6dd8b4f",
+      "base_ref": "219e123e62b98a132e6a3535d7f645971f166966",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Client/VPN/VPNMiddleware.swift"
+      ],
+      "opening_commit": "98fdaf4889f48d994c6613264c93c147c6dd8b4f",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36814,
+      "created_at": "2026-11-24T16:57:08Z",
+      "merged_at": "2026-11-25T18:41:28Z",
+      "merged_head": "ae7770c9c8dfb5ea94ea6111068fa07c53466e75",
+      "base_ref": "f9db93916d2aa3d050452db9d1721de2047ee5b2",
+      "files_total": 3,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/State/BrowserViewControllerLens.swift",
+        "firefox-ios/Client/Redux/GlobalState/StateLens.swift"
+      ],
+      "opening_commit": "ae7770c9c8dfb5ea94ea6111068fa07c53466e75",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36804,
+      "created_at": "2026-11-24T12:55:11Z",
+      "merged_at": "2026-11-26T16:06:07Z",
+      "merged_head": "980297b374bb1829afafec2a0a1af8e33477ef2a",
+      "base_ref": "543cd09f49a8ce9c5b920a2e0ba99124521dc522",
+      "files_total": 3,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/State/BrowserViewControllerLens.swift",
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift"
+      ],
+      "opening_commit": "cee7f342e2a6c129f32de6325d662065b9367976",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36802,
+      "created_at": "2026-11-24T10:59:03Z",
+      "merged_at": "2026-11-24T14:54:37Z",
+      "merged_head": "b57d2fcab4070191b24ad14b1904d3f58e1ce014",
+      "base_ref": "74f6271e3f531bea1171eade205da062d09a6068",
+      "files_total": 1,
+      "source_files": [
+        "BrowserKit/Sources/Common/Theming/DefaultThemeManager.swift"
+      ],
+      "opening_commit": "b57d2fcab4070191b24ad14b1904d3f58e1ce014",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36801,
+      "created_at": "2026-11-24T10:45:43Z",
+      "merged_at": "2026-11-25T13:02:24Z",
+      "merged_head": "6f8355db153cc7b5d7336f41c583a149d6722799",
+      "base_ref": "74f6271e3f531bea1171eade205da062d09a6068",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Client/TabManagement/TabWebView.swift"
+      ],
+      "opening_commit": "6f8355db153cc7b5d7336f41c583a149d6722799",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36798,
+      "created_at": "2026-11-24T08:01:07Z",
+      "merged_at": "2026-11-24T14:58:58Z",
+      "merged_head": "6a74d15aca2372c2b485051ff98da40db5b0cbcc",
+      "base_ref": "d1d60f1066993896af9778130ce3fb56ee87cfdd",
+      "files_total": 4,
+      "source_files": [
+        "MozillaRustComponents/Package.swift"
+      ],
+      "opening_commit": "6a74d15aca2372c2b485051ff98da40db5b0cbcc",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36796,
+      "created_at": "2026-11-23T23:06:28Z",
+      "merged_at": "2026-11-24T03:13:24Z",
+      "merged_head": "a04282c2b7e6821073ccb465d09d44e93489d286",
+      "base_ref": "bfa3216c77afc182ed17a10b13d613fb09c1b777",
+      "files_total": 2,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/SearchEngines/TrendingSearchClient.swift",
+        "firefox-ios/Client/Frontend/Browser/SearchSuggestClient.swift"
+      ],
+      "opening_commit": "e976b22c03aa4e190b1c226c383f72dae4a1cb2d",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36793,
+      "created_at": "2026-11-23T22:29:23Z",
+      "merged_at": "2026-11-23T23:57:24Z",
+      "merged_head": "0e8dbb71dc7695341abd6b9761c6b20f3f65c5f0",
+      "base_ref": "a4b6f366ebfca1e4ade038a652169caa5a1e1587",
+      "files_total": 13,
+      "source_files": [
+        "BrowserKit/Package.swift",
+        "BrowserKit/Sources/Common/Utilities/VPNProxySessionProvider.swift",
+        "BrowserKit/Sources/SiteImageView/FaviconURLProcessing/URLFetcher/HTMLDataRequest.swift",
+        "BrowserKit/Sources/SiteImageView/ImageProcessing/SiteImageFetcher/DefaultSiteImageDownloader.swift",
+        "BrowserKit/Sources/SiteImageView/ImageProcessing/SiteImageFetcher/SiteImageDownloader.swift",
+        "BrowserKit/Sources/SiteImageView/SiteImageHandler.swift",
+        "firefox-ios/Client/Extensions/URLSession+Extension.swift",
+        "firefox-ios/Client/Extensions/URLSessionConfiguration+Extension.swift"
+      ],
+      "opening_commit": "0e8dbb71dc7695341abd6b9761c6b20f3f65c5f0",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36787,
+      "created_at": "2026-11-23T20:26:09Z",
+      "merged_at": "2026-11-25T14:41:00Z",
+      "merged_head": "291246b86702fe467f5779ec5d85b7a23a6de82e",
+      "base_ref": "219e123e62b98a132e6a3535d7f645971f166966",
+      "files_total": 6,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/AddressBarState.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarAction.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarState.swift"
+      ],
+      "opening_commit": "7d6f0fd26bdbcda570578c2d1de6bfd0d4273ac7",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36782,
+      "created_at": "2026-11-23T19:19:21Z",
+      "merged_at": "2026-11-23T20:12:44Z",
+      "merged_head": "1b17fe06385302f2388eb9fe076c2406fe8ec912",
+      "base_ref": "5803eef12f44a6c2a6cd607f1ce6e2f3aa726dca",
+      "files_total": 3,
+      "source_files": [
+        "firefox-ios/Client/Application/DebugSettingsBundleOptions.swift",
+        "firefox-ios/Client/TabManagement/TabManagerImplementation.swift"
+      ],
+      "opening_commit": "1b17fe06385302f2388eb9fe076c2406fe8ec912",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36779,
+      "created_at": "2026-11-23T19:12:28Z",
+      "merged_at": "2026-11-24T20:05:18Z",
+      "merged_head": "3a231732b3b9abd82eb87257d68fa32bbb23f2aa",
+      "base_ref": "5803eef12f44a6c2a6cd607f1ce6e2f3aa726dca",
+      "files_total": 3,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNHelpers.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNLocationsView.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNSettingsViewController.swift"
+      ],
+      "opening_commit": "3a231732b3b9abd82eb87257d68fa32bbb23f2aa",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36774,
+      "created_at": "2026-11-23T16:32:17Z",
+      "merged_at": "2026-11-24T18:38:05Z",
+      "merged_head": "f41921325517e822a7b56ba49b24f533367eb568",
+      "base_ref": "a83e750a22712a8ec7e555e903acc3081fb56713",
+      "files_total": 6,
+      "source_files": [
+        "firefox-ios/Client/Application/AccessibilityIdentifiers.swift",
+        "firefox-ios/Client/Coordinators/Browser/BrowserCoordinator.swift",
+        "firefox-ios/Client/Frontend/VPN/Onboarding/VPNOnboardingCoordinator.swift"
+      ],
+      "opening_commit": "91b2db34e8127b3e7fd53cc91c95aa146925b811",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36773,
+      "created_at": "2026-11-23T16:32:09Z",
+      "merged_at": "2026-11-24T18:38:03Z",
+      "merged_head": "a83e750a22712a8ec7e555e903acc3081fb56713",
+      "base_ref": "2d310c0bcf17b68431aec0c5769487b89a9f228c",
+      "files_total": 16,
+      "source_files": [
+        "BrowserKit/Sources/Common/Constants/StandardImageIdentifiers.swift",
+        "BrowserKit/Sources/Shared/Prefs.swift",
+        "firefox-ios/Client/FeatureFlags/FeatureFlagID.swift",
+        "firefox-ios/Client/Frontend/Settings/Main/Debug/FeatureFlags/FeatureFlagsDebugViewController.swift",
+        "firefox-ios/Client/Nimbus/NimbusFeatureFlagLayer.swift",
+        "firefox-ios/Client/Telemetry/DefaultVPNTelemetry.swift"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36772,
+      "created_at": "2026-11-23T16:31:59Z",
+      "merged_at": "2026-11-24T18:38:01Z",
+      "merged_head": "2d310c0bcf17b68431aec0c5769487b89a9f228c",
+      "base_ref": "74f6271e3f531bea1171eade205da062d09a6068",
+      "files_total": 11,
+      "source_files": [
+        "BrowserKit/Sources/ComponentLibrary/OnboardingSheet/OnboardingSheetConfiguration.swift",
+        "BrowserKit/Sources/ComponentLibrary/OnboardingSheet/OnboardingSheetHeroGradient.swift",
+        "BrowserKit/Sources/ComponentLibrary/OnboardingSheet/OnboardingSheetView.swift",
+        "BrowserKit/Sources/ComponentLibrary/OnboardingSheet/OnboardingSheetViewController.swift",
+        "BrowserKit/Sources/QuickAnswersKit/UI/QuickAnswersViewConfiguration.swift",
+        "BrowserKit/Sources/QuickAnswersKit/UI/QuickAnswersViewController.swift",
+        "firefox-ios/Client/Application/AccessibilityIdentifiers.swift",
+        "firefox-ios/Client/Coordinators/QuickAnswersCoordinator.swift"
+      ],
+      "opening_commit": "91d4c2e0ad1cbd5c9fa415f8e20b1abfccb76f5c",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36771,
+      "created_at": "2026-11-23T16:20:30Z",
+      "merged_at": "2026-11-24T16:49:27Z",
+      "merged_head": "de5e1c5f2120d70e504fe0d871e61e5914930985",
+      "base_ref": "7b763ecd59d3d313e1d0a99865f1291618d44eb3",
+      "files_total": 3,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Home/Homepage/HomepageViewController.swift"
+      ],
+      "opening_commit": "de5e1c5f2120d70e504fe0d871e61e5914930985",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36768,
+      "created_at": "2026-11-23T16:03:50Z",
+      "merged_at": "2026-11-23T20:32:48Z",
+      "merged_head": "c30bb97ca678bf603e0bc0f6020f32376042d30d",
+      "base_ref": "5803eef12f44a6c2a6cd607f1ce6e2f3aa726dca",
+      "files_total": 27,
+      "source_files": [
+        "firefox-ios/Client/Application/AppDelegate.swift",
+        "firefox-ios/Client/Application/DependencyHelper.swift",
+        "firefox-ios/Client/ContentBlocker/ContentBlocker.swift",
+        "firefox-ios/Client/Coordinators/Browser/BrowserCoordinator.swift",
+        "firefox-ios/Client/Coordinators/SettingsCoordinator.swift",
+        "firefox-ios/Client/Frontend/Browser/MainMenu/Views/MainMenuViewController.swift",
+        "firefox-ios/Client/Frontend/Settings/Main/AppSettingsTableViewController.swift",
+        "firefox-ios/Client/Frontend/Settings/Main/Privacy/VPNSetting.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNLocationsRow.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNLocationsView.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNSettingsContentView.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNSettingsViewController.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNSettingsViewModel.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNSettingsViews.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNToggleRow.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNUsageBar.swift",
+        "firefox-ios/Client/Frontend/TabContentsScripts/ProxyLeakGuardHelper.swift",
+        "firefox-ios/Client/VPN/VPNManager.swift",
+        "firefox-ios/Client/VPN/VPNMiddleware.swift"
+      ],
+      "opening_commit": "e4be1ad61988abd5f43ea78b0c78a955ca06200e",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36765,
+      "created_at": "2026-11-23T14:04:53Z",
+      "merged_at": "2026-11-23T14:47:39Z",
+      "merged_head": "46af0abf95eab54c0a5de451e8c31ab1a44747f9",
+      "base_ref": "56187dc64336688a905ede077152367f509e198d",
+      "files_total": 2,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarState.swift"
+      ],
+      "opening_commit": "46af0abf95eab54c0a5de451e8c31ab1a44747f9",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36759,
+      "created_at": "2026-11-23T05:29:53Z",
+      "merged_at": "2026-11-23T22:55:34Z",
+      "merged_head": "3596251dea62358849a249b2a473acc22832a77a",
+      "base_ref": "5cbfefb9ed072f45af556f6473114ba2270085c2",
+      "files_total": 6,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift",
+        "firefox-ios/Client/Frontend/TabContentsScripts/ProxyLeakGuardHelper.swift",
+        "firefox-ios/Client/VPN/VPNManager.swift",
+        "firefox-ios/Shared/Strings.swift"
+      ],
+      "opening_commit": "19344fe8e9caa3b2ef6f3d9cdf55d9dc0afe5c58",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36758,
+      "created_at": "2026-11-23T05:29:45Z",
+      "merged_at": "2026-11-23T18:52:51Z",
+      "merged_head": "3b97048fb191879739462af7294a2fb6baf630af",
+      "base_ref": "7b763ecd59d3d313e1d0a99865f1291618d44eb3",
+      "files_total": 8,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift",
+        "firefox-ios/Client/Frontend/TabContentsScripts/ProxyLeakGuardHelper.swift",
+        "firefox-ios/Client/Frontend/TabContentsScripts/UserScriptManager.swift"
+      ],
+      "opening_commit": "4d68dc8ab64ad6c6e4dea6a94ad6b34232107845",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36754,
+      "created_at": "2026-11-21T13:09:58Z",
+      "merged_at": "2026-11-24T15:57:15Z",
+      "merged_head": "cc3b958fa9a0ab722ed1e696fc3b4956a85d6896",
+      "base_ref": "74f6271e3f531bea1171eade205da062d09a6068",
+      "files_total": 2,
+      "source_files": [
+        "MozillaRustComponents/Sources/FocusRustComponentsWrapper/Nimbus/ArgumentProcessor.swift",
+        "MozillaRustComponents/Sources/FocusRustComponentsWrapper/Nimbus/NimbusBuilder.swift"
+      ],
+      "opening_commit": "ee639882bb6e2c1245e3460640f7c4cbfd339f93",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36751,
+      "created_at": "2026-11-21T08:00:53Z",
+      "merged_at": "2026-11-23T14:20:51Z",
+      "merged_head": "d188f6f67b257aeaccdd93fe3f4b4f52dc60fd26",
+      "base_ref": "9e923b05c99b2b0e19c6cadf198b222acf1ddb5b",
+      "files_total": 5,
+      "source_files": [
+        "MozillaRustComponents/Package.swift"
+      ],
+      "opening_commit": "e153c3de6a5059449a16047afe733a0fb30f771b",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36745,
+      "created_at": "2026-11-20T19:17:24Z",
+      "merged_at": "2026-11-27T21:55:12Z",
+      "merged_head": "338743d91f6a81022cf811313f8da93c98e4848d",
+      "base_ref": "ad90e6484be7a34ef2319c18b0685c83361fbff4",
+      "files_total": 2,
+      "source_files": [
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/Nimbus/ArgumentProcessor.swift"
+      ],
+      "opening_commit": "d9d00ec5e2bafc4b9f7344c2ff4280bfdc462494",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36744,
+      "created_at": "2026-11-20T19:16:13Z",
+      "merged_at": "2026-11-27T16:54:25Z",
+      "merged_head": "7e5d1fa7d8b196160043a6128769e43e713235a8",
+      "base_ref": "c74eb1a2975191aa2c27a67c39c932e9650c3df5",
+      "files_total": 2,
+      "source_files": [
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/Nimbus/ArgumentProcessor.swift"
+      ],
+      "opening_commit": "5af3284ec3f5094f18b55e0323450485ad3b9812",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36741,
+      "created_at": "2026-11-20T18:24:21Z",
+      "merged_at": "2026-11-21T15:35:01Z",
+      "merged_head": "54f5886e415fd9ce01ec772ea91e2335780425e4",
+      "base_ref": "37e66a7f1711c46cea0b6ce4b29d316aad30206a",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Client/VPN/VPNGuardian.swift"
+      ],
+      "opening_commit": "54f5886e415fd9ce01ec772ea91e2335780425e4",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36739,
+      "created_at": "2026-11-20T17:24:39Z",
+      "merged_at": "2026-11-20T18:27:23Z",
+      "merged_head": "376ee270c7ffb77e27921b33215618c449763b97",
+      "base_ref": "9d7151ed2beb6d1e41371bd9d7730fb187c73b19",
+      "files_total": 2,
+      "source_files": [
+        "BrowserKit/Sources/Common/Theming/NovaTabGroupGradients.swift"
+      ],
+      "opening_commit": "376ee270c7ffb77e27921b33215618c449763b97",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36738,
+      "created_at": "2026-11-20T17:14:36Z",
+      "merged_at": "2026-11-23T23:57:23Z",
+      "merged_head": "a4b6f366ebfca1e4ade038a652169caa5a1e1587",
+      "base_ref": "bddb5a1add7cac1173a9eb1611bd7ca0d668b1a2",
+      "files_total": 12,
+      "source_files": [
+        "firefox-ios/Client/Extensions/URLSession+Extension.swift",
+        "firefox-ios/Client/Extensions/URLSessionConfiguration+Extension.swift",
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Actions/WebContextMenuActionsProvider.swift",
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift",
+        "firefox-ios/Client/Frontend/Browser/DownloadHelper/Download.swift",
+        "firefox-ios/Client/Frontend/Browser/OpenInHelper/OpenPassBookHelper.swift",
+        "firefox-ios/Client/TabManagement/Document/TemporaryDocument.swift",
+        "firefox-ios/Client/VPN/VPNManager.swift",
+        "firefox-ios/Client/VPN/VPNProxySessionProvider.swift"
+      ],
+      "opening_commit": "13bdcf68a7514c98bde19babf77adad98061600c",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36735,
+      "created_at": "2026-11-20T16:46:07Z",
+      "merged_at": "2026-11-20T18:23:42Z",
+      "merged_head": "bfd7b7cac0ece572e6ab9568b44183748ed1a65a",
+      "base_ref": "9d7151ed2beb6d1e41371bd9d7730fb187c73b19",
+      "files_total": 22,
+      "source_files": [
+        "firefox-ios/Client/Application/AppDelegate.swift",
+        "firefox-ios/Client/Application/DependencyHelper.swift",
+        "firefox-ios/Client/Coordinators/Browser/BrowserCoordinator.swift",
+        "firefox-ios/Client/Coordinators/SettingsCoordinator.swift",
+        "firefox-ios/Client/Frontend/Browser/MainMenu/Views/MainMenuViewController.swift",
+        "firefox-ios/Client/Frontend/Settings/Main/AppSettingsTableViewController.swift",
+        "firefox-ios/Client/Frontend/Settings/Main/Privacy/VPNSetting.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNLocationsRow.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNLocationsView.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNSettingsContentView.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNSettingsViewController.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNSettingsViewModel.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNSettingsViews.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNToggleRow.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNUsageBar.swift",
+        "firefox-ios/Client/VPN/VPNManager.swift",
+        "firefox-ios/Client/VPN/VPNMiddleware.swift"
+      ],
+      "opening_commit": "549fccfe4047f6d94e9d6d8a323912d7e08d1213",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36731,
+      "created_at": "2026-11-20T15:43:29Z",
+      "merged_at": "2026-11-20T20:57:48Z",
+      "merged_head": "1f88f7e2f97a8dd51f12fe7f347b31d43ffda60b",
+      "base_ref": "49ea67c8460b22e2074cce97be39099a3ba63ab4",
+      "files_total": 8,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/AddressBarState.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarAction.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarState.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/HomepageViewController.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/Redux/HomepageMiddleware.swift"
+      ],
+      "opening_commit": "1f88f7e2f97a8dd51f12fe7f347b31d43ffda60b",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36727,
+      "created_at": "2026-11-20T10:12:04Z",
+      "merged_at": "2026-11-20T11:13:31Z",
+      "merged_head": "a272ab33d90a1489452dcecb93619fd6efa9be60",
+      "base_ref": "68a8359d4c9980866981e37f08327dbf04043f9d",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/MainMenu/Views/MainMenuViewController.swift"
+      ],
+      "opening_commit": "a272ab33d90a1489452dcecb93619fd6efa9be60",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36725,
+      "created_at": "2026-11-20T08:00:58Z",
+      "merged_at": "2026-11-20T10:29:49Z",
+      "merged_head": "54a692280b36d3c08c1697b961879c54eed807c8",
+      "base_ref": "0faeb3dcdcc2f50382edc8ce285d5db71d626ca9",
+      "files_total": 6,
+      "source_files": [
+        "MozillaRustComponents/Package.swift"
+      ],
+      "opening_commit": "54a692280b36d3c08c1697b961879c54eed807c8",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36722,
+      "created_at": "2026-11-20T04:16:12Z",
+      "merged_at": "2026-11-20T17:00:16Z",
+      "merged_head": "aacb65fb91968dcecc439dabb88140953c074287",
+      "base_ref": "0faeb3dcdcc2f50382edc8ce285d5db71d626ca9",
+      "files_total": 5,
+      "source_files": [
+        "firefox-ios/Client/Application/AppDelegate.swift",
+        "firefox-ios/Client/VPN/VPNAction.swift",
+        "firefox-ios/Client/VPN/VPNManager.swift",
+        "firefox-ios/Client/VPN/VPNMiddleware.swift"
+      ],
+      "opening_commit": "c010cb8798073d516a6e3b79086256448e7b46cb",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36721,
+      "created_at": "2026-11-20T03:07:54Z",
+      "merged_at": "2026-11-20T16:25:06Z",
+      "merged_head": "059c12765b474ac9b1bffa91ba7b20ce70148c3d",
+      "base_ref": "0faeb3dcdcc2f50382edc8ce285d5db71d626ca9",
+      "files_total": 4,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift",
+        "firefox-ios/Client/Frontend/Browser/ToastType.swift",
+        "firefox-ios/Client/VPN/VPNMiddleware.swift"
+      ],
+      "opening_commit": "e9385699cb04530aef860cccf101eb4957a3b5ab",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36718,
+      "created_at": "2026-11-19T22:58:54Z",
+      "merged_at": "2026-11-20T18:18:58Z",
+      "merged_head": "a672b979b24568d5c40eb99e6527a6ddb419c0a8",
+      "base_ref": "985b521b8a63b306b3e2c6965f25c3fd28209abb",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Settings/Main/Debug/ChangeRSServerSetting.swift"
+      ],
+      "opening_commit": "a672b979b24568d5c40eb99e6527a6ddb419c0a8",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36716,
+      "created_at": "2026-11-19T21:49:40Z",
+      "merged_at": "2026-11-20T01:06:29Z",
+      "merged_head": "817c634e7af2247120ab18807d84bfe91ef26b6b",
+      "base_ref": "d2d2fcf5b3cac088c121ef387663b74d4bcbd850",
+      "files_total": 22,
+      "source_files": [
+        "BrowserKit/Sources/Shared/Prefs.swift",
+        "BrowserKit/Sources/VPNKit/VPNAuthError.swift",
+        "BrowserKit/Sources/VPNKit/VPNProxyPass.swift",
+        "BrowserKit/Sources/VPNKit/VPNProxyTokenService.swift",
+        "firefox-ios/Client/Application/AppDelegate.swift",
+        "firefox-ios/Client/Frontend/Settings/Main/Debug/TriggerVPNAttestationSetting.swift",
+        "firefox-ios/Client/Frontend/Settings/Main/Privacy/VPNSetting.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNSettingsViewModel.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNSettingsViews.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNToggleRow.swift",
+        "firefox-ios/Client/VPN/VPNAction.swift",
+        "firefox-ios/Client/VPN/VPNGuardian.swift",
+        "firefox-ios/Client/VPN/VPNManager.swift",
+        "firefox-ios/Client/VPN/VPNMiddleware.swift"
+      ],
+      "opening_commit": "817c634e7af2247120ab18807d84bfe91ef26b6b",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36715,
+      "created_at": "2026-11-19T20:05:16Z",
+      "merged_at": "2026-11-19T21:48:15Z",
+      "merged_head": "9c0b1031de20c0f23a49224ae2b2d2bf27074542",
+      "base_ref": "2b238dc443f3cf917f85ddf5238a55758b01e20a",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Shared/Strings.swift"
+      ],
+      "opening_commit": "9c0b1031de20c0f23a49224ae2b2d2bf27074542",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36708,
+      "created_at": "2026-11-19T16:18:27Z",
+      "merged_at": "2026-11-22T15:11:36Z",
+      "merged_head": "ce6ce9678c87cfb94984326241ffebc811573092",
+      "base_ref": "8f33893f8ca604777d699eb90821ad95b84e864d",
+      "files_total": 15,
+      "source_files": [
+        "BrowserKit/Sources/Shared/Prefs.swift",
+        "firefox-ios/Client/Coordinators/Browser/BrowserCoordinator.swift",
+        "firefox-ios/Client/Coordinators/Browser/BrowserNavigationHandler.swift",
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/State/BrowserViewControllerState.swift",
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift",
+        "firefox-ios/Client/Frontend/Settings/Main/AppSettingsTableViewController.swift",
+        "firefox-ios/Client/Frontend/Settings/Main/Debug/TriggerVPNAttestationSetting.swift",
+        "firefox-ios/Client/VPN/VPNAction.swift",
+        "firefox-ios/Client/VPN/VPNManager.swift",
+        "firefox-ios/Client/VPN/VPNMiddleware.swift"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36706,
+      "created_at": "2026-11-19T14:47:28Z",
+      "merged_at": "2026-11-23T15:30:19Z",
+      "merged_head": "d0fe6e385d4fab6c659426a683fd9d7c66f1a6d8",
+      "base_ref": "29ec6fa79825629940750dd0eaee031e8b60bbe3",
+      "files_total": 3,
+      "source_files": [
+        "firefox-ios/Client/Frontend/BrowserDataTransfer/BrowserDataTransferAvailability.swift"
+      ],
+      "opening_commit": "d0fe6e385d4fab6c659426a683fd9d7c66f1a6d8",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36701,
+      "created_at": "2026-11-19T12:55:48Z",
+      "merged_at": "2026-11-20T01:47:44Z",
+      "merged_head": "0a34109ff15cb27454f38648e44fa34b25e2737b",
+      "base_ref": "2b238dc443f3cf917f85ddf5238a55758b01e20a",
+      "files_total": 11,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Settings/Main/Debug/InstallationDetailsSetting.swift",
+        "firefox-ios/Client/Redownloads/AppAcquisitionProvider.swift",
+        "firefox-ios/Client/Redownloads/InstallationTelemetryService.swift",
+        "firefox-ios/Client/Telemetry/InstallationTelemetry.swift"
+      ],
+      "opening_commit": "f7787cc3331bff29beb7f51ed4f07d27d9a94491",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    }
+  ]
+}

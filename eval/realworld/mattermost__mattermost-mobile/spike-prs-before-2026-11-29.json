@@ -1,0 +1,1032 @@
+{
+  "summary": {
+    "repo": "mattermost/mattermost-mobile",
+    "language": "tsx",
+    "fetched_at": "2026-11-29T14:15:42.377Z",
+    "pull_requests": 50,
+    "span": {
+      "newest_created": "2026-11-25T05:35:39Z",
+      "oldest_created": "2026-10-07T15:25:59Z"
+    },
+    "opening_commit": {
+      "by_force_push_before": 2,
+      "by_commit_dates": 44,
+      "unrecoverable": 4,
+      "recovered_and_fetchable": 46,
+      "differs_from_merged_head": 24
+    },
+    "note": "Commit dates can be set by authors; a recovered opening commit is a best estimate. GH Archive was not checked."
+  },
+  "prs": [
+    {
+      "number": 10379,
+      "created_at": "2026-11-25T05:35:39Z",
+      "merged_at": "2026-11-27T05:32:17Z",
+      "merged_head": "c5da58d120864619345495854fad838b87182ff5",
+      "base_ref": "6ccf87029c050e4016f38117ff314fd7406438ba",
+      "files_total": 27,
+      "source_files": [
+        ".github/actions/e2e-test-dispatch/bundle/index.js",
+        ".github/actions/e2e-test-dispatch/src/dispatch.ts",
+        ".github/actions/e2e-test-dispatch/src/github.ts",
+        ".github/actions/e2e-test-dispatch/src/impact.ts",
+        ".github/actions/e2e-test-dispatch/src/index.ts",
+        ".github/actions/e2e-test-dispatch/src/io.ts",
+        ".github/actions/e2e-test-dispatch/src/run.ts",
+        ".github/actions/e2e-test-dispatch/tsup.config.ts",
+        "jest.config.js"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10370,
+      "created_at": "2026-11-24T10:23:55Z",
+      "merged_at": "2026-11-28T07:07:24Z",
+      "merged_head": "e3fa261fe6e987993d6d953582740fe970407a5e",
+      "base_ref": "786e12289930b28324987401f71c61c6bf2cc4c2",
+      "files_total": 8,
+      "source_files": [
+        "app/screens/settings/display_clock/display_clock.tsx",
+        "app/screens/settings/display_crt/display_crt.tsx",
+        "app/screens/settings/display_timezone/display_timezone.tsx",
+        "app/screens/settings/notification_auto_responder/notification_auto_responder.tsx",
+        "app/screens/settings/notification_call/notification_call.tsx",
+        "app/screens/settings/notification_email/notification_email.tsx",
+        "app/screens/settings/notification_mention/mention_settings.tsx",
+        "app/screens/settings/notification_push/notification_push.tsx"
+      ],
+      "opening_commit": "e3fa261fe6e987993d6d953582740fe970407a5e",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10368,
+      "created_at": "2026-11-24T07:19:45Z",
+      "merged_at": "2026-11-25T09:34:41Z",
+      "merged_head": "ec9814b5fa42d9369976071f66f2459304a47174",
+      "base_ref": "e8d8fd5ca2e554cd949cdf5f63797e9efd6b448e",
+      "files_total": 20,
+      "source_files": [
+        "detox/utils/cmt-channel-notify.js",
+        "detox/utils/cmt-final-status.js",
+        "detox/utils/rerun-failed.js",
+        "detox/utils/tsio-channel-notify-rollup.js",
+        "detox/utils/tsio-finalize-unstarted.js",
+        "detox/utils/tsio-report-status.js"
+      ],
+      "opening_commit": "d6d6fd119fa99666dc4454b0825693c3b2a446d7",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10365,
+      "created_at": "2026-11-23T11:25:03Z",
+      "merged_at": "2026-11-28T09:17:46Z",
+      "merged_head": "456b8de5d85e258f1c471a621d70adb95b653ecf",
+      "base_ref": "1513dfcebd564b4543559b111967e7756f53d5ba",
+      "files_total": 2,
+      "source_files": [
+        "app/components/post_list/post/body/content/opengraph/opengraph_image/index.tsx"
+      ],
+      "opening_commit": "456b8de5d85e258f1c471a621d70adb95b653ecf",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10363,
+      "created_at": "2026-11-23T01:09:52Z",
+      "merged_at": "2026-11-23T04:20:00Z",
+      "merged_head": "4404ee0b1757e19259162c955bf92a9ddc3838f8",
+      "base_ref": "731b710ad2b27e227c19e4cf439439cad13cafab",
+      "files_total": 8,
+      "source_files": [
+        "detox/utils/cmt-channel-notify.js",
+        "detox/utils/rerun-failed.js",
+        "detox/utils/tsio-channel-notify-rollup.js"
+      ],
+      "opening_commit": "81f43273309d8ea43090dad3e74d79953ee335b7",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10360,
+      "created_at": "2026-11-22T16:08:10Z",
+      "merged_at": "2026-11-23T06:49:09Z",
+      "merged_head": "3d0b6eaede4005fee9e155e0769bc53593d94072",
+      "base_ref": "731b710ad2b27e227c19e4cf439439cad13cafab",
+      "files_total": 25,
+      "source_files": [
+        "detox/provision/constants.ts",
+        "detox/provision/env.ts",
+        "detox/provision/index.ts",
+        "detox/provision/plugins.ts",
+        "detox/provision/provision.ts",
+        "detox/provision/types.ts"
+      ],
+      "opening_commit": "3c8dd47384dd43515d7f305e6a936ff58c227b7d",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10352,
+      "created_at": "2026-11-20T08:31:45Z",
+      "merged_at": "2026-11-20T08:49:00Z",
+      "merged_head": "a3edcd4b4ad1dbb0711cb168f9e6761cc72c47c7",
+      "base_ref": "f60ffed29788717401056217079d2f3cf38cda84",
+      "files_total": 10,
+      "source_files": [
+        "app/init/calls_native.ts",
+        "app/products/calls/actions/calls.ts",
+        "app/products/calls/actions/index.ts",
+        "app/products/calls/alerts.ts",
+        "app/products/calls/connection/session/audio.ts"
+      ],
+      "opening_commit": "a3edcd4b4ad1dbb0711cb168f9e6761cc72c47c7",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10349,
+      "created_at": "2026-11-19T18:36:27Z",
+      "merged_at": "2026-11-19T22:25:19Z",
+      "merged_head": "71365986c244744775308572ac66c237bc11374c",
+      "base_ref": "a1e44ef51d55245a7f1fc7e450db43d302288bad",
+      "files_total": 3,
+      "source_files": [
+        "app/components/post_list/post/body/failed/index.tsx",
+        "app/screens/bottom_sheet/index.tsx"
+      ],
+      "opening_commit": "71365986c244744775308572ac66c237bc11374c",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10347,
+      "created_at": "2026-11-19T18:14:45Z",
+      "merged_at": "2026-11-23T19:24:39Z",
+      "merged_head": "b91d506e47a256f75cee384586b0874ab0aa223c",
+      "base_ref": "a1e44ef51d55245a7f1fc7e450db43d302288bad",
+      "files_total": 10,
+      "source_files": [
+        "app/components/channel_icon/dm_avatar/dm_avatar.tsx",
+        "app/components/chips/user_chip.tsx",
+        "app/components/profile_picture/image.tsx",
+        "app/components/profile_picture/index.tsx",
+        "app/screens/home/account/components/user_info/index.tsx",
+        "app/utils/theme/index.ts"
+      ],
+      "opening_commit": "694c70ec6b0034267973149fea5e3ffdcea5bdd3",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10339,
+      "created_at": "2026-11-18T16:08:35Z",
+      "merged_at": "2026-11-20T08:31:38Z",
+      "merged_head": "3ec98d4a970671268487b51f2b2a643e1c546691",
+      "base_ref": "e398a51a8d8b43e9de6341dc5239f2c77362840f",
+      "files_total": 10,
+      "source_files": [
+        "app/init/calls_native.ts",
+        "app/products/calls/actions/calls.ts",
+        "app/products/calls/actions/index.ts",
+        "app/products/calls/alerts.ts",
+        "app/products/calls/connection/session/audio.ts"
+      ],
+      "opening_commit": "3ec98d4a970671268487b51f2b2a643e1c546691",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10330,
+      "created_at": "2026-11-17T07:08:47Z",
+      "merged_at": "2026-11-17T07:11:24Z",
+      "merged_head": "c8e146349a68f23ee6fe52e614689fa7622f1941",
+      "base_ref": "908226ba7430d080dea5e9acefdf12c5028d66ff",
+      "files_total": 11,
+      "source_files": [
+        "app/screens/gallery/footer/download_with_action/index.tsx",
+        "app/screens/report_a_problem/app_logs.tsx",
+        "app/utils/share_logs.ts",
+        "app/utils/share_targets.ts"
+      ],
+      "opening_commit": "c8e146349a68f23ee6fe52e614689fa7622f1941",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10327,
+      "created_at": "2026-11-16T07:02:51Z",
+      "merged_at": "2026-11-16T07:17:46Z",
+      "merged_head": "99b390528450b7278179afb98626c8deba54dc97",
+      "base_ref": "655df13b131da6810f4f073622c925af1b87c3fb",
+      "files_total": 6,
+      "source_files": [
+        "app/client/websocket/index.ts",
+        "app/managers/network_manager.ts"
+      ],
+      "opening_commit": "99b390528450b7278179afb98626c8deba54dc97",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10320,
+      "created_at": "2026-11-11T18:02:37Z",
+      "merged_at": "2026-11-12T23:33:32Z",
+      "merged_head": "722dcf8028780bc4cd216ad1ee1f19f3872ee227",
+      "base_ref": "7a46711d3520a8466e011e8fbcf13e91730205b0",
+      "files_total": 6,
+      "source_files": [
+        "app/client/websocket/index.ts",
+        "app/managers/network_manager.ts"
+      ],
+      "opening_commit": "722dcf8028780bc4cd216ad1ee1f19f3872ee227",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10310,
+      "created_at": "2026-11-10T11:59:05Z",
+      "merged_at": "2026-11-18T22:14:30Z",
+      "merged_head": "51846dac2b6d2b05ff69078217b47186591b6dc3",
+      "base_ref": "e398a51a8d8b43e9de6341dc5239f2c77362840f",
+      "files_total": 47,
+      "source_files": [
+        "app/actions/local/post.ts",
+        "app/actions/local/thread.ts",
+        "app/actions/remote/post.auxiliary.ts",
+        "app/actions/remote/post.ts",
+        "app/actions/remote/search.ts",
+        "app/actions/remote/team.ts",
+        "app/actions/remote/thread.ts",
+        "app/actions/websocket/access_control.ts",
+        "app/actions/websocket/channel.ts",
+        "app/actions/websocket/index.ts",
+        "app/actions/websocket/posts.ts",
+        "app/components/post_list/post_list.tsx",
+        "app/database/manager/index.ts",
+        "app/database/operator/server_data_operator/handlers/index.ts",
+        "app/database/operator/server_data_operator/handlers/post.ts",
+        "app/database/operator/server_data_operator/index.ts",
+        "app/hooks/in_viewport.ts",
+        "app/queries/servers/post.ts",
+        "app/screens/home/recent_mentions/recent_mentions.tsx",
+        "app/screens/home/saved_messages/saved_messages.tsx",
+        "app/screens/home/search/results/post_results.tsx",
+        "app/screens/pinned_messages/pinned_messages.tsx",
+        "app/store/ephemeral_store.ts",
+        "app/utils/file/index.ts",
+        "types/database/database.ts"
+      ],
+      "opening_commit": "73e8c3649953e6d5c8c6568c0f9571a2c206802f",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10309,
+      "created_at": "2026-11-09T12:12:14Z",
+      "merged_at": "2026-11-19T08:19:29Z",
+      "merged_head": "3130152808ac38e8e953bba8f282dac9418a2bcd",
+      "base_ref": "06d6c199f73f6d0f0092c40c3bf857e073fd4011",
+      "files_total": 64,
+      "source_files": [
+        "app/components/markdown/markdown_link/markdown_link.tsx",
+        "app/components/post_list/post/post.tsx",
+        "app/constants/calls.ts",
+        "app/init/calls_native.ts",
+        "app/products/calls/actions/calls.ts",
+        "app/products/calls/alerts.ts",
+        "app/products/calls/client/rest.ts",
+        "app/products/calls/components/call_status_text.tsx",
+        "app/products/calls/components/calls_custom_message/calls_custom_message.tsx",
+        "app/products/calls/components/current_call_bar/current_call_bar.tsx",
+        "app/products/calls/components/phone_call_custom_message/index.ts",
+        "app/products/calls/components/phone_call_custom_message/phone_call_custom_message.tsx",
+        "app/products/calls/components/phone_link_options.tsx",
+        "app/products/calls/components/user_call_options.tsx",
+        "app/products/calls/connection/index.ts",
+        "app/products/calls/connection/livekit/connection.ts",
+        "app/products/calls/connection/livekit/constants.ts",
+        "app/products/calls/connection/rtcd/connection.ts",
+        "app/products/calls/connection/websocket_event_handlers.ts",
+        "app/products/calls/convert_call.ts",
+        "app/products/calls/hooks.ts",
+        "app/products/calls/native_call.ts",
+        "app/products/calls/observers/index.ts",
+        "app/products/calls/screens/call_screen/call_screen.tsx",
+        "app/products/calls/screens/call_screen/participant_card.tsx",
+        "app/products/calls/state/actions.ts",
+        "app/products/calls/state/calls_config.ts",
+        "app/products/calls/types/calls.ts",
+        "app/products/calls/utils.ts",
+        "app/screens/channel/header/header.tsx",
+        "app/screens/channel/header/index.ts",
+        "app/screens/user_profile/custom_attributes.tsx",
+        "app/screens/user_profile/label.tsx",
+        "app/screens/user_profile/label_link.tsx",
+        "app/screens/user_profile/options.tsx",
+        "app/screens/user_profile/user_info.tsx",
+        "app/screens/user_profile/user_profile.tsx",
+        "app/utils/phone_number.ts",
+        "app/utils/user/index.ts"
+      ],
+      "opening_commit": "4019658ec3527677034c4127a82ecbf07c3e430f",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10307,
+      "created_at": "2026-11-08T10:53:15Z",
+      "merged_at": "2026-11-13T10:16:02Z",
+      "merged_head": "8f947f2c16f19c11114560fd96389f821aa7a408",
+      "base_ref": "2ce4a3e17357d114d1fc8016466a8233b050fe19",
+      "files_total": 74,
+      "source_files": [
+        "detox/utils/flake-verify.js"
+      ],
+      "opening_commit": "b683001217eb0f112f73cdc9602d52282c28a4d1",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10304,
+      "created_at": "2026-11-05T21:50:06Z",
+      "merged_at": "2026-11-16T23:05:44Z",
+      "merged_head": "6a2aeacee9aa0f4886e1a6e5493dc3a3dbc751e0",
+      "base_ref": "ffbc7675056bf35db4537c0c8eefedcf29fbf849",
+      "files_total": 11,
+      "source_files": [
+        "app/screens/gallery/footer/download_with_action/index.tsx",
+        "app/screens/report_a_problem/app_logs.tsx",
+        "app/utils/share_logs.ts",
+        "app/utils/share_targets.ts"
+      ],
+      "opening_commit": "f8f2986b594aa58bda4ab75173f841ef4f9655b0",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10303,
+      "created_at": "2026-11-04T09:17:56Z",
+      "merged_at": "2026-11-05T09:05:43Z",
+      "merged_head": "4cd2a60cc142a92f073333970731268961025e09",
+      "base_ref": "fca832c6842bff4699643cc77df2ad9b722db09e",
+      "files_total": 11,
+      "source_files": [
+        "detox/utils/tsio-report-status.js",
+        "detox/utils/tsio-triage-settle.js"
+      ],
+      "opening_commit": "fa351f23d4efe218d79f2831516d006a450bec12",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10302,
+      "created_at": "2026-11-03T10:18:51Z",
+      "merged_at": "2026-11-06T12:39:32Z",
+      "merged_head": "85f4681280c401f7f23d13cd3f501cded6ec1639",
+      "base_ref": "4e2a508774f5748ffde5e69e768cb777767f853f",
+      "files_total": 15,
+      "source_files": [
+        "app/actions/local/redaction.ts",
+        "app/actions/remote/post.ts",
+        "app/actions/websocket/access_control.ts",
+        "app/actions/websocket/index.ts",
+        "app/components/post_list/post/body/content/permalink_preview/index.tsx",
+        "app/components/post_list/post/body/content/permalink_preview/permalink_preview.tsx",
+        "app/database/operator/server_data_operator/handlers/post.ts",
+        "app/queries/servers/render_permissions.ts",
+        "app/queries/servers/system.ts"
+      ],
+      "opening_commit": "f3e1ed61bd7c8d6095ed87a1e6b6e24b6e497e0b",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10301,
+      "created_at": "2026-11-03T09:58:13Z",
+      "merged_at": "2026-11-04T07:37:52Z",
+      "merged_head": "aad7e7c3d0018a9df72e9ae6e4445d7638368365",
+      "base_ref": "3e1331248c8ae483c4ea8b7a9f59c970713a9329",
+      "files_total": 16,
+      "source_files": [
+        "detox/utils/cmt-channel-notify.js"
+      ],
+      "opening_commit": "d0c39d033248a7c48b824ef955da5cf2144cf3c4",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10299,
+      "created_at": "2026-11-02T20:21:27Z",
+      "merged_at": "2026-11-03T06:11:32Z",
+      "merged_head": "12d00149a090e251e8baf43a631bdac105a4e12d",
+      "base_ref": "7f0da488703dd5fa9d119f5a3a8acf45d45bdd4f",
+      "files_total": 4,
+      "source_files": [
+        "app/products/calls/connection/livekit/connection.ts",
+        "app/products/calls/connection/livekit/constants.ts",
+        "app/products/calls/types/calls.ts"
+      ],
+      "opening_commit": "12d00149a090e251e8baf43a631bdac105a4e12d",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10298,
+      "created_at": "2026-11-02T12:30:11Z",
+      "merged_at": "2026-11-02T12:38:18Z",
+      "merged_head": "61c6a14d26beb86655b984cd683d7ba92c65d7da",
+      "base_ref": "909e25fd0c4d9efec4fcdb6a6c15b0dc3321f9e1",
+      "files_total": 5,
+      "source_files": [
+        "app/constants/calls.ts",
+        "app/products/calls/connection/livekit/connection.ts",
+        "app/products/calls/state/actions.ts"
+      ],
+      "opening_commit": "61c6a14d26beb86655b984cd683d7ba92c65d7da",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10297,
+      "created_at": "2026-11-02T09:27:30Z",
+      "merged_at": "2026-11-02T10:11:40Z",
+      "merged_head": "93bdb364543fd903b1a0c4aa30f8a8e8f57c9415",
+      "base_ref": "aa47558a47c36da091732a0d9e2076f57086cc89",
+      "files_total": 4,
+      "source_files": [
+        "app/products/calls/client/livekit_session.ts",
+        "app/products/calls/client/rest.ts"
+      ],
+      "opening_commit": "93bdb364543fd903b1a0c4aa30f8a8e8f57c9415",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10294,
+      "created_at": "2026-10-30T20:45:52Z",
+      "merged_at": "2026-11-20T12:45:53Z",
+      "merged_head": "d01d0cf3411d60e4027a51cd9e43db7b59f168eb",
+      "base_ref": "a1e44ef51d55245a7f1fc7e450db43d302288bad",
+      "files_total": 44,
+      "source_files": [
+        "app/actions/local/channel_attributes.ts",
+        "app/actions/remote/channel_attributes.ts",
+        "app/actions/remote/classification.ts",
+        "app/actions/websocket/properties.ts",
+        "app/client/rest/properties.ts",
+        "app/components/attribute_chip/index.tsx",
+        "app/components/channel_attribute_editor/index.tsx",
+        "app/components/channel_attribute_editor/option_row.tsx",
+        "app/components/channel_attribute_editor/utils.ts",
+        "app/components/channel_attribute_form/channel_attribute_form.tsx",
+        "app/components/channel_attribute_form/index.ts",
+        "app/components/channel_info_attributes/attribute_row.tsx",
+        "app/components/channel_info_attributes/channel_info_attributes.tsx",
+        "app/components/channel_info_attributes/index.ts",
+        "app/constants/channel_attributes.ts",
+        "app/database/operator/server_data_operator/handlers/properties.ts",
+        "app/queries/servers/channel_attributes.ts",
+        "app/queries/servers/properties.ts",
+        "app/queries/servers/role.ts",
+        "app/screens/create_or_edit_channel/create_or_edit_channel.tsx",
+        "app/screens/create_or_edit_channel/index.tsx",
+        "app/store/bottom_sheet_store.ts",
+        "app/store/ephemeral_store.ts",
+        "app/utils/channel_attributes.ts",
+        "types/database/database.ts"
+      ],
+      "opening_commit": "a955c6c5573aadfa06c72616de2f5449445694e2",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10293,
+      "created_at": "2026-10-30T17:37:09Z",
+      "merged_at": "2026-11-02T12:30:03Z",
+      "merged_head": "1911240c3ba20f3695f28d3caae32fe6d7c24343",
+      "base_ref": "4d842026f6917fb4af0fe3643ddbf2f5d2ae41c5",
+      "files_total": 5,
+      "source_files": [
+        "app/constants/calls.ts",
+        "app/products/calls/connection/livekit/connection.ts",
+        "app/products/calls/state/actions.ts"
+      ],
+      "opening_commit": "1911240c3ba20f3695f28d3caae32fe6d7c24343",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10292,
+      "created_at": "2026-10-30T16:35:29Z",
+      "merged_at": "2026-11-02T20:21:19Z",
+      "merged_head": "0d147ec265f2a49e430feb67c186dc3296fd91b1",
+      "base_ref": "4d842026f6917fb4af0fe3643ddbf2f5d2ae41c5",
+      "files_total": 4,
+      "source_files": [
+        "app/products/calls/connection/livekit/connection.ts",
+        "app/products/calls/connection/livekit/constants.ts",
+        "app/products/calls/types/calls.ts"
+      ],
+      "opening_commit": "0d147ec265f2a49e430feb67c186dc3296fd91b1",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10291,
+      "created_at": "2026-10-30T15:51:33Z",
+      "merged_at": "2026-11-02T09:27:22Z",
+      "merged_head": "2284fadaae8fcd9b69a8d88bdf5eaa19da61ab8c",
+      "base_ref": "4d842026f6917fb4af0fe3643ddbf2f5d2ae41c5",
+      "files_total": 4,
+      "source_files": [
+        "app/products/calls/client/livekit_session.ts",
+        "app/products/calls/client/rest.ts"
+      ],
+      "opening_commit": "5f1a8465324c6d1c5635b731dc2005d487dd7cf4",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10290,
+      "created_at": "2026-10-30T12:01:24Z",
+      "merged_at": "2026-10-30T12:09:41Z",
+      "merged_head": "9d0e2bc57130cb64519122ee12ed03b911dfc991",
+      "base_ref": "d029c3ca9de255f01911e37f29850901652eda71",
+      "files_total": 9,
+      "source_files": [
+        "app/client/rest/tracking.ts",
+        "app/client/websocket/index.ts",
+        "app/managers/network_manager.ts",
+        "app/screens/edit_server/edit_server.tsx",
+        "app/utils/url/index.ts"
+      ],
+      "opening_commit": "9d0e2bc57130cb64519122ee12ed03b911dfc991",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10288,
+      "created_at": "2026-10-30T08:24:55Z",
+      "merged_at": "2026-10-30T08:36:50Z",
+      "merged_head": "969ff9fff535eed05aca383ba2b783b8440b7baf",
+      "base_ref": "65b8a408ed163cb290d831814a3babc220401365",
+      "files_total": 38,
+      "source_files": [
+        "app/components/post_list/more_messages/more_messages.tsx",
+        "app/constants/calls.ts",
+        "app/products/calls/actions/calls.ts",
+        "app/products/calls/client/rest.ts",
+        "app/products/calls/connection/constants.ts",
+        "app/products/calls/connection/index.ts",
+        "app/products/calls/connection/livekit/connection.ts",
+        "app/products/calls/connection/livekit/constants.ts",
+        "app/products/calls/connection/livekit/identity.ts",
+        "app/products/calls/connection/rtcd/connection.ts",
+        "app/products/calls/connection/session/audio.ts",
+        "app/products/calls/connection/session/foreground_service.ts",
+        "app/products/calls/connection/websocket_event_handlers.ts",
+        "app/products/calls/convert_call.ts",
+        "app/products/calls/observers/index.ts",
+        "app/products/calls/screens/call_screen/call_screen.tsx",
+        "app/products/calls/state/actions.ts",
+        "app/products/calls/types/calls.ts",
+        "app/products/calls/utils.ts",
+        "app/screens/channel/channel_post_list/channel_post_list.tsx"
+      ],
+      "opening_commit": "969ff9fff535eed05aca383ba2b783b8440b7baf",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10286,
+      "created_at": "2026-10-29T14:37:23Z",
+      "merged_at": "2026-11-18T10:02:18Z",
+      "merged_head": "21eb326bd8bea06483e396dc35e63c3bd4466d0f",
+      "base_ref": "ffbc7675056bf35db4537c0c8eefedcf29fbf849",
+      "files_total": 38,
+      "source_files": [
+        "app/components/friendly_date/index.tsx",
+        "app/components/pressable_opacity/index.tsx",
+        "app/database/migration/server/index.ts",
+        "app/database/schema/server/index.ts",
+        "app/database/schema/server/test.ts",
+        "app/products/playbooks/actions/websocket/runs.ts",
+        "app/products/playbooks/database/models/playbook_run.ts",
+        "app/products/playbooks/database/operators/transformers/index.ts",
+        "app/products/playbooks/database/schema/playbook_run.ts",
+        "app/products/playbooks/screens/playbook_run/checklist/checklist.tsx",
+        "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item.tsx",
+        "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item_bottom_sheet/checklist_item_bottom_sheet.tsx",
+        "app/products/playbooks/screens/playbook_run/checklist/checklist_item/checklist_item_bottom_sheet/index.ts",
+        "app/products/playbooks/screens/playbook_run/checklist/checklist_item/index.ts",
+        "app/products/playbooks/screens/playbook_run/checklist/checklist_item/task_activity.ts",
+        "app/products/playbooks/screens/playbook_run/checklist/checklist_item/task_activity_indicator.tsx",
+        "app/products/playbooks/screens/playbook_run/checklist_list.tsx",
+        "app/products/playbooks/screens/playbook_run/playbook_run.tsx",
+        "app/products/playbooks/types/database/models/playbook_run.ts"
+      ],
+      "opening_commit": "5d206440d6022773e09dbf702574202c72c28bf9",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10284,
+      "created_at": "2026-10-29T01:18:54Z",
+      "merged_at": "2026-11-03T02:16:00Z",
+      "merged_head": "a231ca4d1d57cc099f9942225beef34ee6c2e6c7",
+      "base_ref": "a5fb15d88a42ba0606e1093e1cb0410f79c123ec",
+      "files_total": 19,
+      "source_files": [
+        ".github/actions/generate-specs/split-tests.js",
+        "detox/utils/cmt-channel-notify.js",
+        "detox/utils/rerun-failed.js",
+        "detox/utils/tsio-channel-notify-rollup.js"
+      ],
+      "opening_commit": "c66d9c48f7318e4e80f507d1d1f420691c00118d",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10282,
+      "created_at": "2026-10-27T06:37:44Z",
+      "merged_at": "2026-10-27T06:47:12Z",
+      "merged_head": "79c5a5f03a8fee68a5426134e2a25b7b7aeef7cb",
+      "base_ref": "4a74a5be75ea3f7822261650f2548b8cc6bc2381",
+      "files_total": 8,
+      "source_files": [
+        "detox/utils/cmt-channel-notify.js",
+        "detox/utils/e2e-run-breakdown.js",
+        "detox/utils/tsio-channel-notify-rollup.js"
+      ],
+      "opening_commit": "79c5a5f03a8fee68a5426134e2a25b7b7aeef7cb",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10280,
+      "created_at": "2026-10-27T02:25:50Z",
+      "merged_at": "2026-10-27T02:26:59Z",
+      "merged_head": "0d31483658707de729d159ea6e8ac70779b07edb",
+      "base_ref": "8e4059d5bbe43d10b5b870f0a852c429ce3f3899",
+      "files_total": 3,
+      "source_files": [
+        "detox/utils/merge-jest-results-for-tsio.js"
+      ],
+      "opening_commit": "0d31483658707de729d159ea6e8ac70779b07edb",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10279,
+      "created_at": "2026-10-26T16:39:13Z",
+      "merged_at": "2026-10-27T06:18:49Z",
+      "merged_head": "42b4308aa0fc41b50d141d1f466376fe1046e46a",
+      "base_ref": "a635f57cd32810697c0c9b33dd9eb479ca44c95a",
+      "files_total": 8,
+      "source_files": [
+        "detox/utils/cmt-channel-notify.js",
+        "detox/utils/e2e-run-breakdown.js",
+        "detox/utils/tsio-channel-notify-rollup.js"
+      ],
+      "opening_commit": "03eed3fa4460696c8a5ab2c938c8a227947c8e12",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10278,
+      "created_at": "2026-10-26T13:52:00Z",
+      "merged_at": "2026-10-27T06:32:26Z",
+      "merged_head": "4d9c80e0a564e91137db24d7475289be4c5eead9",
+      "base_ref": "97a2993712484baa4ecbfd2eafaa26796a96f54e",
+      "files_total": 37,
+      "source_files": [
+        "app/actions/app/global.ts",
+        "app/actions/app/server.ts",
+        "app/actions/remote/general.ts",
+        "app/actions/remote/session.ts",
+        "app/client/rest/base.ts",
+        "app/client/rest/tracking.ts",
+        "app/constants/database.ts",
+        "app/init/app.ts",
+        "app/init/credentials.ts",
+        "app/init/credentials_migration.ts",
+        "app/queries/app/global.ts",
+        "app/screens/edit_server/edit_server.tsx",
+        "app/screens/edit_server/restore_preauth_secret.ts",
+        "app/screens/server/form.tsx",
+        "app/screens/server/index.tsx",
+        "app/screens/sso/index.tsx",
+        "app/store/ephemeral_store.ts",
+        "app/utils/errors.ts",
+        "app/utils/headers.ts",
+        "app/utils/server/index.ts"
+      ],
+      "opening_commit": "4d9c80e0a564e91137db24d7475289be4c5eead9",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10269,
+      "created_at": "2026-10-22T12:48:37Z",
+      "merged_at": "2026-11-12T19:49:35Z",
+      "merged_head": "422a36f9142a9cbdc29656de2914079c9ef6f976",
+      "base_ref": "b6500d9c5e44fee5a9740bbcef8952b4bc57c5cd",
+      "files_total": 2,
+      "source_files": [
+        "app/utils/dialog_conversion.ts"
+      ],
+      "opening_commit": "422a36f9142a9cbdc29656de2914079c9ef6f976",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10267,
+      "created_at": "2026-10-22T06:16:06Z",
+      "merged_at": "2026-10-27T06:12:08Z",
+      "merged_head": "4bd3eb96c2eade2c16e27dee4c350b49d7eab550",
+      "base_ref": "93b1863b58f2defe96b950954d2f875e69410c6a",
+      "files_total": 20,
+      "source_files": [
+        "detox/provision/constants.ts",
+        "detox/provision/index.ts",
+        "detox/provision/plugins.ts",
+        "detox/shared/demo-plugin-fixture.ts",
+        "detox/utils/merge-jest-results-for-tsio.js"
+      ],
+      "opening_commit": "c7c38d00cbc12beacf00b21d7bb0372543e8b435",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10266,
+      "created_at": "2026-10-21T15:10:33Z",
+      "merged_at": "2026-10-28T20:31:37Z",
+      "merged_head": "52e7630f059083cd588c4cb2ac529df28d60e7b2",
+      "base_ref": "39272432327c8ce7c8bf074f86db656ca9be4b20",
+      "files_total": 2,
+      "source_files": [
+        "app/client/websocket/index.ts"
+      ],
+      "opening_commit": "b773efa38168c7d66706a1a70e035fbafaeea056",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10260,
+      "created_at": "2026-10-19T17:10:23Z",
+      "merged_at": "2026-10-20T06:01:17Z",
+      "merged_head": "625604ee06d7368a7e3911ebcea40da1f6f11799",
+      "base_ref": "0bdc3ac44f11656fc52ab7cbe08d72a89e323f4e",
+      "files_total": 14,
+      "source_files": [
+        "app/actions/remote/post.ts",
+        "app/components/post_draft/quick_actions/index.ts",
+        "app/constants/access_control.ts",
+        "app/constants/server_errors.ts",
+        "app/queries/servers/render_permissions.ts",
+        "app/utils/render_permissions.ts"
+      ],
+      "opening_commit": "625604ee06d7368a7e3911ebcea40da1f6f11799",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10258,
+      "created_at": "2026-10-18T23:55:53Z",
+      "merged_at": "2026-10-21T18:06:32Z",
+      "merged_head": "2649ec6b5621e1e1cf2debecc30a1fdcc389ac85",
+      "base_ref": "33b237a3cefa0fce3bed1fe793fd8955e72af649",
+      "files_total": 90,
+      "source_files": [
+        ".github/actions/generate-specs/split-tests.js",
+        "detox/provision/constants.ts",
+        "detox/provision/index.ts",
+        "detox/provision/plugins.ts",
+        "detox/provision/provision.ts",
+        "detox/provision/server-config.ts",
+        "detox/shared/server-baseline.ts",
+        "detox/utils/check-server-mutation-manifest.js",
+        "detox/utils/failed-jest-specs.js"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10257,
+      "created_at": "2026-10-18T23:55:47Z",
+      "merged_at": "2026-10-19T17:28:42Z",
+      "merged_head": "3a4bb0b7239efa3c7302f6b0d1f044a0f4542fe6",
+      "base_ref": "16c5849eb6dbcbbe6814d7e0669d734f7020d1c4",
+      "files_total": 14,
+      "source_files": [
+        "detox/utils/network-outage-specs.js"
+      ],
+      "opening_commit": "61981d6a2f3dad4599e4861dfbc9b64e3946a7d7",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10256,
+      "created_at": "2026-10-18T23:55:44Z",
+      "merged_at": "2026-10-19T11:25:02Z",
+      "merged_head": "76a153ad7b525628ba4eb2c8f4d32556196d02e6",
+      "base_ref": "16c5849eb6dbcbbe6814d7e0669d734f7020d1c4",
+      "files_total": 6,
+      "source_files": [
+        "app/screens/channel/channel_post_list/intro/intro.tsx",
+        "app/screens/home/channel_list/categories_list/categories_list.tsx"
+      ],
+      "opening_commit": "91a9081946f793ecfff922aada0f76c89d46307a",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10254,
+      "created_at": "2026-10-17T00:12:33Z",
+      "merged_at": "2026-10-20T19:04:57Z",
+      "merged_head": "c7d000933af116fa78dc1904475509ef0e4dcd1f",
+      "base_ref": "92ce824755bd84fbe719077bb4803ee61aac5df3",
+      "files_total": 51,
+      "source_files": [
+        ".github/actions/generate-specs/split-tests.js",
+        "detox/utils/check-server-mutation-manifest.js"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10252,
+      "created_at": "2026-10-16T18:19:19Z",
+      "merged_at": "2026-10-30T11:54:39Z",
+      "merged_head": "f76636f101e287ab26c51cc5c9a8201c21bc000f",
+      "base_ref": "0ec1413a1a8bd595c2f70f144d7de02051d382e7",
+      "files_total": 9,
+      "source_files": [
+        "app/client/rest/tracking.ts",
+        "app/client/websocket/index.ts",
+        "app/managers/network_manager.ts",
+        "app/screens/edit_server/edit_server.tsx",
+        "app/utils/url/index.ts"
+      ],
+      "opening_commit": "a7dac2b2ffb760e642bbaa8bf870876834410378",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10246,
+      "created_at": "2026-10-14T22:06:18Z",
+      "merged_at": "2026-10-16T07:13:16Z",
+      "merged_head": "52b204b9cd97ae0a70916a1b7d26e2514f4ef998",
+      "base_ref": "726cd9865d4b2c0040853e9c364fa6365791dbb1",
+      "files_total": 4,
+      "source_files": [
+        "index.tsx"
+      ],
+      "opening_commit": "b6cd53483a703674add6e27bf1858daa104e44d9",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10245,
+      "created_at": "2026-10-14T18:53:14Z",
+      "merged_at": "2026-10-23T17:46:23Z",
+      "merged_head": "783936ea909ff0bbccc33b80be40f338be1a1b34",
+      "base_ref": "f33f0ecc49f0fc4caab780e97f6b3e61c7fa9108",
+      "files_total": 3,
+      "source_files": [
+        "app/screens/navigation.ts",
+        "jest.config.js"
+      ],
+      "opening_commit": "f54c91333e604812a914eae2521b5a486dd35bec",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10244,
+      "created_at": "2026-10-14T15:58:53Z",
+      "merged_at": "2026-11-02T15:12:02Z",
+      "merged_head": "af0b24e03437ec72e38c8f48f78a06c77d13d00c",
+      "base_ref": "c189ca9fdd3b26ce136cb3d49b73fe66c23eaf53",
+      "files_total": 8,
+      "source_files": [
+        "app/database/models/server/custom_profile_field.ts",
+        "app/screens/edit_profile/components/form.tsx",
+        "app/screens/edit_profile/edit_profile.tsx",
+        "app/utils/user/index.ts",
+        "types/database/models/servers/custom_profile_field.ts"
+      ],
+      "opening_commit": "9210ebff0eb5f3664cc09cd16e380c34f3635696",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 10242,
+      "created_at": "2026-10-14T05:15:30Z",
+      "merged_at": "2026-10-14T05:20:06Z",
+      "merged_head": "6453a30385e7673abbca879dbfaee6e6ac0f858e",
+      "base_ref": "d06f5264d67f3e9c92776f59a6c8c0865d3e4049",
+      "files_total": 4,
+      "source_files": [
+        "app/screens/channel_bookmark/components/bookmark_detail.tsx",
+        "app/screens/channel_bookmark/index.tsx",
+        "app/utils/channel_bookmark.ts"
+      ],
+      "opening_commit": "6453a30385e7673abbca879dbfaee6e6ac0f858e",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10239,
+      "created_at": "2026-10-12T20:19:38Z",
+      "merged_at": "2026-10-16T22:13:05Z",
+      "merged_head": "08f8dbb6305ce0b4e86a2b98c77785a8b118f994",
+      "base_ref": "7df4a0ab97a27e541f383e02efe4ac9aaaffdc20",
+      "files_total": 14,
+      "source_files": [
+        "app/actions/remote/post.ts",
+        "app/components/post_draft/quick_actions/index.ts",
+        "app/constants/access_control.ts",
+        "app/constants/server_errors.ts",
+        "app/queries/servers/render_permissions.ts",
+        "app/utils/render_permissions.ts"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 10227,
+      "created_at": "2026-10-07T15:25:59Z",
+      "merged_at": "2026-10-07T16:23:28Z",
+      "merged_head": "8cf48c4ab1a17056e936693ffa0dc531cadbab57",
+      "base_ref": "3a6044c87bd68ca3a5f818ffe5b7fce1f8f1e2de",
+      "files_total": 2,
+      "source_files": [
+        "app/actions/remote/entry/common.ts"
+      ],
+      "opening_commit": "8cf48c4ab1a17056e936693ffa0dc531cadbab57",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    }
+  ]
+}
