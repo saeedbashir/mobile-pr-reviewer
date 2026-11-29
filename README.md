@@ -145,7 +145,7 @@ Then: the frozen test-set run and published numbers, and a cross-file pass for p
 
 ## For contributors and evaluators
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Found a false positive? The [issue form](https://github.com/saeedbashir/mobile-pr-reviewer/issues/new?template=false-positive.yml) turns it into a test case.
+See [CONTRIBUTING.md](CONTRIBUTING.md), and the [test-set guide](docs/test-set-guide.md) for how the published numbers are produced. Found a false positive? The [issue form](https://github.com/saeedbashir/mobile-pr-reviewer/issues/new?template=false-positive.yml) turns it into a test case.
 
 ```bash
 npm ci
@@ -155,7 +155,7 @@ MPR_AUTH_MODE=subscription npm run eval:run -- --config B0 --set dev --rules SW-
 npm run eval:score -- results/runs/<run-id>
 ```
 
-`MPR_AUTH_MODE` is required and never guessed: `api-key` uses `ANTHROPIC_API_KEY` (the mode published numbers come from); `subscription` uses your own Claude login.
+`MPR_AUTH_MODE` is required and never guessed: `api-key` uses `ANTHROPIC_API_KEY`; `subscription` uses your own Claude login. Both call the same model, and every run records which mode it used.
 
 - [Project status](docs/project-status.md): what is built, the six review configurations, development numbers and maintainer notes.
 - [Writing a rule](docs/rule-writing-guide.md).

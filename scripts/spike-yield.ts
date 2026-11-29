@@ -36,6 +36,9 @@ if (!isConfigId(config)) throw new Error(`unknown config ${config}`);
 // leaving newer pull requests unseen for the report window.
 const before = arg("before");
 const concurrency = intArg("concurrency", 3);
+// --window heldout names the output for a window the rules never saw (default: tune).
+const windowName = arg("window", "tune")!;
+if (!/^[a-z0-9-]+$/.test(windowName)) throw new Error("--window: lower-case letters, digits and hyphens");
 // --rules picks the rules (default: version 1). Anything else, such as the development-only rules, tags the output file.
 const ruleArg = arg("rules");
 const chosenRules: RuleId[] = ruleArg ? ruleArg.split(",").filter(isRuleId) : VERSION_1_RULES;
@@ -210,5 +213,5 @@ const summary = {
     0,
   ),
 };
-await writeFile(join(dir, config === "B0" && !before ? `spike-yield-${at}.json` : `tune-${config}-${at}${before ? `-before-${before}` : ""}${rulesTag}.json`), JSON.stringify({ summary, pull_requests: rows }, null, 2) + "\n");
+await writeFile(join(dir, config === "B0" && !before ? `spike-yield-${at}.json` : `${windowName}-${config}-${at}${before ? `-before-${before}` : ""}${rulesTag}.json`), JSON.stringify({ summary, pull_requests: rows }, null, 2) + "\n");
 console.log(JSON.stringify(summary, null, 2));

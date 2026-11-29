@@ -22,7 +22,11 @@
     "hooks:install": "sh scripts/install-hooks.sh",
     "check:identifiers": "node scripts/check-identifiers.mjs",
     "check:history": "node scripts/check-identifiers.mjs --history",
-    "build:action": "node scripts/build-action.mjs"
+    "build:action": "node scripts/build-action.mjs",
+    "testset:checklist": "tsx scripts/testset.ts checklist",
+    "testset:new": "tsx scripts/testset.ts new",
+    "testset:check": "tsx scripts/testset.ts check",
+    "testset:hash": "tsx scripts/testset.ts hash"
   },
   "dependencies": {
     "@anthropic-ai/claude-code": "2.1.259",
