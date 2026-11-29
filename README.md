@@ -66,7 +66,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: saeedbashir/mobile-pr-reviewer@v0.1.1
+      - uses: saeedbashir/mobile-pr-reviewer@v0.1.2
         with:
           rules: SW-RETAIN-CYCLE,IAP-TXN-LIFECYCLE,RN-EFFECT-CLEANUP,RN-ASYNC-RACE
         env:
@@ -74,6 +74,7 @@ jobs:
 ```
 
 - **Cost:** about 0.16 USD per commit reviewed, measured over 119 real commits with Claude Sonnet 5.5 at API prices. A token cap per review (`max_run_tokens`) stops a large pull request from running up a bill.
+- **Using it day to day:** choosing rules, silencing a wrong finding, cost limits and troubleshooting are in the [usage guide](docs/usage.md).
 - **It never blocks a merge.** The check is always neutral; findings are comments, not failures.
 - **On each push** it reviews only what changed since its last review, does not repeat a comment it has already made, and says when an earlier finding is no longer detected.
 
@@ -143,6 +144,8 @@ Five more rules have criteria and development cases, and run in the evaluation h
 Then: the frozen test-set run and published numbers, and a cross-file pass for purchases unlocked without a verified receipt.
 
 ## For contributors and evaluators
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Found a false positive? The [issue form](https://github.com/saeedbashir/mobile-pr-reviewer/issues/new?template=false-positive.yml) turns it into a test case.
 
 ```bash
 npm ci

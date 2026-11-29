@@ -1,5 +1,8 @@
 name: mobile-pr-reviewer
-description: Reviews React Native and Swift pull requests for a short list of mobile bug classes, with published accuracy.
+description: AI review of Swift and React Native pull requests for mobile bugs that linters miss: leaks, races, purchases.
+branding:
+  icon: smartphone
+  color: blue
 inputs:
   auth_mode:
     description: '"api-key" (default; ANTHROPIC_API_KEY in env) or "subscription" (CLAUDE_CODE_OAUTH_TOKEN in env, personal use)'

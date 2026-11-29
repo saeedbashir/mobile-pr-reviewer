@@ -1,0 +1,34 @@
+name: False positive
+description: The reviewer flagged code that is correct.
+labels: [false-positive]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Rule
+      placeholder: SW-RETAIN-CYCLE
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Action version
+      placeholder: v0.1.1
+  - type: textarea
+    id: code
+    attributes:
+      label: The flagged code
+      description: A minimal excerpt is enough. Remove anything private.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: comment
+    attributes:
+      label: What the comment said
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is correct

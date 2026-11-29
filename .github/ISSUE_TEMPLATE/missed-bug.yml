@@ -1,0 +1,26 @@
+name: Missed bug
+description: A bug one of the rules covers was not reported.
+labels: [missed-bug]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Rule that should have reported it
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Action version
+  - type: textarea
+    id: code
+    attributes:
+      label: The code
+      description: A minimal excerpt, with the changed lines marked. Remove anything private.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What goes wrong at run time
