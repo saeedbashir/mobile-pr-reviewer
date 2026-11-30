@@ -11,9 +11,8 @@ export const RULES_TAG = "v2-rules-frozen";
 const PROTOCOL = "docs/bug-fix-test-protocol.md";
 /** Everything that decides the cases or the result. */
 const FROZEN_PATHS = [
-  "rules", "src", "eval/bugfix.ts", "eval/stats.ts", "eval/score.ts", "eval/configs.ts",
-  "eval/bugfix/cutoff.json", "scripts/bugfix.ts", "scripts/bugfix-git.ts", "scripts/bugfix-search.ts", "scripts/github.ts", "scripts/args.ts",
-  "action.yml", "dist", "package.json", "package-lock.json",
+  "rules", "src", "dist", ":(glob)eval/*.ts", ":(glob)scripts/bugfix*.ts", "scripts/github.ts", "scripts/args.ts",
+  "eval/bugfix/cutoff.json", "action.yml", "package.json", "package-lock.json",
 ];
 
 export interface Freeze {

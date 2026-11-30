@@ -2575,17 +2575,110 @@ var GitHub = class _GitHub {
   }
 };
 
+// src/rules.ts
+import { access, readFile } from "node:fs/promises";
+import { basename, extname, join as join2 } from "node:path";
+var RULES = {
+  "SW-RETAIN-CYCLE": { name: "Retain cycle through a strongly captured self", kinds: ["swift"], pass: "per-file" },
+  "IAP-TXN-LIFECYCLE": {
+    name: "Purchase transaction finished at the wrong time or never",
+    kinds: ["swift", "react-native"],
+    pass: "per-file"
+  },
+  "IAP-UNVERIFIED-UNLOCK": {
+    name: "Paid feature unlocked without a verified entitlement",
+    kinds: ["swift", "react-native"],
+    pass: "integration"
+  },
+  "RN-EFFECT-CLEANUP": {
+    name: "Listener, subscription or timer in an effect with no cleanup",
+    kinds: ["react-native"],
+    pass: "per-file"
+  },
+  "RN-ASYNC-RACE": {
+    name: "Stale async response can overwrite a newer one",
+    kinds: ["react-native"],
+    pass: "per-file"
+  },
+  "SW-MAIN-THREAD": { name: "UI state changed off the main thread, or blocking work on it", kinds: ["swift"], pass: "per-file" },
+  "SW-TASK-LIFETIME": { name: "Stored task loops forever while holding self", kinds: ["swift"], pass: "per-file" },
+  "SW-SWIFTUI-OWNERSHIP": { name: "SwiftUI view owns or creates its model the wrong way", kinds: ["swift"], pass: "per-file" },
+  "ERR-SWALLOWED": {
+    name: "Error silently dropped on a write, purchase or auth path",
+    kinds: ["swift", "react-native"],
+    pass: "per-file"
+  },
+  "RN-SECRET-STORAGE": { name: "Secret or token stored or shipped where it can be read", kinds: ["react-native"], pass: "per-file" }
+};
+var VERSION_1_RULES = ["SW-RETAIN-CYCLE", "IAP-TXN-LIFECYCLE", "RN-EFFECT-CLEANUP", "RN-ASYNC-RACE"];
+var SOURCE_EXT = {
+  ".swift": "swift",
+  ".ts": "react-native",
+  ".tsx": "react-native",
+  ".js": "react-native",
+  ".jsx": "react-native"
+};
+function languageOf(path) {
+  const kind = SOURCE_EXT[extname(path).toLowerCase()];
+  return kind === "swift" ? "swift" : kind === "react-native" ? "tsx" : null;
+}
+function skipReason(path, sizeBytes, maxBytes = 1e5) {
+  const lower = path.toLowerCase();
+  const name = basename(lower);
+  if (!SOURCE_EXT[extname(lower)]) return "not a Swift or React Native source file";
+  if (/(^|\/)(node_modules|pods|carthage|vendor|third_party|\.build|build|dist|generated)\//.test(lower))
+    return "vendored or generated";
+  if (/\.(generated|g)\.(swift|ts|tsx|js)$/.test(name) || name.endsWith(".d.ts")) return "generated";
+  if (/(^|\/)(__tests__|__mocks__|tests?|uitests|e2e)\//.test(lower) || /(^|\/)[^/]*(Tests|Test|[-_.]tests?)\//.test(path))
+    return "test code";
+  if (/\.(test|spec|stories|story|mock)\.(ts|tsx|js|jsx)$/.test(name) || /(Tests?|Mocks?)\.swift$/.test(basename(path)) || /^(tests?|mocks?)\.swift$/.test(name))
+    return "test, story or mock";
+  if (name.endsWith(".web.tsx") || name.endsWith(".web.ts")) return "web-only file";
+  if (sizeBytes > maxBytes) return "over the size limit";
+  return null;
+}
+function rulesFor(path) {
+  const kind = SOURCE_EXT[extname(path).toLowerCase()];
+  if (!kind) return [];
+  return Object.keys(RULES).filter((id) => RULES[id].kinds.includes(kind));
+}
+function ruleFilePath(rulesDir, id) {
+  return join2(rulesDir, `${id.toLowerCase()}.md`);
+}
+function stripProvenance(markdown) {
+  const at = markdown.search(/^## Provenance\b/m);
+  return (at === -1 ? markdown : markdown.slice(0, at)).trimEnd();
+}
+var MissingRuleFileError = class extends Error {
+  constructor(rule, path) {
+    super(
+      `Rule file ${path} does not exist. It is written after this rule's test set is frozen (plan section 3); until then only configuration B0 can run.`
+    );
+    this.rule = rule;
+  }
+  rule;
+};
+async function loadRuleText(rulesDir, id) {
+  const path = ruleFilePath(rulesDir, id);
+  try {
+    await access(path);
+  } catch {
+    throw new MissingRuleFileError(id, path);
+  }
+  return stripProvenance(await readFile(path, "utf8"));
+}
+
 // src/parse.ts
 var import_web_tree_sitter = __toESM(require_tree_sitter(), 1);
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join as join2 } from "node:path";
+import { dirname, join as join3 } from "node:path";
 import { fileURLToPath } from "node:url";
 function wasmPath(file2) {
-  const bundled = join2(dirname(fileURLToPath(import.meta.url)), "wasm", file2);
+  const bundled = join3(dirname(fileURLToPath(import.meta.url)), "wasm", file2);
   if (existsSync(bundled)) return bundled;
   const require2 = createRequire(import.meta.url);
-  return file2 === "tree-sitter.wasm" ? join2(dirname(require2.resolve("web-tree-sitter/package.json")), file2) : join2(dirname(require2.resolve("tree-sitter-wasms/package.json")), "out", file2);
+  return file2 === "tree-sitter.wasm" ? join3(dirname(require2.resolve("web-tree-sitter/package.json")), file2) : join3(dirname(require2.resolve("tree-sitter-wasms/package.json")), "out", file2);
 }
 var CONSTRUCTS = {
   swift: /* @__PURE__ */ new Set([
@@ -2712,97 +2805,36 @@ function countLines(source) {
 }
 var sameConstruct = (a, b) => a.kind === b.kind && a.startLine === b.startLine && a.endLine === b.endLine;
 
-// src/rules.ts
-import { access, readFile } from "node:fs/promises";
-import { basename, extname, join as join3 } from "node:path";
-var RULES = {
-  "SW-RETAIN-CYCLE": { name: "Retain cycle through a strongly captured self", kinds: ["swift"], pass: "per-file" },
-  "IAP-TXN-LIFECYCLE": {
-    name: "Purchase transaction finished at the wrong time or never",
-    kinds: ["swift", "react-native"],
-    pass: "per-file"
-  },
-  "IAP-UNVERIFIED-UNLOCK": {
-    name: "Paid feature unlocked without a verified entitlement",
-    kinds: ["swift", "react-native"],
-    pass: "integration"
-  },
-  "RN-EFFECT-CLEANUP": {
-    name: "Listener, subscription or timer in an effect with no cleanup",
-    kinds: ["react-native"],
-    pass: "per-file"
-  },
-  "RN-ASYNC-RACE": {
-    name: "Stale async response can overwrite a newer one",
-    kinds: ["react-native"],
-    pass: "per-file"
-  },
-  "SW-MAIN-THREAD": { name: "UI state changed off the main thread, or blocking work on it", kinds: ["swift"], pass: "per-file" },
-  "SW-TASK-LIFETIME": { name: "Stored task loops forever while holding self", kinds: ["swift"], pass: "per-file" },
-  "SW-SWIFTUI-OWNERSHIP": { name: "SwiftUI view owns or creates its model the wrong way", kinds: ["swift"], pass: "per-file" },
-  "ERR-SWALLOWED": {
-    name: "Error silently dropped on a write, purchase or auth path",
-    kinds: ["swift", "react-native"],
-    pass: "per-file"
-  },
-  "RN-SECRET-STORAGE": { name: "Secret or token stored or shipped where it can be read", kinds: ["react-native"], pass: "per-file" }
-};
-var VERSION_1_RULES = ["SW-RETAIN-CYCLE", "IAP-TXN-LIFECYCLE", "RN-EFFECT-CLEANUP", "RN-ASYNC-RACE"];
-var SOURCE_EXT = {
-  ".swift": "swift",
-  ".ts": "react-native",
-  ".tsx": "react-native",
-  ".js": "react-native",
-  ".jsx": "react-native"
-};
-function languageOf(path) {
-  const kind = SOURCE_EXT[extname(path).toLowerCase()];
-  return kind === "swift" ? "swift" : kind === "react-native" ? "tsx" : null;
-}
-function skipReason(path, sizeBytes, maxBytes = 1e5) {
-  const lower = path.toLowerCase();
-  const name = basename(lower);
-  if (!SOURCE_EXT[extname(lower)]) return "not a Swift or React Native source file";
-  if (/(^|\/)(node_modules|pods|carthage|vendor|third_party|\.build|build|dist|generated)\//.test(lower))
-    return "vendored or generated";
-  if (/\.(generated|g)\.(swift|ts|tsx|js)$/.test(name) || name.endsWith(".d.ts")) return "generated";
-  if (/(^|\/)(__tests__|__mocks__|tests?|uitests|e2e)\//.test(lower) || /(^|\/)[^/]*(Tests|Test|[-_.]tests?)\//.test(path))
-    return "test code";
-  if (/\.(test|spec|stories|story|mock)\.(ts|tsx|js|jsx)$/.test(name) || /(Tests?|Mocks?)\.swift$/.test(basename(path)) || /^(tests?|mocks?)\.swift$/.test(name))
-    return "test, story or mock";
-  if (name.endsWith(".web.tsx") || name.endsWith(".web.ts")) return "web-only file";
-  if (sizeBytes > maxBytes) return "over the size limit";
-  return null;
-}
-function rulesFor(path) {
-  const kind = SOURCE_EXT[extname(path).toLowerCase()];
-  if (!kind) return [];
-  return Object.keys(RULES).filter((id) => RULES[id].kinds.includes(kind));
-}
-function ruleFilePath(rulesDir, id) {
-  return join3(rulesDir, `${id.toLowerCase()}.md`);
-}
-function stripProvenance(markdown) {
-  const at = markdown.search(/^## Provenance\b/m);
-  return (at === -1 ? markdown : markdown.slice(0, at)).trimEnd();
-}
-var MissingRuleFileError = class extends Error {
-  constructor(rule, path) {
-    super(
-      `Rule file ${path} does not exist. It is written after this rule's test set is frozen (plan section 3); until then only configuration B0 can run.`
-    );
-    this.rule = rule;
+// src/select.ts
+var PURCHASE_HINT = /finishTransaction|Transaction\.(updates|unfinished|currentEntitlements)|SKPaymentQueue|react-native-iap|expo-iap|purchaseUpdatedListener/;
+async function selectFiles(prFiles, o) {
+  const out2 = { files: [], skipped: [], overCap: [] };
+  const candidates = [];
+  for (const f of prFiles) {
+    if (!languageOf(f.path) || !rulesFor(f.path).some((r2) => o.rules.includes(r2))) continue;
+    if (o.include && !o.include(f.path)) continue;
+    const head = o.head(f.path);
+    if (head === null) continue;
+    const reason = skipReason(f.path, Buffer.byteLength(head));
+    if (reason) {
+      out2.skipped.push({ path: f.path, reason });
+      continue;
+    }
+    candidates.push({ ...f, head });
   }
-  rule;
-};
-async function loadRuleText(rulesDir, id) {
-  const path = ruleFilePath(rulesDir, id);
-  try {
-    await access(path);
-  } catch {
-    throw new MissingRuleFileError(id, path);
+  candidates.sort((a, b) => Number(PURCHASE_HINT.test(b.head)) - Number(PURCHASE_HINT.test(a.head)));
+  for (const f of candidates) {
+    if (out2.files.length >= o.maxFiles) {
+      out2.overCap.push(f.path);
+      continue;
+    }
+    const base = f.status.startsWith("A") ? null : o.base(f.oldPath);
+    const change = fileChange(base, f.head);
+    if (!isChanged(change)) continue;
+    const language = languageOf(f.path);
+    out2.files.push({ path: f.path, base, head: f.head, change, language, parsed: await ParsedFile.parse(f.head, language) });
   }
-  return stripProvenance(await readFile(path, "utf8"));
+  return out2;
 }
 
 // eval/configs.ts
@@ -22967,7 +22999,6 @@ function section(title, items, max = 50) {
 ${title}:
 ${shown.join("\n")}`;
 }
-var PURCHASE_HINT = /finishTransaction|Transaction\.(updates|unfinished|currentEntitlements)|SKPaymentQueue|react-native-iap|expo-iap|purchaseUpdatedListener/;
 function input2(env, name, fallback) {
   const v = env[`INPUT_${name.toUpperCase()}`];
   return v === void 0 ? fallback : v;
@@ -23104,35 +23135,19 @@ async function runAction(deps) {
         if (paths.length > 1 && paths.some((p) => sinceLast.has(p) || carried.has(p))) paths.forEach((p) => companions.add(p));
       }
     }
-    const notReviewed = [];
-    const pending = /* @__PURE__ */ new Set();
-    const candidates = [];
-    for (const f of prFiles) {
-      if (!languageOf(f.path) || !rulesFor(f.path).some((r2) => rules.includes(r2))) continue;
-      if (sinceLast && !sinceLast.has(f.path) && !carried.has(f.path) && !companions.has(f.path)) continue;
-      const head = show(headSha, f.path);
-      if (head === null) continue;
-      const why = skipReason(f.path, Buffer.byteLength(head));
-      if (why) {
-        notReviewed.push(`${f.path} (${why})`);
-        continue;
-      }
-      candidates.push({ ...f, head });
-    }
-    candidates.sort((a, b) => Number(PURCHASE_HINT.test(b.head)) - Number(PURCHASE_HINT.test(a.head)));
-    const files = [];
-    for (const f of candidates) {
-      if (files.length >= maxFiles) {
-        notReviewed.push(`${f.path} (over the ${maxFiles}-file cap; reviewed on a later push)`);
-        pending.add(f.path);
-        continue;
-      }
-      const baseText = f.status.startsWith("A") ? null : show(base, f.oldPath);
-      const change = fileChange(baseText, f.head);
-      if (!isChanged(change)) continue;
-      const language = languageOf(f.path);
-      files.push({ path: f.path, base: baseText, head: f.head, change, language, parsed: await ParsedFile.parse(f.head, language) });
-    }
+    const selection = await selectFiles(prFiles, {
+      rules,
+      maxFiles,
+      head: (path) => show(headSha, path),
+      base: (path) => show(base, path),
+      include: (path) => !sinceLast || sinceLast.has(path) || carried.has(path) || companions.has(path)
+    });
+    const files = selection.files;
+    const notReviewed = [
+      ...selection.skipped.map((f) => `${f.path} (${f.reason})`),
+      ...selection.overCap.map((path) => `${path} (over the ${maxFiles}-file cap; reviewed on a later push)`)
+    ];
+    const pending = new Set(selection.overCap);
     if (files.length === 0 && sinceLast) {
       const summary2 = "mobile-pr-reviewer: no source changes since the last review. The earlier summary still applies.";
       const stillStanding = ourInline.some((c) => fpOf(c.body) && !knownGone.has(fpOf(c.body)));

@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseAuthMode, type AuthMode, type ModelUsage, type Runner } from "./claude.js";
 import { addUsage, costFromUsage } from "./cost.js";
-import { fileChange, isChanged, parseNameStatusZ } from "./diff.js";
+import { parseNameStatusZ } from "./diff.js";
 import {
   atLeast,
   commentBody,
@@ -26,9 +26,9 @@ import {
   type Fetch,
   type PostFile,
 } from "./github.js";
-import { ParsedFile } from "./parse.js";
-import { languageOf, RULES, rulesFor, skipReason, VERSION_1_RULES } from "./rules.js";
+import { RULES, VERSION_1_RULES } from "./rules.js";
 import type { ModelFinding, RuleId } from "./schema.js";
+import { selectFiles } from "./select.js";
 import type { Case, CaseFile } from "../eval/cases.js";
 import { isConfigId, runConfig, type ConfigId } from "../eval/configs.js";
 
@@ -49,7 +49,6 @@ export interface ActionResult {
   summary: string;
 }
 
-/** Files whose purchase code makes them the first to review when a pull request is over the cap. */
 /** A summary section, capped so a huge pull request cannot exceed GitHub's comment size. */
 function section(title: string, items: string[], max = 50): string {
   if (!items.length) return "";
@@ -57,8 +56,6 @@ function section(title: string, items: string[], max = 50): string {
   if (items.length > max) shown.push(`- …and ${items.length - max} more`);
   return `\n${title}:\n${shown.join("\n")}`;
 }
-
-const PURCHASE_HINT = /finishTransaction|Transaction\.(updates|unfinished|currentEntitlements)|SKPaymentQueue|react-native-iap|expo-iap|purchaseUpdatedListener/;
 
 function input(env: ActionDeps["env"], name: string, fallback: string): string {
   const v = env[`INPUT_${name.toUpperCase()}`];
@@ -236,35 +233,19 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
       }
     }
 
-    const notReviewed: string[] = [];
-    const pending = new Set<string>();
-    const candidates: { path: string; oldPath: string; status: string; head: string }[] = [];
-    for (const f of prFiles) {
-      if (!languageOf(f.path) || !rulesFor(f.path).some((r) => rules.includes(r))) continue;
-      if (sinceLast && !sinceLast.has(f.path) && !carried.has(f.path) && !companions.has(f.path)) continue;
-      const head = show(headSha, f.path);
-      if (head === null) continue;
-      const why = skipReason(f.path, Buffer.byteLength(head));
-      if (why) {
-        notReviewed.push(`${f.path} (${why})`);
-        continue;
-      }
-      candidates.push({ ...f, head });
-    }
-    candidates.sort((a, b) => Number(PURCHASE_HINT.test(b.head)) - Number(PURCHASE_HINT.test(a.head)));
-    const files: CaseFile[] = [];
-    for (const f of candidates) {
-      if (files.length >= maxFiles) {
-        notReviewed.push(`${f.path} (over the ${maxFiles}-file cap; reviewed on a later push)`);
-        pending.add(f.path);
-        continue;
-      }
-      const baseText = f.status.startsWith("A") ? null : show(base, f.oldPath);
-      const change = fileChange(baseText, f.head);
-      if (!isChanged(change)) continue;
-      const language = languageOf(f.path)!;
-      files.push({ path: f.path, base: baseText, head: f.head, change, language, parsed: await ParsedFile.parse(f.head, language) });
-    }
+    const selection = await selectFiles(prFiles, {
+      rules,
+      maxFiles,
+      head: (path) => show(headSha, path),
+      base: (path) => show(base, path),
+      include: (path) => !sinceLast || sinceLast.has(path) || carried.has(path) || companions.has(path),
+    });
+    const files: CaseFile[] = selection.files;
+    const notReviewed = [
+      ...selection.skipped.map((f) => `${f.path} (${f.reason})`),
+      ...selection.overCap.map((path) => `${path} (over the ${maxFiles}-file cap; reviewed on a later push)`),
+    ];
+    const pending = new Set<string>(selection.overCap);
 
     if (files.length === 0 && sinceLast) {
       // Nothing new to review. Keep the earlier summary as it is; the check is
