@@ -3,7 +3,7 @@
 ## Unreleased
 
 - [Held-out results](eval/realworld/heldout-1.md) from 296 public pull requests: none of the shipped rules' 8 findings was confirmed true (1 plausible, 7 false). Labelled by an AI reviewer, then corrected and reviewed by the owner. No rule changes.
-- **Test plan changed** ([ADR 11](docs/adr/0011-bug-fix-test-set.md)): version 1 will not get a test-set run. Version 2 will be tested on real bug fixes from public projects, and on new pull requests.
+- **Test plan changed** ([ADR 11](docs/adr/0011-bug-fix-test-set.md)): version 1 will not get a test-set run. Version 2 will be tested on real bug fixes from public projects, and on new pull requests, under a [protocol](docs/bug-fix-test-protocol.md) fixed before any version 2 work.
 
 ## v0.1.2, 29 November 2026
 

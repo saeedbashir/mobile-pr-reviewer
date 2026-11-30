@@ -148,7 +148,7 @@ Before that, version 2 of the shipped rules, then its [bug-fix test](docs/adr/00
 
 ## For contributors and evaluators
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), and [ADR 11](docs/adr/0011-bug-fix-test-set.md) for how the published numbers will be produced. Found a false positive? The [issue form](https://github.com/saeedbashir/mobile-pr-reviewer/issues/new?template=false-positive.yml) turns it into a test case.
+See [CONTRIBUTING.md](CONTRIBUTING.md), and the [bug-fix test protocol](docs/bug-fix-test-protocol.md) for how the published numbers will be produced. Found a false positive? The [issue form](https://github.com/saeedbashir/mobile-pr-reviewer/issues/new?template=false-positive.yml) turns it into a test case.
 
 ```bash
 npm ci

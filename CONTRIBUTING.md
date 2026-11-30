@@ -18,6 +18,6 @@ Running the evaluation needs a Claude credential; see [Reproduce](README.md#for-
 
 ## Ground rules
 
-- Test cases come from real bug fixes in public projects and are frozen before they are run ([ADR 11](docs/adr/0011-bug-fix-test-set.md)). Do not write them with AI, and do not tune a rule on its test results and then reuse that test.
+- Test cases come from real bug fixes in public projects and are frozen before they are run ([protocol](docs/bug-fix-test-protocol.md)). Do not write them with AI, and do not tune a rule on its test results and then reuse that test.
 - Never commit code from a private repository, even as a case.
 - Commit messages say what changed and why.

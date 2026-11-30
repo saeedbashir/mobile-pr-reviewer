@@ -339,4 +339,4 @@ Tests: 147, all passing without a key.
 ## 30 November 2026: new test plan
 
 - **Version 1 will not get a test-set run**, and real bug fixes replace hand-written cases for version 2 ([ADR 11](adr/0011-bug-fix-test-set.md)). The owner approved this after seeing the poor held-out results, and the record says so. The entry above, which says the rules stay frozen until that run, describes the earlier plan.
-- **No rules changed and no bug fixes were collected.** The selection rules come first, and need the owner's approval.
+- **The owner approved the [protocol](bug-fix-test-protocol.md)** before any rule changes or searches for bug fixes. It is frozen by the signed tag `v2-protocol-frozen`. Anthropic's model page listed June 2026 as the training cutoff for `claude-sonnet-5-5` on this date. Only the month is given, so the fix window would start on 1 July 2026. The cutoff is checked and recorded again at `v2-rules-frozen`.

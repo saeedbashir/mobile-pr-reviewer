@@ -12,7 +12,7 @@ Detail moved out of the README. Last updated 30 November 2026.
 | GitHub Action: posting, deduplication, grouping of repeated findings, re-review on push, findings no longer detected, neutral checks | Bundled in `dist/`; only the pinned Claude Code CLI is installed at run time. Tested against a fake GitHub and a temporary git repository, and run on the [demo repository](https://github.com/saeedbashir/mobile-pr-reviewer-demo) |
 | Linter baseline | SwiftLint and ESLint caught 2 of 40 positives in the development cases, both incidentally ([results](../results/dev/linter-baseline.md)) |
 | Development cases | 201, AI-assisted, for nine rules |
-| Test cases | Not collected. Real bug fixes from public projects replace hand-written cases, starting with version 2 ([ADR 11](adr/0011-bug-fix-test-set.md)). Version 1 will not get a test-set run |
+| Test cases | Not collected. Real bug fixes from public projects replace hand-written cases, starting with version 2 ([ADR 11](adr/0011-bug-fix-test-set.md), [protocol](bug-fix-test-protocol.md)). Version 1 will not get a test-set run |
 | Rule provenance | Each rule file states why the bug matters, the official sources it rests on (quotes checked against the page) and its known gaps |
 | Independent reviews | Seven rounds by separate agents; every confirmed finding fixed |
 | Cross-file pass | Not built. IAP-UNVERIFIED-UNLOCK waits for it ([ADR 9](adr/0009-cross-file-rule-deferred.md)) |
