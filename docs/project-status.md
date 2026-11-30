@@ -11,7 +11,7 @@ Detail moved out of the README. Last updated 30 November 2026.
 | Evaluation harness, scorer, decision rule | Built and tested |
 | GitHub Action: posting, deduplication, grouping of repeated findings, re-review on push, findings no longer detected, neutral checks | Bundled in `dist/`; only the pinned Claude Code CLI is installed at run time. Tested against a fake GitHub and a temporary git repository, and run on the [demo repository](https://github.com/saeedbashir/mobile-pr-reviewer-demo) |
 | Linter baseline | SwiftLint and ESLint caught 2 of 40 positives in the development cases, both incidentally ([results](../results/dev/linter-baseline.md)) |
-| Development cases | 201, AI-assisted, for nine rules |
+| Development cases | 208, AI-assisted, for nine rules |
 | Test cases | Not collected. Real bug fixes from public projects replace hand-written cases, starting with version 2 ([ADR 11](adr/0011-bug-fix-test-set.md), [protocol](bug-fix-test-protocol.md)). Version 1 will not get a test-set run |
 | Rule provenance | Each rule file states why the bug matters, the official sources it rests on (quotes checked against the page) and its known gaps |
 | Independent reviews | Seven rounds by separate agents; every confirmed finding fixed |
@@ -30,7 +30,7 @@ Detail moved out of the README. Last updated 30 November 2026.
 
 ## Development numbers (not results)
 
-AI-assisted development cases that the rules were tuned on; all nine rules in one prompt, 200 cases, each run 3 times. Recall, then the look-alike false-positive rate. Every run, including superseded ones, is in [results/dev](../results/dev/README.md).
+These are for the version 1 rules, before the version 2 cases were added. AI-assisted development cases that the rules were tuned on; all nine rules in one prompt, 200 cases, each run 3 times. Recall, then the look-alike false-positive rate. Every run, including superseded ones, is in [results/dev](../results/dev/README.md).
 
 | Rule | B1 | C3 |
 |---|---|---|
@@ -56,7 +56,7 @@ AI-assisted development cases that the rules were tuned on; all nine rules in on
 | RN-ASYNC-RACE (shipped) | 0 | 1 | 1 |
 | ERR-SWALLOWED (not shipped) | 3 | 0 | 4 |
 
-An AI reviewer labelled the findings, then the owner corrected and reviewed the labels after seeing the results. They are not independent human labels. The main fix for version 2 is to exclude objects that live as long as the app from SW-RETAIN-CYCLE. Version 2 work starts once the new test protocol is frozen, and this window then becomes tuning data ([ADR 11](adr/0011-bug-fix-test-set.md)).
+An AI reviewer labelled the findings, then the owner corrected and reviewed the labels after seeing the results. They are not independent human labels. The main fix for version 2 is to exclude objects that live as long as the app from SW-RETAIN-CYCLE. Version 2 work has started, with that change made and not yet released, so this window is now tuning data ([ADR 11](adr/0011-bug-fix-test-set.md)).
 
 ## Real code, tuning windows
 

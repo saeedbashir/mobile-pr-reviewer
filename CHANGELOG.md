@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- [Held-out results](eval/realworld/heldout-1.md) from 296 public pull requests: none of the shipped rules' 8 findings was confirmed true (1 plausible, 7 false). Labelled by an AI reviewer, then corrected and reviewed by the owner. No rule changes.
+- [Held-out results](eval/realworld/heldout-1.md) from 296 public pull requests: none of the shipped rules' 8 findings was confirmed true (1 plausible, 7 false). Labelled by an AI reviewer, then corrected and reviewed by the owner. These results are for the version 1 rules.
+- **SW-RETAIN-CYCLE (version 2, in development):** no longer reports an object that the code shows lives as long as the app, unless it adds a timer, observer or subscription again without removing the earlier one. Tested on development cases and the pull requests that prompted it, not yet on new code.
 - **Test plan changed** ([ADR 11](docs/adr/0011-bug-fix-test-set.md)): version 1 will not get a test-set run. Version 2 will be tested on real bug fixes from public projects, and on new pull requests, under a [protocol](docs/bug-fix-test-protocol.md) fixed before any version 2 work.
 
 ## v0.1.2, 29 November 2026

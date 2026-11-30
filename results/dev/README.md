@@ -51,6 +51,21 @@ These runs use the rule text after the sixth review (8765453). On 19 November tw
 
 | File | Rules | Configuration | Status |
 |---|---|---|---|
-| dev-retain-B1-demo-fix | SW-RETAIN-CYCLE | B1 | Current for this rule. 33 cases × 1 (15 positives, 13 look-alikes, the clean diffs), including the new r4-observer-weak-timer: 100% recall, no false positives. 0.44 USD |
+| dev-retain-B1-demo-fix | SW-RETAIN-CYCLE | B1 | Superseded on 30 November 2026 (see below). Current for the version 1 rule text. 33 cases × 1 (15 positives, 13 look-alikes, the clean diffs), including the new r4-observer-weak-timer: 100% recall, no false positives. 0.44 USD |
 
 On the demo pull request, v0.1.0 flagged a `[weak self]` timer invalidated in `deinit`, as a consequence of an observer cycle in the same class. Clause 5 now says a block timer counts only when its block uses `self` strongly, and a new "Do not report" item stops one cycle being reported again on other lines. The case reproduces the demo file. One repeat only, so it shows the change did not cost recall; it is not a stability measurement.
+
+## 30 November 2026: version 2, SW-RETAIN-CYCLE and objects that live as long as the app
+
+Seven new development cases: three look-alikes, and four bugs the exemption must not hide. Both runs use the same 40 cases, B1, three repeats, and the scorer recorded in each file.
+
+| Rule text | Recall | Look-alike false positives | File |
+|---|---|---|---|
+| Version 1 (`v1-rules-frozen`) | 19 of 19 | 3 of 16 (the three new ones) | [before](dev-retain-B1-v2-before.md) |
+| Version 2, with the exemption | 19 of 19 | 0 of 16 | [after](dev-retain-B1-v2-lifetime.md) |
+
+Every case gave the same result in all three repeats. Both files record commit `6beb8ef`. The new cases were not committed yet in either run, and neither was the rule change in the second, so that commit alone does not reproduce them. The case-set hash in each file identifies the cases.
+
+**Check on real code.** The two held-out pull requests behind the five app-lifetime false positives (Kickstarter #2992 and Firefox #36837) were each reviewed three times with the version 1 rules and three times with the version 2 rules, using B1 and the four shipped rules. Version 1 reported all five in every run. Version 2 reported nothing in any run.
+
+**These are tuning results.** The cases were written for this change, and the pull requests prompted it, so neither shows how well version 2 will do on new code. The other findings from the held-out window were not rerun.

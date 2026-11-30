@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-RETAIN-CYCLE",
+  "composite": false,
+  "covers": "1, scene delegate (not look-alike 15: scenes are disconnected while the app runs)",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-RETAIN-CYCLE",
+      "file": "App/SceneDelegate.swift",
+      "anchor_line": 11,
+      "line_start": 11,
+      "line_end": 13
+    }
+  ],
+  "lookalikes": []
+}

@@ -43,6 +43,7 @@ The line that creates the strong capture:
 12. A one-shot block observer that removes itself in its block, with `[weak self]` (`var token; token = addObserver(...) { [weak self] _ in ...; removeObserver(token) }`).
 13. A selector-based `addObserver(self, selector:...)`. Since iOS 9 the center does not retain the observer. **(draft, unconfirmed: no case yet)**
 14. A `[weak self]` timer invalidated in `deinit`, next to a different strong capture that stops `deinit` from running. Report only the strong capture. **(draft, from the demo pull request, 28 November 2026)**
+15. An object that the code shows lives as long as the app: the app delegate, the instance held in a `static let` or global constant (with no other instance created), or a middleware or reducer of the app's single store. It does not cover a scene delegate, an object judged only by its name, or an observer, timer or subscription added by code that can run again without removing the earlier one. **(draft, version 2, from the held-out findings on Kickstarter and Firefox, 30 November 2026; the cases are new code)**
 
 ## Coverage matrix
 
@@ -65,6 +66,8 @@ Development rows are written (AI-assisted, as the plan allows for the developmen
 | L12 | look-alike 12, one-shot observer that removes itself in its block | lookalike | dev | no | 1 |
 | L13 | look-alike 13, selector-based addObserver (unconfirmed) | lookalike | dev | no | 0 |
 | L14 | look-alike 14, [weak self] timer next to an observer cycle | positive with look-alike | dev | no | 1 |
+| L15 | look-alike 15, app delegate observer, shared instance, store middleware | lookalike | dev | no | 3 |
+| R15 | limits of look-alike 15: repeated registration, scene delegate, per-screen manager, unknown lifetime | positive | dev | no | 4 |
 | T* | every clause and look-alike, at least 3 each | both | test | a third of positives | owner |
 
 ## Timing

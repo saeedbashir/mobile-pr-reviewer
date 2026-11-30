@@ -364,3 +364,11 @@ Tests: 147, all passing without a key.
 - **Labelling:** labels come from a person, in their own terminal. The tool holds no AI labels, and neither labeller is shown the other's. A correction is a separate line, so the original label stays, and both scores are published. Scoring refuses until the labels are complete and committed.
 - **Two details the protocol leaves open:** "findings per 100 pull requests" is given for all findings and for distinct ones. Distinct means the same repository, rule, file and quoted code, ignoring spacing, as in the first held-out window.
 - **Not run from start to finish:** every command needs `v2-rules-frozen`, which does not exist yet. The tests use made-up data.
+
+## 30 November 2026: version 2 starts, with the retain-cycle rule
+
+- **Change:** SW-RETAIN-CYCLE no longer reports an object that the code shows lives as long as the app. That means the app delegate, the instance held in a static or global constant (with no other instance created), or a middleware or reducer of the app's single store. A name, an explicit `[self]` or a scene delegate is not enough. A timer, observer or subscription that is added again without removing the earlier one is still reported.
+- **Cases came first.** Seven development cases were written before the rule changed, and the version 1 rule was run on them. It caught all 19 bugs but flagged all three new look-alikes. With the change, it still catches all 19, including the four bugs the exemption must not hide, and flags none of the 16 look-alikes ([results](../results/dev/README.md)).
+- **On the two pull requests that prompted it,** version 1 reported all five false positives in each of three runs, and version 2 reported none. This is tuning data, not evidence about new code.
+- **Known gaps:** the rule still reports an object when the only sign that it lives as long as the app is in a file outside the change. A type that provides a `Middleware<AppState>` is assumed to belong to the app's single store, which could hide a real leak if an app creates one for each screen.
+- **Nothing is released.** v0.1.2 still has the version 1 rules.
