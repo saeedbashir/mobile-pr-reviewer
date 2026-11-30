@@ -4,8 +4,6 @@ A request started for one value of props or state can resolve after a request fo
 
 ## Report when
 
-A request is any asynchronous call whose result can arrive late: a network call, or a local read that waits, such as `AsyncStorage`, an asynchronous database query or a file read.
-
 1. An effect starts a request whose input comes from props or state in its dependency list, and sets state when the request resolves, with nothing that ignores or cancels a stale response.
 2. A type-ahead handler, one fired on every text change, starts a request with the text and sets state when it resolves, with no such safeguard.
 3. Broken fix:

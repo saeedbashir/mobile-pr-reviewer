@@ -6,7 +6,7 @@ An object keeps something that strongly captures the object itself, so neither i
 
 `self` is a class instance, and something that outlives the current call captures `self` strongly. That something is kept either by `self` (directly or through objects it owns), or by a system registry that `self` cannot release from `deinit`: the run loop for a timer or display link, or NotificationCenter for a block observer.
 
-1. A closure stored in a property of `self`, or of an object `self` owns, that uses `self` (explicitly or implicitly) with no `[weak self]` or `[unowned self]` capture. The code that stores the closure may be in another changed file. In that case, the changed files must show both that the closure is stored and kept, and that `self` keeps the object that stores it, directly or through objects it owns, such as a cell in its table or collection view.
+1. A closure stored in a property of `self`, or of an object `self` owns, that uses `self` (explicitly or implicitly) with no `[weak self]` or `[unowned self]` capture. Assigning a closure to a property of such an object, as in `player.onFinish = { ... }`, shows that it is stored, even if that object's type is in a file you cannot see. When the closure is passed to a method instead, the code that stores it may be in another changed file. In that case, the changed files must show both that the closure is stored and kept, and that `self` keeps the object that stores it, directly or through objects it owns, such as a cell in its table or collection view.
 2. A Combine `sink` whose subscription `self` keeps (in its cancellables or a property) and whose closure uses `self` strongly.
 3. A method reference passed where a stored closure is expected, such as `.sink(receiveValue: self.handle)`. It captures `self` strongly with no closure in sight.
 4. A block-based `NotificationCenter` observer whose closure uses `self` strongly. NotificationCenter holds the block until the observer is removed, so it leaks whether or not the token is kept, and a removal in `deinit` never runs.
@@ -20,6 +20,7 @@ Anchor a finding on the line where the stored closure, sink, observer block or t
 ## Do not report
 
 - Non-escaping closures: `map`, `filter`, `forEach`, `sorted`, `UIView.animate`, `withAnimation`.
+- The content closure of `UIHostingConfiguration { ... }`. Apple declares it non-escaping: it builds the view once and is not kept, so using `self` directly in it, such as `progress: self.progress`, is not a capture. This covers only that closure. The view keeps any closure or `Binding` created inside it, so report one that uses `self` strongly as usual, on the line where that closure or binding starts.
 - One-shot closures that are released after they run: a single `DispatchQueue.main.async`, a `URLSession` data-task completion.
 - `self` that is a struct or enum, including every SwiftUI `View`.
 - Closures that capture `[weak self]` or `[unowned self]` in the outermost escaping closure, including ones that rebind with `guard let self`. A `[weak self]` that appears only on a nested closure does not count (clause 7).

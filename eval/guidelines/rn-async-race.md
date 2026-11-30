@@ -40,4 +40,6 @@ The line that starts the request (the call whose result is later set into state)
 | L3b | look-alike 3, `useFocusEffect` with `isActive` flag (l11) | lookalike | dev | no | 1 |
 | L6 | look-alike 6, immediate local read (l12) | lookalike | dev | no | 1 |
 | R6 | limits of look-alike 6: AsyncStorage, asynchronous SQLite, named as cached, network fallback (r14 to r17) | positive | dev | no | 4 |
+| L6b | look-alike 6, immediate local read after a request-id check (l13) | lookalike | dev | no | 1 |
+| R6b | a request-id check, then an unguarded second request or AsyncStorage read (r18, r19) | positive | dev | no | 2 |
 | T* | every clause and look-alike, at least 3 each | both | test | a third of positives | owner |

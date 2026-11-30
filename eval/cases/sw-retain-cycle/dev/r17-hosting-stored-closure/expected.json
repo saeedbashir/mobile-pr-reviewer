@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "SW-RETAIN-CYCLE",
+  "composite": false,
+  "covers": "1, strong closure stored in a view inside UIHostingConfiguration (not look-alike 17)",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "SW-RETAIN-CYCLE",
+      "file": "App/Coupons/CouponCell.swift",
+      "anchor_line": 11,
+      "line_start": 11,
+      "line_end": 11
+    }
+  ],
+  "lookalikes": []
+}

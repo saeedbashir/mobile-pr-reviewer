@@ -18,7 +18,7 @@ The line that creates the strong capture:
 
 `self` is a class instance, captured strongly by something that outlives the call and that `self` keeps:
 
-1. A closure stored in a property of `self` (or of an object `self` owns) that uses `self` with no `[weak self]` or `[unowned self]`.
+1. A closure stored in a property of `self` (or of an object `self` owns) that uses `self` with no `[weak self]` or `[unowned self]`. Assigning it to such a property shows that it is stored, even if the object's type is in a file that is not shown.
 2. A Combine `sink` kept in `self`'s cancellables whose closure uses `self` strongly.
 3. A method reference passed where a stored closure is expected, such as `.sink(receiveValue: self.handle)`.
 4. A block observer on `NotificationCenter` that uses `self` strongly. It leaks whether or not the token is kept.
@@ -45,6 +45,7 @@ The line that creates the strong capture:
 14. A `[weak self]` timer invalidated in `deinit`, next to a different strong capture that stops `deinit` from running. Report only the strong capture. **(draft, from the demo pull request, 28 November 2026)**
 15. An object that the code shows lives as long as the app: the app delegate, the instance held in a `static let` or global constant (with no other instance created), or a middleware or reducer of the app's single store. It does not cover a scene delegate, an object judged only by its name, or an observer, timer or subscription added by code that can run again without removing the earlier one. **(draft, version 2, from the held-out findings on Kickstarter and Firefox, 30 November 2026; the cases are new code)**
 16. A closure passed to a type in another changed file that calls it at once, or calls it and then clears it, or that stores it on an object `self` does not keep. If the changed files show that the closure is kept and that `self` keeps the object that stores it, it is clause 1. **(draft, version 2, from the held-out finding on Kickstarter, 30 November 2026; the cases are new code)**
+17. `self` used directly in the content closure of `UIHostingConfiguration`, which Apple declares non-escaping. A closure or `Binding` created inside it is kept by the view, so one that uses `self` strongly is still reported. **(draft, version 2, from tuning window 3 on Kickstarter, 30 November 2026; the cases are new code)**
 
 ## Coverage matrix
 
@@ -71,6 +72,8 @@ Development rows are written (AI-assisted, as the plan allows for the developmen
 | R15 | limits of look-alike 15: repeated registration, scene delegate, per-screen manager, unknown lifetime | positive | dev | no | 4 |
 | L16 | look-alike 16, another changed file: called at once, cleared, temporary owner | lookalike | dev | no | 3 |
 | R16 | 1, another changed file stores the closure: owned view, table cell | positive | dev | no | 2 |
+| L17 | look-alike 17, self used directly in UIHostingConfiguration's content closure | lookalike | dev | no | 1 |
+| R17 | limits of look-alike 17: a stored closure and a binding inside it | positive | dev | no | 2 |
 | T* | every clause and look-alike, at least 3 each | both | test | a third of positives | owner |
 
 ## Timing
