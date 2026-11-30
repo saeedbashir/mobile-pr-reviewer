@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "RN-ASYNC-RACE",
+  "composite": false,
+  "covers": "1, asynchronous SQLite read (not look-alike 6)",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "RN-ASYNC-RACE",
+      "file": "src/trips/TripSummary.tsx",
+      "anchor_line": 13,
+      "line_start": 13,
+      "line_end": 13
+    }
+  ],
+  "lookalikes": []
+}

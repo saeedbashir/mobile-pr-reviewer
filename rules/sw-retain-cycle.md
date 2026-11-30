@@ -6,7 +6,7 @@ An object keeps something that strongly captures the object itself, so neither i
 
 `self` is a class instance, and something that outlives the current call captures `self` strongly. That something is kept either by `self` (directly or through objects it owns), or by a system registry that `self` cannot release from `deinit`: the run loop for a timer or display link, or NotificationCenter for a block observer.
 
-1. A closure stored in a property of `self`, or of an object `self` owns, that uses `self` (explicitly or implicitly) with no `[weak self]` or `[unowned self]` capture.
+1. A closure stored in a property of `self`, or of an object `self` owns, that uses `self` (explicitly or implicitly) with no `[weak self]` or `[unowned self]` capture. The code that stores the closure may be in another changed file. In that case, the changed files must show both that the closure is stored and kept, and that `self` keeps the object that stores it, directly or through objects it owns, such as a cell in its table or collection view.
 2. A Combine `sink` whose subscription `self` keeps (in its cancellables or a property) and whose closure uses `self` strongly.
 3. A method reference passed where a stored closure is expected, such as `.sink(receiveValue: self.handle)`. It captures `self` strongly with no closure in sight.
 4. A block-based `NotificationCenter` observer whose closure uses `self` strongly. NotificationCenter holds the block until the observer is removed, so it leaks whether or not the token is kept, and a removal in `deinit` never runs.
@@ -27,7 +27,8 @@ Anchor a finding on the line where the stored closure, sink, observer block or t
 - `assign(to:on: self)` on a publisher the code shows completes, such as `Just`, `Future`, or a single `dataTaskPublisher` request. The subscriber releases `self` when it completes.
 - A one-shot NotificationCenter observer that removes itself inside its block.
 - A selector-based `addObserver(_:selector:name:object:)`, which does not retain the observer.
-- A closure passed to a type defined in another file when nothing in this file shows that type storing it. Do not assume storage you cannot see.
+- A closure passed to a type defined in another file when none of the changed files shows that type storing it. Do not assume storage you cannot see.
+- A closure stored by a type in another changed file that calls it and then clears it, or stored on an object that `self` does not keep, such as a local variable that nothing else keeps.
 - Strong delegate properties. Whether they form a cycle depends on ownership in another file.
 - Any `Task` body, stored or not. A task that finishes releases `self`; one that loops forever is SW-TASK-LIFETIME.
 - A timer invalidated, or an observer token removed, on a real path: `viewWillDisappear`, `onDisappear`, logout, or a `stop()`, `cancel()` or `invalidate()` method that does it. When the callers of that method are not in the diff, assume they exist and do not report (the same test as SW-TASK-LIFETIME).
@@ -117,4 +118,4 @@ source.sink { [weak self] value in
 - [Apple, `assign(to:on:)`](https://developer.apple.com/documentation/combine/publisher/assign(to:on:)): The subscriber "maintains a strong reference to `object`, and sets it to `nil` when the upstream publisher completes".
 - [WWDC24, Analyze heap memory](https://developer.apple.com/videos/play/wwdc2024/10173/): "Be very careful when using methods as closures": a method reference captures `self`.
 
-**Known gaps.** One file at a time: a closure handed to a type defined elsewhere is not reported unless this file shows it being stored, and strong delegate properties are left alone because the ownership is in another file. A `stop()` or `invalidate()` whose callers are not in the diff is assumed to be called. An object that lives as long as the app is reported when the only sign of that is in a file outside the change.
+**Known gaps.** Changed files only: a closure handed to a type defined elsewhere is not reported unless one of the changed files shows it being stored, so a cycle that needs an unchanged file is missed. Configurations that review one file at a time (C2 and C3) miss cycles that need a second file. Strong delegate properties are left alone, even when the owner is in a changed file. A `stop()` or `invalidate()` whose callers are not in the diff is assumed to be called. An object that lives as long as the app is reported when the only sign of that is in a file outside the change.

@@ -34,7 +34,7 @@ The line that creates the strong capture:
 3. `self` that is a struct or enum, including SwiftUI views.
 4. `[weak self]` or `[unowned self]` captures, including `guard let self` inside them.
 5. `assign(to: &$published)`.
-6. A closure passed to a type defined in another file, when nothing shows that it is stored.
+6. A closure passed to a type defined in another file, when none of the changed files shows that it is stored.
 7. Strong delegate properties. Out of scope: ownership is in another file.
 8. A stored `Task` with `for await`. That belongs to the deferred SW-TASK-LIFETIME rule.
 9. A timer invalidated, or an observer removed, in `viewWillDisappear` or another real path, including a `stop()`-style method whose callers are not in the diff (assume they exist, as SW-TASK-LIFETIME does). **(draft)**
@@ -44,6 +44,7 @@ The line that creates the strong capture:
 13. A selector-based `addObserver(self, selector:...)`. Since iOS 9 the center does not retain the observer. **(draft, unconfirmed: no case yet)**
 14. A `[weak self]` timer invalidated in `deinit`, next to a different strong capture that stops `deinit` from running. Report only the strong capture. **(draft, from the demo pull request, 28 November 2026)**
 15. An object that the code shows lives as long as the app: the app delegate, the instance held in a `static let` or global constant (with no other instance created), or a middleware or reducer of the app's single store. It does not cover a scene delegate, an object judged only by its name, or an observer, timer or subscription added by code that can run again without removing the earlier one. **(draft, version 2, from the held-out findings on Kickstarter and Firefox, 30 November 2026; the cases are new code)**
+16. A closure passed to a type in another changed file that calls it at once, or calls it and then clears it, or that stores it on an object `self` does not keep. If the changed files show that the closure is kept and that `self` keeps the object that stores it, it is clause 1. **(draft, version 2, from the held-out finding on Kickstarter, 30 November 2026; the cases are new code)**
 
 ## Coverage matrix
 
@@ -68,6 +69,8 @@ Development rows are written (AI-assisted, as the plan allows for the developmen
 | L14 | look-alike 14, [weak self] timer next to an observer cycle | positive with look-alike | dev | no | 1 |
 | L15 | look-alike 15, app delegate observer, shared instance, store middleware | lookalike | dev | no | 3 |
 | R15 | limits of look-alike 15: repeated registration, scene delegate, per-screen manager, unknown lifetime | positive | dev | no | 4 |
+| L16 | look-alike 16, another changed file: called at once, cleared, temporary owner | lookalike | dev | no | 3 |
+| R16 | 1, another changed file stores the closure: owned view, table cell | positive | dev | no | 2 |
 | T* | every clause and look-alike, at least 3 each | both | test | a third of positives | owner |
 
 ## Timing

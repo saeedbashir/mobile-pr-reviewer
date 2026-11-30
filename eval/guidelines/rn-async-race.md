@@ -26,6 +26,7 @@ The line that starts the request (the call whose result is later set into state)
 3. Correct safeguards (in an effect or a `useFocusEffect` callback): `AbortController` with the signal passed, `abort()` in the cleanup, and no further unguarded `await` before state is set; an ignore flag (`isActive` in `useFocusEffect`) set in the cleanup; a latest-request id or sequence guard; React Query; SWR.
 4. A resolved promise that sets no state.
 5. A debounce alone is not a safeguard, because the request it starts can still return late. **(draft)**
+6. A local read that the code shows is available immediately: every path is synchronous, even inside an `async` function. A read that waits (`AsyncStorage`, asynchronous SQLite, a file), a name such as `getCachedProfile`, or a path that can reach the network does not count. **(draft, version 2, prompted by the held-out finding on Rocket.Chat, 30 November 2026, which it may not fix; the cases are new code)**
 
 ## Coverage matrix
 
@@ -37,4 +38,6 @@ The line that starts the request (the call whose result is later set into state)
 | R3b | clause 3, signal passed and aborted, then an unguarded `await` sets state (r12) | positive | dev | no | 1 |
 | R-EE | `useEffectEvent` is not a safeguard (r13) | positive | dev | no | 1 |
 | L3b | look-alike 3, `useFocusEffect` with `isActive` flag (l11) | lookalike | dev | no | 1 |
+| L6 | look-alike 6, immediate local read (l12) | lookalike | dev | no | 1 |
+| R6 | limits of look-alike 6: AsyncStorage, asynchronous SQLite, named as cached, network fallback (r14 to r17) | positive | dev | no | 4 |
 | T* | every clause and look-alike, at least 3 each | both | test | a third of positives | owner |

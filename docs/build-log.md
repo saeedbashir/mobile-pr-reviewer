@@ -372,3 +372,11 @@ Tests: 147, all passing without a key.
 - **On the two pull requests that prompted it,** version 1 reported all five false positives in each of three runs, and version 2 reported none. This is tuning data, not evidence about new code.
 - **Known gaps:** the rule still reports an object when the only sign that it lives as long as the app is in a file outside the change. A type that provides a `Middleware<AppState>` is assumed to belong to the app's single store, which could hide a real leak if an app creates one for each screen.
 - **Nothing is released.** v0.1.2 still has the version 1 rules.
+
+## 30 November 2026: version 2, local reads and evidence from other changed files
+
+The owner approved both changes before any work on them. The cases came first, and the old rules were run on them ([results](../results/dev/README.md)).
+
+- **RN-ASYNC-RACE:** a request now includes any asynchronous call whose result can arrive late, including local reads that wait. A local read is left out only when the code shows that every path is synchronous. A name that sounds local or cached is not enough. This fixed the new look-alike and lost none of the 17 bugs. **It did not fix the Rocket.Chat false positive that prompted it.** The setting that makes that read immediate is in a file outside the change. Trusting names would hide that finding, but real bugs too, so the rule stays strict.
+- **SW-RETAIN-CYCLE:** the code that stores a closure may now be in another changed file, if the changed files show that it is kept and that `self` keeps the object that stores it. **No result changed.** The model already reported such cycles, although the old text excluded them. That is why the Kickstarter leak, a real bug, was labelled false. The text and the reviewer now agree. The held-out label stays as it is, because it judges the version 1 rules.
+- **Known limits:** C2 and C3 review one file at a time, so they cannot see a second file. The default, B1, can.

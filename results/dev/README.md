@@ -69,3 +69,27 @@ Every case gave the same result in all three repeats. Both files record commit `
 **Check on real code.** The two held-out pull requests behind the five app-lifetime false positives (Kickstarter #2992 and Firefox #36837) were each reviewed three times with the version 1 rules and three times with the version 2 rules, using B1 and the four shipped rules. Version 1 reported all five in every run. Version 2 reported nothing in any run.
 
 **These are tuning results.** The cases were written for this change, and the pull requests prompted it, so neither shows how well version 2 will do on new code. The other findings from the held-out window were not rerun.
+
+## 30 November 2026: version 2, local reads and closures stored in another changed file
+
+Ten new development cases, written before the rules changed. Each rule was run alone on its own cases plus the clean diffs that apply to it, with B1 and three repeats. "Before" is the rule text at `dd67f29`, which for RN-ASYNC-RACE is the version 1 text.
+
+| Change | Recall before | Recall after | Look-alike false positives before | After | Files |
+|---|---|---|---|---|---|
+| RN-ASYNC-RACE: immediate local reads are not requests | 17 of 17 | 17 of 17 | 1 of 12 (the new one) | 0 of 12 | [before](dev-race-B1-v2-before.md), [after](dev-race-B1-v2-local-reads.md) |
+| SW-RETAIN-CYCLE: another changed file may show the closure being stored | 21 of 21 | 21 of 21 | 0 of 19 | 0 of 19 | [before](dev-retain-B1-v2-cross-file-before.md), [after](dev-retain-B1-v2-cross-file.md) |
+
+Every case gave the same result in all three repeats. All four files record commit `dd67f29`, but the new cases and the rule changes were not committed when they ran, so that commit alone does not reproduce them.
+
+**The cross-file change did not change any result.** The model already reported both new bugs, although the old text excluded them. The change makes the text match what the reviewer does, so the bug-fix test can mark such bugs as in scope.
+
+**Check on real code** (three runs of each, B1, the four shipped rules). The version 1 and version 2 rules were both run on the first three pull requests. Only version 2 was run on the last row.
+
+| Held-out pull request | Version 1 | Version 2 |
+|---|---|---|
+| Rocket.Chat #7903, labelled false | Reported in 3 of 3 (one at line 341, not 324) | **Still reported in 3 of 3.** The database setting that makes the read immediate is in another file |
+| Rocket.Chat #7804, labelled plausible | Reported in 3 of 3 | Reported in 3 of 3 |
+| Kickstarter #2963, a real leak the version 1 text excluded | Reported in 3 of 3, and one run also reported the two older `item` bindings | Reported in 3 of 3, and now covered by the rule. No run reported the older bindings |
+| Kickstarter #2992 and Firefox #36837, app-lifetime false positives | Not rerun (see the section above) | Nothing reported in 3 of 3 |
+
+The held-out labels are unchanged: they judge the version 1 rules. As above, these are tuning results, not evidence about new code.

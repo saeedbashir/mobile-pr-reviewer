@@ -4,6 +4,8 @@ A request started for one value of props or state can resolve after a request fo
 
 ## Report when
 
+A request is any asynchronous call whose result can arrive late: a network call, or a local read that waits, such as `AsyncStorage`, an asynchronous database query or a file read.
+
 1. An effect starts a request whose input comes from props or state in its dependency list, and sets state when the request resolves, with nothing that ignores or cancels a stale response.
 2. A type-ahead handler, one fired on every text change, starts a request with the text and sets state when it resolves, with no such safeguard.
 3. Broken fix:
@@ -25,6 +27,7 @@ Anchor a finding on the line that starts the request. For the broken fix where a
   - a latest-request id or sequence number checked before setting state;
   - React Query or SWR.
 - A request whose result sets no state.
+- A local read when the code shows that its result is available immediately: every path uses only synchronous calls, such as MMKV's `getString`, an in-memory `Map` or `getFirstSync`, even if an `async` function or `Promise.resolve` wraps them. A name such as `getCachedProfile` or `loadLocal` is not enough, and neither is a read being fast. If any path can wait, such as a network fallback when nothing is saved, or the function is not shown, report as usual.
 - A debounce on its own is not a safeguard, so it does not make code acceptable. A debounce combined with one of the safeguards above is fine.
 - `useEffectEvent` on its own is not a safeguard either. It reads the latest values, but it does not discard a stale response.
 
@@ -83,4 +86,4 @@ useEffect(() => {
 - [react.dev, Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects): For fetching, "the cleanup function should either abort the fetch or ignore its result", shown with an `ignore` flag.
 - [React Navigation, `useFocusEffect`](https://reactnavigation.org/docs/use-focus-effect/): "If you don't ignore the result, then you might end up with inconsistent data due to race conditions", fixed with an `isActive` flag.
 
-**Known gaps.** Races through a global store (a Redux thunk, a context provider in another file) are not visible from one file. React Query and SWR are trusted to handle staleness. A debounce alone is treated as no safeguard, which is this rule's reading rather than react.dev's text.
+**Known gaps.** A local read is reported when the only sign that its result is available immediately is in a file outside the change, such as a database's settings. Races through a global store (a Redux thunk, a context provider in another file) are not visible from one file. React Query and SWR are trusted to handle staleness. A debounce alone is treated as no safeguard, which is this rule's reading rather than react.dev's text.
