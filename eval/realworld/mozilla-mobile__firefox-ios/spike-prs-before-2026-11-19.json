@@ -1,0 +1,1014 @@
+{
+  "summary": {
+    "repo": "mozilla-mobile/firefox-ios",
+    "language": "swift",
+    "fetched_at": "2026-11-30T11:29:43.238Z",
+    "pull_requests": 50,
+    "span": {
+      "newest_created": "2026-11-18T20:37:58Z",
+      "oldest_created": "2026-11-09T16:03:31Z"
+    },
+    "opening_commit": {
+      "by_force_push_before": 10,
+      "by_commit_dates": 39,
+      "unrecoverable": 1,
+      "recovered_and_fetchable": 49,
+      "differs_from_merged_head": 24
+    },
+    "note": "Commit dates can be set by authors; a recovered opening commit is a best estimate. GH Archive was not checked."
+  },
+  "prs": [
+    {
+      "number": 36685,
+      "created_at": "2026-11-18T20:37:58Z",
+      "merged_at": "2026-11-18T21:09:50Z",
+      "merged_head": "f61837a5a98efd29bb47fb598c4839a4e76fc7cf",
+      "base_ref": "d0d614aa78d554224f5e2ae30c1b44dda9d89372",
+      "files_total": 2,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Home/Homepage/Redux/HomepageMiddleware.swift"
+      ],
+      "opening_commit": "f61837a5a98efd29bb47fb598c4839a4e76fc7cf",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36670,
+      "created_at": "2026-11-18T12:01:22Z",
+      "merged_at": "2026-11-18T13:30:24Z",
+      "merged_head": "5185d7a839de02db3692c7a435d9a769a848d1a3",
+      "base_ref": "9ce1faccfe0a5e6f3e5699c56c81cc217ec11683",
+      "files_total": 2,
+      "source_files": [
+        "firefox-ios/Client/PrivacyNoticeHelper.swift"
+      ],
+      "opening_commit": "5185d7a839de02db3692c7a435d9a769a848d1a3",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36663,
+      "created_at": "2026-11-17T22:59:28Z",
+      "merged_at": "2026-11-18T22:05:46Z",
+      "merged_head": "f0ba0d28c77676d9cff306059e079a1b31847f4e",
+      "base_ref": "1ab5ff3487121629d6740eaefa048a20437d7b4c",
+      "files_total": 13,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/AddressToolbarContainer.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/AddressBarState.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarAction.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarMiddleware.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarState.swift",
+        "firefox-ios/Client/Frontend/Browser/TopTabsViewController.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/HomepageViewController.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/Redux/HomepageMiddleware.swift"
+      ],
+      "opening_commit": "af35aa3f77d0148e988956985c7d4c8945e44a7b",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36658,
+      "created_at": "2026-11-17T21:26:21Z",
+      "merged_at": "2026-11-18T18:57:11Z",
+      "merged_head": "ff7b7c99515eca784d9671982106cee12108dba3",
+      "base_ref": "684c924414b5e8798b0e8cbf4318dd8f55500de6",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Shared/Strings.swift"
+      ],
+      "opening_commit": "f6ea4ce5384e517bbbe8005ee51343bb7f87794d",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36637,
+      "created_at": "2026-11-17T18:50:31Z",
+      "merged_at": "2026-11-18T18:41:09Z",
+      "merged_head": "e3a752ecfac52a566ca09344704e179a43e4303b",
+      "base_ref": "328797dd518835717dcf31c961ae60bd058ea9bd",
+      "files_total": 8,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Actions/GeneralBrowserAction.swift",
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarAction.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarMiddleware.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarState.swift"
+      ],
+      "opening_commit": "e3a752ecfac52a566ca09344704e179a43e4303b",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36632,
+      "created_at": "2026-11-17T14:42:41Z",
+      "merged_at": "2026-11-18T09:21:00Z",
+      "merged_head": "88177d489ca0ed2ff8d001b454fe502d4c70eed4",
+      "base_ref": "d3c86ebbf53ebe213991fb40f2a34cb62a239e70",
+      "files_total": 1,
+      "source_files": [
+        "BrowserKit/Sources/WebDataTransfer/Models/BrowserTransferReadingListItem.swift"
+      ],
+      "opening_commit": "88177d489ca0ed2ff8d001b454fe502d4c70eed4",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36629,
+      "created_at": "2026-11-17T12:43:08Z",
+      "merged_at": "2026-11-18T14:02:44Z",
+      "merged_head": "cf68211ab036e0f4110dd96ef2ea8fcd7403d279",
+      "base_ref": "d3c86ebbf53ebe213991fb40f2a34cb62a239e70",
+      "files_total": 15,
+      "source_files": [
+        "firefox-ios/Client/Application/WebServerUtil.swift"
+      ],
+      "opening_commit": "fef35bd376f89ead9037d4b469570d00314d7e5f",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36625,
+      "created_at": "2026-11-16T23:12:08Z",
+      "merged_at": "2026-11-17T18:09:41Z",
+      "merged_head": "1f29d99e07742b77c10e08fb97ef4087a950737e",
+      "base_ref": "63116643db2314fc12cbbd7631700bb3bd40d051",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Shared/Strings.swift"
+      ],
+      "opening_commit": "3847d890ea0563915234941fa90e1040ccbc6813",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36624,
+      "created_at": "2026-11-16T22:24:50Z",
+      "merged_at": "2026-11-17T15:05:29Z",
+      "merged_head": "d3bb127edeba1420169abe6b935c619968869940",
+      "base_ref": "10391b28d3f3966ddbdcfdd1ba26653b1d138169",
+      "files_total": 2,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Models/AddressToolbarContainerModel.swift"
+      ],
+      "opening_commit": "d3bb127edeba1420169abe6b935c619968869940",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36623,
+      "created_at": "2026-11-16T22:10:35Z",
+      "merged_at": "2026-11-17T22:13:47Z",
+      "merged_head": "c6bfc64e499f571cc4832dc61e2e14f6b8234ad8",
+      "base_ref": "10391b28d3f3966ddbdcfdd1ba26653b1d138169",
+      "files_total": 10,
+      "source_files": [
+        "BrowserKit/Sources/MenuKit/MenuSiteProtectionsHeader.swift",
+        "firefox-ios/Client/Coordinators/Browser/BrowserCoordinator.swift",
+        "firefox-ios/Client/Frontend/Browser/MainMenu/MainMenuCoordinator.swift",
+        "firefox-ios/Client/Frontend/Browser/MainMenu/Redux/MainMenuMiddleware.swift",
+        "firefox-ios/Client/Frontend/Browser/MainMenu/Redux/MenuNavigationDestination.swift",
+        "firefox-ios/Client/Frontend/Browser/MainMenu/Views/MainMenuViewController.swift",
+        "firefox-ios/Shared/Strings.swift"
+      ],
+      "opening_commit": "c6bfc64e499f571cc4832dc61e2e14f6b8234ad8",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36622,
+      "created_at": "2026-11-16T21:59:53Z",
+      "merged_at": "2026-11-18T14:49:29Z",
+      "merged_head": "b318a5865a4bb5734b3afb8784cac09469635683",
+      "base_ref": "10391b28d3f3966ddbdcfdd1ba26653b1d138169",
+      "files_total": 2,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Autofill/CreditCard/CreditCardSettingsView/CreditCardInputViewModel.swift",
+        "firefox-ios/Client/Frontend/Autofill/CreditCard/ViewComponents/CreditCardInputField.swift"
+      ],
+      "opening_commit": "b318a5865a4bb5734b3afb8784cac09469635683",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36618,
+      "created_at": "2026-11-16T20:35:51Z",
+      "merged_at": "2026-11-16T21:07:29Z",
+      "merged_head": "31059031b0971d14cee577065e116e35ecc1a8fc",
+      "base_ref": "3bd31a9b392754fb4676d2c633a094c7eff10dbc",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Client/Telemetry/TabErrorTelemetryHelper.swift"
+      ],
+      "opening_commit": "31059031b0971d14cee577065e116e35ecc1a8fc",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36613,
+      "created_at": "2026-11-16T14:42:35Z",
+      "merged_at": "2026-11-16T15:29:16Z",
+      "merged_head": "4354a968b32d766a3045e841551b0530dffc460d",
+      "base_ref": "b61b0d79a46239e6d3350dd0cacec37bf245a3c8",
+      "files_total": 2,
+      "source_files": [
+        "BrowserKit/Sources/WebDataTransfer/Models/BrowserTransferHistoryVisit.swift"
+      ],
+      "opening_commit": "4354a968b32d766a3045e841551b0530dffc460d",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36601,
+      "created_at": "2026-11-16T13:17:59Z",
+      "merged_at": "2026-11-17T15:43:06Z",
+      "merged_head": "0b8a7e4937d25cddea614fc9dde61384c89603b8",
+      "base_ref": "80df8762331aa567115bab08f00eaa0127f64886",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Shared/Strings.swift"
+      ],
+      "opening_commit": "0b8a7e4937d25cddea614fc9dde61384c89603b8",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36599,
+      "created_at": "2026-11-16T08:24:55Z",
+      "merged_at": "2026-11-17T22:46:41Z",
+      "merged_head": "51f5331b046bd4adaa1765f4d781ba59f9e36713",
+      "base_ref": "ede25aeb8b3b392eb303c68cdd61ffdf70639c21",
+      "files_total": 6,
+      "source_files": [
+        "BrowserKit/Package.swift"
+      ],
+      "opening_commit": "51f5331b046bd4adaa1765f4d781ba59f9e36713",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36598,
+      "created_at": "2026-11-16T01:46:01Z",
+      "merged_at": "2026-11-16T01:46:49Z",
+      "merged_head": "7ddbbc91e0db4b9ff13727f77adfe77edb52bbd5",
+      "base_ref": "d2bec806379f85e8c83066b2cdc1bc8d7eb869c7",
+      "files_total": 410,
+      "source_files": [
+        "BrowserKit/Package.swift",
+        "BrowserKit/Sources/AppAttestKit/AppAttestClient.swift",
+        "BrowserKit/Sources/Common/Extensions/URLExtension.swift",
+        "BrowserKit/Sources/Common/Utilities/FilenameSanitizer.swift",
+        "BrowserKit/Sources/MLPAKit/MLPAAppAttestServer.swift",
+        "BrowserKit/Sources/QuickAnswersKit/UI/BackgroundEffectView.swift",
+        "BrowserKit/Sources/QuickAnswersKit/UI/QuickAnswersAnswerCardView.swift",
+        "BrowserKit/Sources/QuickAnswersKit/UI/QuickAnswersContentView.swift",
+        "BrowserKit/Sources/QuickAnswersKit/UI/QuickAnswersViewController.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/AnimationController.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/BorderView.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/InfoView.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SnapshotLayoutCalculator.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummarizeController.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummarizeViewConfiguration.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryAnswerCell.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryBrandCell.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryCellUX.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryTextCell.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryTitleCell.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryView.swift",
+        "BrowserKit/Sources/TestKit/EmptyMiddlewareProviderFactory.swift",
+        "BrowserKit/Sources/TestKit/MockAppAttestService.swift",
+        "BrowserKit/Sources/ToolbarKit/AddressToolbar/LocationView/LocationView.swift",
+        "BrowserKit/Sources/VPNKit/VPNAuthError.swift",
+        "BrowserKit/Sources/WebDataTransfer/WebDataTransfer.swift",
+        "MozillaRustComponents/Package.swift",
+        "MozillaRustComponents/Sources/FocusRustComponentsWrapper/Nimbus/FeatureHolder.swift",
+        "MozillaRustComponents/Sources/FocusRustComponentsWrapper/Nimbus/FeatureInterface.swift",
+        "MozillaRustComponents/Sources/FocusRustComponentsWrapper/Nimbus/Nimbus.swift",
+        "MozillaRustComponents/Sources/FocusRustComponentsWrapper/Nimbus/NimbusBuilder.swift",
+        "MozillaRustComponents/Sources/FocusRustComponentsWrapper/Nimbus/NimbusCreate.swift",
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/FxAClient/FxAccountManager.swift",
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/Nimbus/FeatureHolder.swift",
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/Nimbus/FeatureInterface.swift",
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/Nimbus/Nimbus.swift",
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/Nimbus/NimbusBuilder.swift",
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/Nimbus/NimbusCreate.swift",
+        "firefox-ios/Client/Application/AccessibilityIdentifiers.swift",
+        "firefox-ios/Client/Application/AppLaunchUtil.swift",
+        "firefox-ios/Client/Application/SceneDelegate.swift",
+        "firefox-ios/Client/Coordinators/Browser/BrowserCoordinator.swift",
+        "firefox-ios/Client/Coordinators/Router/Route.swift",
+        "firefox-ios/Client/Coordinators/SummarizeCoordinator.swift",
+        "firefox-ios/Client/FeatureFlags/FeatureFlagID.swift",
+        "firefox-ios/Client/FeatureFlags/TabGroupsFeatureFlag.swift",
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/State/BrowserViewControllerState.swift",
+        "firefox-ios/Client/Frontend/Browser/Event Queue/AppEvent.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/AddressToolbarContainer.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/AddressBarState.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarAction.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarMiddleware.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarState.swift",
+        "firefox-ios/Client/Frontend/BrowserDataTransfer/BrowserDataTransferActivityHandler.swift",
+        "firefox-ios/Client/Frontend/BrowserDataTransfer/BrowserDataTransferAvailability.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/HomepageDiffableDataSource.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/TopSites/EmptyTopSiteCell.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/TopSites/TopSitesSectionState.swift",
+        "firefox-ios/Client/Frontend/Library/HistoryPanel/HistoryPanelViewModel.swift",
+        "firefox-ios/Client/Frontend/Settings/ClearPrivateDataTableViewController.swift",
+        "firefox-ios/Client/Frontend/Settings/Main/Debug/FeatureFlags/FeatureFlagsDebugViewController.swift",
+        "firefox-ios/Client/Nimbus/NimbusFeatureFlagLayer.swift",
+        "firefox-ios/Client/TabManagement/CodableColor.swift",
+        "firefox-ios/Client/TabManagement/TabGroup.swift",
+        "firefox-ios/Client/TabManagement/TabGroupStorage.swift",
+        "firefox-ios/Client/TabManagement/TabManagerImplementation.swift",
+        "firefox-ios/Client/Telemetry/TabErrorTelemetryHelper.swift",
+        "firefox-ios/Client/Telemetry/TabLossTelemetry.swift",
+        "firefox-ios/Client/Telemetry/TelemetryWrapper.swift",
+        "firefox-ios/Client/VPN/VPNAction.swift",
+        "firefox-ios/Client/VPN/VPNManager.swift",
+        "firefox-ios/Client/VPN/VPNMiddleware.swift"
+      ],
+      "opening_commit": "7ddbbc91e0db4b9ff13727f77adfe77edb52bbd5",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36589,
+      "created_at": "2026-11-13T22:10:46Z",
+      "merged_at": "2026-11-17T15:25:00Z",
+      "merged_head": "5bec7a790dec3bee99b626c9ea4d1c46d74e8957",
+      "base_ref": "d3c86ebbf53ebe213991fb40f2a34cb62a239e70",
+      "files_total": 21,
+      "source_files": [
+        "BrowserKit/Sources/ToolbarKit/ToolbarManager.swift",
+        "SampleBrowser/SampleBrowser/UI/Components/AddressToolbarContainerModel.swift",
+        "SampleBrowser/SampleBrowser/UI/Components/NavigationToolbarContainerModel.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/AddressToolbarContainerLens.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Models/AddressToolbarContainerModel.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Models/NavigationToolbarContainerModel.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/AddressBarState.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/NavigationBarState.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarAction.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarMiddleware.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarState.swift"
+      ],
+      "opening_commit": "b05f91800c722ea69540bdcf8e0af483175286ef",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36587,
+      "created_at": "2026-11-13T19:39:25Z",
+      "merged_at": "2026-11-16T22:25:57Z",
+      "merged_head": "3ffc9bfecaa704a640765fa238f5100bb2313bf1",
+      "base_ref": "2887387caf70ccfeec1d3b48e571ea81b2dd54f8",
+      "files_total": 7,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/AddressToolbarContainer.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/AddressBarState.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarAction.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarState.swift"
+      ],
+      "opening_commit": "3ffc9bfecaa704a640765fa238f5100bb2313bf1",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36581,
+      "created_at": "2026-11-13T16:33:29Z",
+      "merged_at": "2026-11-13T18:20:06Z",
+      "merged_head": "d6412daa9366681400503d3b6ce86433dee9458c",
+      "base_ref": "c189b9924791015e2d0b476952fcf8f61f2f789d",
+      "files_total": 2,
+      "source_files": [
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/FxAClient/FxAccountManager.swift"
+      ],
+      "opening_commit": "d6412daa9366681400503d3b6ce86433dee9458c",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36575,
+      "created_at": "2026-11-13T10:57:21Z",
+      "merged_at": "2026-11-16T18:45:40Z",
+      "merged_head": "0e5427e04cf9a8f84d9c7c408bbafe58798879f0",
+      "base_ref": "467d644d535cca9224d44324e0b6adb77f1d5aaa",
+      "files_total": 4,
+      "source_files": [
+        "BrowserKit/Sources/WebDataTransfer/Models/BrowserTransferBookmark.swift",
+        "BrowserKit/Sources/WebDataTransfer/WebDataTransfer.swift"
+      ],
+      "opening_commit": "27e514d28726b250feb0782171b86283f2b8bf23",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36572,
+      "created_at": "2026-11-13T09:07:53Z",
+      "merged_at": "2026-11-13T13:17:44Z",
+      "merged_head": "444b515a62a6a15e6084a047619aa9981dba7807",
+      "base_ref": "0caeff04d8d7f554a7ec8dabfef735178c0b7d74",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Shared/Strings.swift"
+      ],
+      "opening_commit": "444b515a62a6a15e6084a047619aa9981dba7807",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36571,
+      "created_at": "2026-11-13T08:01:46Z",
+      "merged_at": "2026-11-18T16:39:36Z",
+      "merged_head": "b12c4a9ead9e9b611f8183f35eec0f80a47b4b81",
+      "base_ref": "3fe861f7b5dc6611e97f016ac9c49b1c6a6d6251",
+      "files_total": 6,
+      "source_files": [
+        "MozillaRustComponents/Package.swift"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36570,
+      "created_at": "2026-11-13T03:34:21Z",
+      "merged_at": "2026-11-16T15:23:52Z",
+      "merged_head": "2c6f7a0c5bf018b983f45ec2db2bcde7970e266e",
+      "base_ref": "fb9d4f3ee4d9473cc15abbd3fcfbf5ad649672db",
+      "files_total": 9,
+      "source_files": [
+        "BrowserKit/Sources/VPNKit/VPNAuthError.swift",
+        "BrowserKit/Sources/VPNKit/VPNConstants.swift",
+        "BrowserKit/Sources/VPNKit/VPNProxyPass.swift",
+        "BrowserKit/Sources/VPNKit/VPNProxyTokenService.swift",
+        "BrowserKit/Sources/VPNKit/VPNTokenProvider.swift"
+      ],
+      "opening_commit": "a502f0f5ee8edafb512312a56a6416a21203b7e9",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36566,
+      "created_at": "2026-11-12T19:35:29Z",
+      "merged_at": "2026-11-13T22:11:36Z",
+      "merged_head": "66db42aab79edf21bdebfab5cb69d41b34d9f8e1",
+      "base_ref": "139eaf13785e586d32fafd62c3ab776f318674a8",
+      "files_total": 6,
+      "source_files": [
+        "BrowserKit/Sources/TestKit/EmptyMiddlewareProviderFactory.swift"
+      ],
+      "opening_commit": "eeff835a2a9fd38338a114d1d549db7712a3e689",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36564,
+      "created_at": "2026-11-12T19:01:11Z",
+      "merged_at": "2026-11-17T19:00:44Z",
+      "merged_head": "abeaee79f4013df88c62ead9c0eed53a3f1ee156",
+      "base_ref": "fe3dc3f7cd2adb879f014b201b2af5fabdf71217",
+      "files_total": 12,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Actions/GeneralBrowserAction.swift",
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/State/BrowserViewControllerState.swift",
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/HomepageViewController.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/Redux/HomepageAction.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/Redux/HomepageMiddleware.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/SearchBar/SearchBarState.swift"
+      ],
+      "opening_commit": "25cb1049cb3ef917061565d944de8fcb22fbae02",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36563,
+      "created_at": "2026-11-12T18:31:58Z",
+      "merged_at": "2026-11-12T22:29:56Z",
+      "merged_head": "45ba16550e03a35712246d8bbfdda512083e5cdc",
+      "base_ref": "aa51d4e74bdc2f7bf20caf2b8a7cb4a263cecdb3",
+      "files_total": 7,
+      "source_files": [
+        "firefox-ios/Client/VPN/VPNAction.swift",
+        "firefox-ios/Client/VPN/VPNManager.swift",
+        "firefox-ios/Client/VPN/VPNMiddleware.swift"
+      ],
+      "opening_commit": "0b852905e901f7ef5992413cbe0bb5075ae55ce1",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36551,
+      "created_at": "2026-11-12T14:42:29Z",
+      "merged_at": "2026-11-12T17:12:40Z",
+      "merged_head": "0b21ea75d95acd739e508e60a2c8a6a564d34dc9",
+      "base_ref": "cfe13db0f76e5b094cb957245d381840dd24b052",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Shared/Strings.swift"
+      ],
+      "opening_commit": "78cbae66682c94fdbcf5d31e1874e10a0960261c",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36548,
+      "created_at": "2026-11-12T10:49:37Z",
+      "merged_at": "2026-11-13T08:47:27Z",
+      "merged_head": "6396eb765186de0389e2dc80c67d00ec30981885",
+      "base_ref": "8258f85a56b38965a167af97fac2ffbb4ae60eb0",
+      "files_total": 3,
+      "source_files": [
+        "firefox-ios/Client/Application/AccessibilityIdentifiers.swift",
+        "firefox-ios/Client/Frontend/Settings/ClearPrivateDataTableViewController.swift"
+      ],
+      "opening_commit": "6396eb765186de0389e2dc80c67d00ec30981885",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36544,
+      "created_at": "2026-11-12T01:03:24Z",
+      "merged_at": "2026-11-13T21:30:23Z",
+      "merged_head": "524f0c953ee7b1c95375fbd1b8630df704624545",
+      "base_ref": "d00233b4ae162b14ae47875c3bc1865d565819cb",
+      "files_total": 2,
+      "source_files": [
+        "BrowserKit/Sources/Common/Extensions/URLExtension.swift"
+      ],
+      "opening_commit": "f26f77904db17d4fbbdb3db1c212ee0bf8f3bb2e",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36541,
+      "created_at": "2026-11-11T20:41:51Z",
+      "merged_at": "2026-11-12T14:03:35Z",
+      "merged_head": "e34f040bdadcad7ac634bfba0e9454774b110637",
+      "base_ref": "d00233b4ae162b14ae47875c3bc1865d565819cb",
+      "files_total": 2,
+      "source_files": [
+        "BrowserKit/Sources/Common/Utilities/FilenameSanitizer.swift"
+      ],
+      "opening_commit": "e34f040bdadcad7ac634bfba0e9454774b110637",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36538,
+      "created_at": "2026-11-11T16:05:47Z",
+      "merged_at": "2026-11-12T09:30:21Z",
+      "merged_head": "2d41fa7c4e48efbc111060379b9ae9240d956d34",
+      "base_ref": "ca89494828f9a2f2553de494f09d12ba4516111c",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Client/Application/AppLaunchUtil.swift"
+      ],
+      "opening_commit": "2d41fa7c4e48efbc111060379b9ae9240d956d34",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36535,
+      "created_at": "2026-11-11T13:45:17Z",
+      "merged_at": "2026-11-16T11:04:08Z",
+      "merged_head": "a9b505864ee02f5b7ecbd1bdcaea0e54a99ffb90",
+      "base_ref": "51f404fde2985e1b2e48226c36090f7057e6cf1d",
+      "files_total": 17,
+      "source_files": [
+        "firefox-ios/Client/Application/WebServerUtil.swift"
+      ],
+      "opening_commit": "717f05e9b9c1bbdbdc68a91ccf10fdf77925ba99",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36534,
+      "created_at": "2026-11-11T13:41:19Z",
+      "merged_at": "2026-11-12T12:22:39Z",
+      "merged_head": "73c49b23eb34423b415595596d0bf4cf04d576bf",
+      "base_ref": "ca89494828f9a2f2553de494f09d12ba4516111c",
+      "files_total": 8,
+      "source_files": [
+        "firefox-ios/Client/Application/SceneDelegate.swift",
+        "firefox-ios/Client/Coordinators/Browser/BrowserCoordinator.swift",
+        "firefox-ios/Client/Coordinators/Router/Route.swift",
+        "firefox-ios/Client/Frontend/Browser/Event Queue/AppEvent.swift",
+        "firefox-ios/Client/TabManagement/TabManagerImplementation.swift"
+      ],
+      "opening_commit": "5d0c0e51b7c08e480ffad159e2e36f880a63d11f",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36532,
+      "created_at": "2026-11-11T08:00:57Z",
+      "merged_at": "2026-11-12T15:38:52Z",
+      "merged_head": "be3defc9e1a33d1dcb378f89c177802de3b6a47e",
+      "base_ref": "94e3031e91523be758a7ff9d15d35a6eaeaf96bc",
+      "files_total": 4,
+      "source_files": [
+        "MozillaRustComponents/Package.swift"
+      ],
+      "opening_commit": "2c15c3a62eef5f505734cc890187b4f7cd4d0b5d",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36528,
+      "created_at": "2026-11-11T00:14:36Z",
+      "merged_at": "2026-11-12T20:46:32Z",
+      "merged_head": "af8f6ecca249e8e89e706a18b460c311c1a2cea1",
+      "base_ref": "ed311ec97b396b6ea2310210dbd2b244605c1c8d",
+      "files_total": 10,
+      "source_files": [
+        "firefox-ios/Client/TabManagement/TabManagerImplementation.swift",
+        "firefox-ios/Client/Telemetry/TabErrorTelemetryHelper.swift",
+        "firefox-ios/Client/Telemetry/TabLossTelemetry.swift",
+        "firefox-ios/Client/Telemetry/TelemetryWrapper.swift"
+      ],
+      "opening_commit": "4c86b576bb3b555c57b59a9fe83815b2550a49e8",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36526,
+      "created_at": "2026-11-10T20:22:44Z",
+      "merged_at": "2026-11-17T19:00:42Z",
+      "merged_head": "fe3dc3f7cd2adb879f014b201b2af5fabdf71217",
+      "base_ref": "10391b28d3f3966ddbdcfdd1ba26653b1d138169",
+      "files_total": 5,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Home/Homepage/HomepageViewController.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/Layout/HomepageSectionLayoutProvider.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/SearchBar/EmbeddedAddressBarView.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/SearchBar/SearchBarCell.swift"
+      ],
+      "opening_commit": "c15aa49048fdac81f8873f87899cbe1cff2f42bc",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36524,
+      "created_at": "2026-11-10T19:53:03Z",
+      "merged_at": "2026-11-12T18:48:34Z",
+      "merged_head": "0dd6c10ed799a75defe0b8ca7b4a378a30acfe7e",
+      "base_ref": "cfe13db0f76e5b094cb957245d381840dd24b052",
+      "files_total": 9,
+      "source_files": [
+        "BrowserKit/Package.swift"
+      ],
+      "opening_commit": "0dd6c10ed799a75defe0b8ca7b4a378a30acfe7e",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36523,
+      "created_at": "2026-11-10T19:47:55Z",
+      "merged_at": "2026-11-16T01:45:04Z",
+      "merged_head": "11226b9678a40ff858e63c935d4ab8d9cb27246f",
+      "base_ref": "236bad9dbb9de31dea020198d71addccd5109bb7",
+      "files_total": 413,
+      "source_files": [
+        "BrowserKit/Package.swift",
+        "BrowserKit/Sources/AppAttestKit/AppAttestClient.swift",
+        "BrowserKit/Sources/Common/Extensions/URLExtension.swift",
+        "BrowserKit/Sources/Common/Utilities/FilenameSanitizer.swift",
+        "BrowserKit/Sources/ComponentLibrary/AIAnswerCardView.swift",
+        "BrowserKit/Sources/ComponentLibrary/AIBackgroundEffectView.swift",
+        "BrowserKit/Sources/MLPAKit/MLPAAppAttestServer.swift",
+        "BrowserKit/Sources/QuickAnswersKit/UI/QuickAnswersContentView.swift",
+        "BrowserKit/Sources/QuickAnswersKit/UI/QuickAnswersViewController.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/AnimationController.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/BorderView.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/InfoView.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SnapshotLayoutCalculator.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummarizeController.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummarizeViewConfiguration.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryAnswerCell.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryBrandCell.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryTextCell.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryTitleCell.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryView.swift",
+        "BrowserKit/Sources/TestKit/EmptyMiddlewareProviderFactory.swift",
+        "BrowserKit/Sources/TestKit/MockAppAttestService.swift",
+        "BrowserKit/Sources/ToolbarKit/AddressToolbar/LocationView/LocationView.swift",
+        "BrowserKit/Sources/VPNKit/VPNAuthError.swift",
+        "BrowserKit/Sources/WebDataTransfer/WebDataTransfer.swift",
+        "MozillaRustComponents/Package.swift",
+        "MozillaRustComponents/Sources/FocusRustComponentsWrapper/Nimbus/FeatureHolder.swift",
+        "MozillaRustComponents/Sources/FocusRustComponentsWrapper/Nimbus/FeatureInterface.swift",
+        "MozillaRustComponents/Sources/FocusRustComponentsWrapper/Nimbus/Nimbus.swift",
+        "MozillaRustComponents/Sources/FocusRustComponentsWrapper/Nimbus/NimbusBuilder.swift",
+        "MozillaRustComponents/Sources/FocusRustComponentsWrapper/Nimbus/NimbusCreate.swift",
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/FxAClient/FxAccountManager.swift",
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/Nimbus/FeatureHolder.swift",
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/Nimbus/FeatureInterface.swift",
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/Nimbus/Nimbus.swift",
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/Nimbus/NimbusBuilder.swift",
+        "MozillaRustComponents/Sources/MozillaRustComponentsWrapper/Nimbus/NimbusCreate.swift",
+        "firefox-ios/Client/Application/AccessibilityIdentifiers.swift",
+        "firefox-ios/Client/Application/AppLaunchUtil.swift",
+        "firefox-ios/Client/Application/SceneDelegate.swift",
+        "firefox-ios/Client/Coordinators/Browser/BrowserCoordinator.swift",
+        "firefox-ios/Client/Coordinators/Router/Route.swift",
+        "firefox-ios/Client/Coordinators/SummarizeCoordinator.swift",
+        "firefox-ios/Client/FeatureFlags/FeatureFlagID.swift",
+        "firefox-ios/Client/FeatureFlags/TabGroupsFeatureFlag.swift",
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/State/BrowserViewControllerState.swift",
+        "firefox-ios/Client/Frontend/Browser/Event Queue/AppEvent.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/AddressToolbarContainer.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/AddressBarState.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarAction.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarMiddleware.swift",
+        "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarState.swift",
+        "firefox-ios/Client/Frontend/BrowserDataTransfer/BrowserDataTransferActivityHandler.swift",
+        "firefox-ios/Client/Frontend/BrowserDataTransfer/BrowserDataTransferAvailability.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/HomepageDiffableDataSource.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/TopSites/EmptyTopSiteCell.swift",
+        "firefox-ios/Client/Frontend/Home/Homepage/TopSites/TopSitesSectionState.swift",
+        "firefox-ios/Client/Frontend/Library/HistoryPanel/HistoryPanelViewModel.swift",
+        "firefox-ios/Client/Frontend/Settings/ClearPrivateDataTableViewController.swift",
+        "firefox-ios/Client/Frontend/Settings/Main/Debug/FeatureFlags/FeatureFlagsDebugViewController.swift",
+        "firefox-ios/Client/Nimbus/NimbusFeatureFlagLayer.swift",
+        "firefox-ios/Client/TabManagement/CodableColor.swift",
+        "firefox-ios/Client/TabManagement/TabGroup.swift",
+        "firefox-ios/Client/TabManagement/TabGroupStorage.swift",
+        "firefox-ios/Client/TabManagement/TabManagerImplementation.swift",
+        "firefox-ios/Client/Telemetry/TabErrorTelemetryHelper.swift",
+        "firefox-ios/Client/Telemetry/TabLossTelemetry.swift",
+        "firefox-ios/Client/Telemetry/TelemetryWrapper.swift",
+        "firefox-ios/Client/VPN/VPNAction.swift"
+      ],
+      "opening_commit": "76e7cea5d79db33732b3c98c6c50889bf1808f1f",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36520,
+      "created_at": "2026-11-10T19:02:40Z",
+      "merged_at": "2026-11-18T13:12:22Z",
+      "merged_head": "ba427815210525290ec62ad92684a1f1e4f18ffc",
+      "base_ref": "fb9d4f3ee4d9473cc15abbd3fcfbf5ad649672db",
+      "files_total": 3,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Library/Bookmarks/Edit Bookmark/EditBookmarkViewModel.swift",
+        "firefox-ios/Client/Frontend/Library/Bookmarks/Utitlity/FolderHierarchyFetcher.swift"
+      ],
+      "opening_commit": "743f2ead132da62f9264fdbba3ffbadce163f3d0",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36519,
+      "created_at": "2026-11-10T17:06:30Z",
+      "merged_at": "2026-11-18T21:55:55Z",
+      "merged_head": "c09c0ae067a17e0e3019516530952019a19c9e27",
+      "base_ref": "1ab5ff3487121629d6740eaefa048a20437d7b4c",
+      "files_total": 25,
+      "source_files": [
+        "firefox-ios/Client/Application/AppDelegate.swift",
+        "firefox-ios/Client/Application/DependencyHelper.swift",
+        "firefox-ios/Client/Application/SceneDelegate.swift",
+        "firefox-ios/Client/Coordinators/Browser/BrowserCoordinator.swift",
+        "firefox-ios/Client/Coordinators/SettingsCoordinator.swift",
+        "firefox-ios/Client/Frontend/Settings/Main/Privacy/VPNSetting.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNDataUsage.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNLocationsRow.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNLocationsView.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNSettingsViewController.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNSettingsViewModel.swift",
+        "firefox-ios/Client/Frontend/Settings/VPN/VPNToggleRow.swift",
+        "firefox-ios/Client/VPN/VPNAction.swift",
+        "firefox-ios/Client/VPN/VPNManager.swift",
+        "firefox-ios/Client/VPN/VPNMiddleware.swift",
+        "firefox-ios/Client/VPN/VPNServerManager.swift"
+      ],
+      "opening_commit": "f96391de38796fdb23c7c00c3063c84a426ef505",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36518,
+      "created_at": "2026-11-10T16:41:03Z",
+      "merged_at": "2026-11-10T17:43:57Z",
+      "merged_head": "247488c33f82aa63bfc4dfd583bb9def15e95d44",
+      "base_ref": "6f595a5d437bb5f12525928e5a92f2003976e741",
+      "files_total": 2,
+      "source_files": [
+        "firefox-ios/Client/FeatureFlags/FeatureFlagID.swift"
+      ],
+      "opening_commit": "247488c33f82aa63bfc4dfd583bb9def15e95d44",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36517,
+      "created_at": "2026-11-10T14:44:11Z",
+      "merged_at": "2026-11-11T08:54:21Z",
+      "merged_head": "236edc66f9daeecff17400a8c8a0052e0ca009b6",
+      "base_ref": "47912be29265bd7aa47168c483f63e0f550497a7",
+      "files_total": 1,
+      "source_files": [
+        "BrowserKit/Sources/ToolbarKit/AddressToolbar/LocationView/LocationView.swift"
+      ],
+      "opening_commit": "236edc66f9daeecff17400a8c8a0052e0ca009b6",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36516,
+      "created_at": "2026-11-10T14:41:45Z",
+      "merged_at": "2026-11-10T17:37:47Z",
+      "merged_head": "5ef6e61587995380c6100103167576052569ea8a",
+      "base_ref": "37aa36e4313ece21880b895ec7f15d01ba081a1b",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/BrowserViewControllerLayoutManager.swift"
+      ],
+      "opening_commit": "5ef6e61587995380c6100103167576052569ea8a",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36512,
+      "created_at": "2026-11-10T10:39:24Z",
+      "merged_at": "2026-11-11T17:13:53Z",
+      "merged_head": "25a140e3168503832f48266b57e8659f159353cd",
+      "base_ref": "49f17ecc6af31d3287f1c452da612bd290090f7a",
+      "files_total": 11,
+      "source_files": [
+        "BrowserKit/Package.swift",
+        "BrowserKit/Sources/WebDataTransfer/WebDataTransfer.swift",
+        "firefox-ios/Client/Application/SceneDelegate.swift",
+        "firefox-ios/Client/Frontend/BrowserDataTransfer/BrowserDataTransferActivityHandler.swift",
+        "firefox-ios/Client/Frontend/BrowserDataTransfer/BrowserDataTransferAvailability.swift"
+      ],
+      "opening_commit": "0cd63c4f61679c4d96277e5818c594aa7b5ff67a",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36510,
+      "created_at": "2026-11-10T02:56:16Z",
+      "merged_at": "2026-11-10T15:00:38Z",
+      "merged_head": "1cc3242cbef49582bbbe6237bff9fc6f45736265",
+      "base_ref": "13c95cb20e4c9570af2175529802f597cf010f40",
+      "files_total": 5,
+      "source_files": [
+        "firefox-ios/Client/VPN/VPNManager.swift",
+        "firefox-ios/Client/VPN/VPNMiddleware.swift",
+        "firefox-ios/Client/VPN/VPNServerManager.swift"
+      ],
+      "opening_commit": "1cc3242cbef49582bbbe6237bff9fc6f45736265",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36508,
+      "created_at": "2026-11-09T22:44:02Z",
+      "merged_at": "2026-11-10T10:47:54Z",
+      "merged_head": "b7a9bf9a4c26686e3c64dd5bad11eb0e64106528",
+      "base_ref": "13c95cb20e4c9570af2175529802f597cf010f40",
+      "files_total": 1,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/BrowserViewControllerLayoutManager.swift"
+      ],
+      "opening_commit": "b7a9bf9a4c26686e3c64dd5bad11eb0e64106528",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 36501,
+      "created_at": "2026-11-09T16:04:00Z",
+      "merged_at": "2026-11-11T13:43:37Z",
+      "merged_head": "e9691ae0d3a6e07a45015f2681b289dfe9106447",
+      "base_ref": "dec06222ea477f891c982fdae1a979e41211d1be",
+      "files_total": 14,
+      "source_files": [
+        "BrowserKit/Sources/ComponentLibrary/AIAnswerCardView.swift",
+        "BrowserKit/Sources/ComponentLibrary/AIBackgroundEffectView.swift",
+        "BrowserKit/Sources/QuickAnswersKit/UI/QuickAnswersContentView.swift",
+        "BrowserKit/Sources/QuickAnswersKit/UI/QuickAnswersViewController.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/AnimationController.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/BorderView.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/InfoView.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SnapshotLayoutCalculator.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummarizeController.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryAnswerCell.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryTitleCell.swift"
+      ],
+      "opening_commit": "eef7a2c7e045a816dfff64f9e1fc6dc53b7862aa",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36500,
+      "created_at": "2026-11-09T16:03:55Z",
+      "merged_at": "2026-11-11T13:43:35Z",
+      "merged_head": "dec06222ea477f891c982fdae1a979e41211d1be",
+      "base_ref": "96f03f4b36eb3f4f3ee0fe523bc41034f6f9f016",
+      "files_total": 12,
+      "source_files": [
+        "BrowserKit/Sources/SummarizeKit/UI/SummarizeController.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummarizeViewConfiguration.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryAnswerCell.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryBrandCell.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryCellUX.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryTextCell.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryTitleCell.swift",
+        "BrowserKit/Sources/SummarizeKit/UI/SummaryView/SummaryView.swift",
+        "firefox-ios/Client/Application/AccessibilityIdentifiers.swift",
+        "firefox-ios/Client/Coordinators/SummarizeCoordinator.swift"
+      ],
+      "opening_commit": "443bfc43537244b89fe6ee1d74806b2fb95f9905",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36499,
+      "created_at": "2026-11-09T16:03:48Z",
+      "merged_at": "2026-11-11T13:43:34Z",
+      "merged_head": "96f03f4b36eb3f4f3ee0fe523bc41034f6f9f016",
+      "base_ref": "49f17ecc6af31d3287f1c452da612bd290090f7a",
+      "files_total": 4,
+      "source_files": [
+        "BrowserKit/Sources/ComponentLibrary/AIAnswerCardView.swift",
+        "BrowserKit/Sources/ComponentLibrary/AIBackgroundEffectView.swift",
+        "BrowserKit/Sources/QuickAnswersKit/UI/QuickAnswersContentView.swift",
+        "BrowserKit/Sources/QuickAnswersKit/UI/QuickAnswersViewController.swift"
+      ],
+      "opening_commit": "c590612f69d9292ba5188cb367b106c2bd5afd06",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 36498,
+      "created_at": "2026-11-09T16:03:31Z",
+      "merged_at": "2026-11-10T09:26:03Z",
+      "merged_head": "cb54c832abc8433cccbdcbaf44784339aba01084",
+      "base_ref": "c7391e704b09c887a69caf59cec38141528c9699",
+      "files_total": 3,
+      "source_files": [
+        "firefox-ios/Client/Frontend/Browser/BrowserViewController/Extensions/BrowserViewController+WebViewDelegates.swift",
+        "firefox-ios/Client/TabManagement/Tab.swift"
+      ],
+      "opening_commit": "cb54c832abc8433cccbdcbaf44784339aba01084",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    }
+  ]
+}

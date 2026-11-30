@@ -1,0 +1,997 @@
+{
+  "summary": {
+    "repo": "kickstarter/ios-oss",
+    "language": "swift",
+    "fetched_at": "2026-11-30T11:27:00.118Z",
+    "pull_requests": 50,
+    "span": {
+      "newest_created": "2026-08-03T17:01:45Z",
+      "oldest_created": "2026-05-29T01:39:56Z"
+    },
+    "opening_commit": {
+      "by_force_push_before": 19,
+      "by_commit_dates": 24,
+      "unrecoverable": 7,
+      "recovered_and_fetchable": 43,
+      "differs_from_merged_head": 27
+    },
+    "note": "Commit dates can be set by authors; a recovered opening commit is a best estimate. GH Archive was not checked."
+  },
+  "prs": [
+    {
+      "number": 2946,
+      "created_at": "2026-08-03T17:01:45Z",
+      "merged_at": "2026-08-04T20:19:50Z",
+      "merged_head": "1a5553db70c9a1bf25d94d883cdce56da585416d",
+      "base_ref": "2b5bb000e7c82d75573cf10cab6167cb2b9a33b4",
+      "files_total": 12,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/ReportProject/ReportProjectFormView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/ReportProject/ReportProjectInfoView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/ReportProjectInfoListItem.swift",
+        "KsApi/Sources/KsApi/MockService.swift",
+        "KsApi/Sources/KsApi/Service.swift",
+        "KsApi/Sources/KsApi/ServiceType.swift",
+        "KsApi/Sources/KsApi/models/ReportProjectInfoListItem+GraphAPI.swift",
+        "KsApi/Sources/KsApi/models/ReportProjectInfoListItem.swift",
+        "Library/Sources/Library/Library/String+SimpleHTML.swift",
+        "Library/Sources/Library/Library/ViewModels/ReportProjectInfoViewModel.swift"
+      ],
+      "opening_commit": "afa82f68f62f6f38e78f02377b9db4e658ca59e9",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2937,
+      "created_at": "2026-07-28T20:13:54Z",
+      "merged_at": "2026-08-03T18:13:52Z",
+      "merged_head": "94e815644aff1ce1bc23cd0bfd82948681f449a7",
+      "base_ref": "4082ff57aa4a9e8f0c39e231bc0601114ecf2c94",
+      "files_total": 13,
+      "source_files": [
+        "GraphAPI/GraphAPITestMocks/FlaggingNode+Mock.graphql.swift",
+        "GraphAPI/GraphAPITestMocks/Query+Mock.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FlaggingOptionsQuery.graphql.swift",
+        "GraphAPI/Sources/Schema/Enums/Feature.graphql.swift",
+        "GraphAPI/Sources/Schema/Enums/FlaggingContent.graphql.swift",
+        "GraphAPI/Sources/Schema/Enums/FlaggingKind.graphql.swift",
+        "GraphAPI/Sources/Schema/Enums/FlaggingNodeKind.graphql.swift",
+        "GraphAPI/Sources/Schema/Enums/NonDeprecatedFlaggingKind.graphql.swift",
+        "GraphAPI/Sources/Schema/Objects/FlaggingNode.graphql.swift",
+        "GraphAPI/Sources/Schema/SchemaMetadata.graphql.swift"
+      ],
+      "opening_commit": "e8b9e7cd05d1ce62a99999a0e9cc9f275aad1a95",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2936,
+      "created_at": "2026-07-28T18:55:03Z",
+      "merged_at": "2026-08-03T18:12:49Z",
+      "merged_head": "2428fe8951c7a0a96e3bb039b5eeb8e6c0b7a8c9",
+      "base_ref": "4082ff57aa4a9e8f0c39e231bc0601114ecf2c94",
+      "files_total": 8,
+      "source_files": [
+        "Library/Sources/Library/Library/ViewModels/PledgeCTAContainerViewViewModel.swift",
+        "Library/Sources/Library/Library/ViewModels/ProjectNavigationSelectorViewModel.swift",
+        "Library/Sources/Library/Library/ViewModels/ProjectPageViewModel.swift"
+      ],
+      "opening_commit": "fef96bc2eef91ea8a37da378d3ca69957896e2dd",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2935,
+      "created_at": "2026-07-28T18:40:04Z",
+      "merged_at": "2026-07-30T16:04:46Z",
+      "merged_head": "de2a789b3549ed858dda80aa759b99453c9d685f",
+      "base_ref": "ab302ed3baff48710ffe21bc4794c4213586a403",
+      "files_total": 4,
+      "source_files": [
+        "Library/Sources/Library/Library/ViewModels/PledgeCTAContainerViewViewModel.swift",
+        "Library/Sources/Library/Library/ViewModels/ProjectPageViewModel.swift"
+      ],
+      "opening_commit": "de2a789b3549ed858dda80aa759b99453c9d685f",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2934,
+      "created_at": "2026-07-28T14:32:40Z",
+      "merged_at": "2026-07-28T16:15:21Z",
+      "merged_head": "e87a02c10cd4c488c3b6ffc8014f1f272d3c0031",
+      "base_ref": "f3a28fd467966c719858361302ca740274134bb5",
+      "files_total": 1,
+      "source_files": [
+        "Library/Sources/Library/Library/ViewModels/ProjectPageViewModel.swift"
+      ],
+      "opening_commit": "e87a02c10cd4c488c3b6ffc8014f1f272d3c0031",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2933,
+      "created_at": "2026-07-27T21:42:19Z",
+      "merged_at": "2026-07-28T16:44:30Z",
+      "merged_head": "b10c93acf02be0e643b1f50d4e45e64f722c5cb6",
+      "base_ref": "0272b0fb8e992e350742b5f4a088b2c87b32a056",
+      "files_total": 4,
+      "source_files": [
+        "Library/Sources/Library/Library/ViewModels/PledgeCTAContainerViewViewModel.swift",
+        "Library/Sources/Library/Library/ViewModels/ProjectPageViewModel.swift"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2931,
+      "created_at": "2026-07-27T14:01:44Z",
+      "merged_at": "2026-07-27T14:30:59Z",
+      "merged_head": "b6a38b5e27b5f6850e411991cddd29203ad44a2f",
+      "base_ref": "85485cd0d6ba69182cd6bf840e79a6629969b098",
+      "files_total": 2,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/ReportProject/ReportProjectFormView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/ReportProject/ReportProjectInfoView.swift"
+      ],
+      "opening_commit": "b6a38b5e27b5f6850e411991cddd29203ad44a2f",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2926,
+      "created_at": "2026-07-21T15:55:09Z",
+      "merged_at": "2026-07-23T21:13:55Z",
+      "merged_head": "facfdd991cf52704ad236ca3101fa79d7e89e229",
+      "base_ref": "302ae0df895f72fd4b3f4c45b6d69641ad04d54e",
+      "files_total": 16,
+      "source_files": [
+        "GraphAPI/Sources/Fragments/RewardFragment.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchAddOnsQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchBackingQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchBackingWithIncrementsRefundedQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchProjectRewardsByIdQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchSortedProjectRewardsByIdQuery.graphql.swift",
+        "GraphAPI/Sources/Schema/Enums/Feature.graphql.swift",
+        "KsApi/Sources/KsApi/MockService.swift",
+        "KsApi/Sources/KsApi/Service.swift"
+      ],
+      "opening_commit": "e54a436520f9686f2a0eb94cad86d4b0c4da2a34",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2925,
+      "created_at": "2026-07-21T14:52:49Z",
+      "merged_at": "2026-07-23T17:58:46Z",
+      "merged_head": "d7eecc060a83d69e6ac7d5506586e8fa3edf6f16",
+      "base_ref": "c1bc4ae639869ecd88be195d9452f96c2981ee35",
+      "files_total": 12,
+      "source_files": [
+        "GraphAPI/GraphAPITestMocks/UserBackingsConnection+Mock.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchUserBackingsQuery.graphql.swift",
+        "KsApi/Sources/KsApi/MockService.swift",
+        "KsApi/Sources/KsApi/Service.swift",
+        "KsApi/Sources/KsApi/ServiceType.swift",
+        "KsApi/Sources/KsApi/models/ErroredBackingsEnvelope.swift",
+        "Library/Sources/Library/Library/ViewModels/ActivitiesViewModel.swift"
+      ],
+      "opening_commit": "c5000e3a3e4209991e2582eb8b259f185802b332",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2924,
+      "created_at": "2026-07-20T20:34:13Z",
+      "merged_at": "2026-08-07T01:16:15Z",
+      "merged_head": "7a814df5ef33ea9a39c8cddceb793ea2b915e132",
+      "base_ref": "45fa234042c2de633cf849a3668a78b0b7db0cf2",
+      "files_total": 21,
+      "source_files": [
+        "GraphAPI/Package.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchProjectByParamQuery.graphql.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/ProjectPage/Controller/ProjectPageViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/SharedViews/PledgeCTAContainerView.swift",
+        "KsApi/Sources/KsApi/models/ExtendedProjectProperties.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/Project+FetchProjectQueryData.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/Project+ProjectFragment.swift",
+        "Library/Package.swift",
+        "Library/Sources/Library/Library/ViewModels/ProjectPageViewModel.swift",
+        "ServerDrivenUI/Package.swift",
+        "ServerDrivenUI/Sources/ServerDrivenUI/RichTextElement.swift",
+        "ServerDrivenUI/Sources/ServerDrivenUI/RichTextView.swift"
+      ],
+      "opening_commit": "2cc95a9b9d7f5e56c74dc4f8c9f9674238567467",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2923,
+      "created_at": "2026-07-20T20:19:11Z",
+      "merged_at": "2026-07-21T18:26:10Z",
+      "merged_head": "35ca61375064f3a9e75af323bceb337cc8ffe8e0",
+      "base_ref": "68d235bd315e232abc76b1f5b837aec90232fa0e",
+      "files_total": 2,
+      "source_files": [
+        "Experimentation/Sources/Experimentation/Features/StatsigFeature.swift",
+        "Library/Sources/Library/Library/Statsig/StatsigFeature+Helpers.swift"
+      ],
+      "opening_commit": "35ca61375064f3a9e75af323bceb337cc8ffe8e0",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2921,
+      "created_at": "2026-07-20T16:50:01Z",
+      "merged_at": "2026-07-20T19:53:03Z",
+      "merged_head": "59918c6d9e14a0b3fc9be23a2abd97ce816119e1",
+      "base_ref": "ed6a926c224a7118a3eb78f70c28acaa3960525d",
+      "files_total": 1,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedViewController.swift"
+      ],
+      "opening_commit": "5ab59d6af1246cf2ef1899256961232f6dcf382f",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2920,
+      "created_at": "2026-07-20T14:07:41Z",
+      "merged_at": "2026-07-23T13:07:13Z",
+      "merged_head": "89184becb48992d194adaab6b396c0a0c8f55324",
+      "base_ref": "edefad4896b1e8d1c26b1c8cd02a2998ef58cdf8",
+      "files_total": 37,
+      "source_files": [
+        "GraphAPI/GraphAPITestMocks/Reward+Mock.graphql.swift",
+        "GraphAPI/Sources/Fragments/BackingFragment.graphql.swift",
+        "GraphAPI/Sources/Fragments/RewardFragment.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchAddOnsQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchBackingQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchBackingWithIncrementsRefundedQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchProjectRewardsByIdQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchSortedProjectRewardsByIdQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchUserBackingsQuery.graphql.swift",
+        "KsApi/Sources/KsApi/MockService.swift",
+        "KsApi/Sources/KsApi/Service.swift",
+        "KsApi/Sources/KsApi/models/Reward.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/Reward+RewardFragment.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/ShippingRule+ShippingRuleFragment.swift",
+        "KsApi/Sources/KsApi/models/lenses/RewardLenses.swift",
+        "KsApi/Sources/KsApi/models/templates/RewardTemplates.swift"
+      ],
+      "opening_commit": "4543c2fe083f349a89093ff7e7695abd5c2c4f95",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2919,
+      "created_at": "2026-07-20T14:06:50Z",
+      "merged_at": "2026-07-20T18:49:16Z",
+      "merged_head": "1ca1d42e10a312136c19df7ce4c217534c9b3031",
+      "base_ref": "ed6a926c224a7118a3eb78f70c28acaa3960525d",
+      "files_total": 5,
+      "source_files": [
+        "GraphAPI/Sources/Operations/Queries/FetchBackingWithIncrementsRefundedQuery.graphql.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/Backing+BackingFragment.swift",
+        "Library/Sources/Library/Library/SharedFunctions.swift"
+      ],
+      "opening_commit": "5c5d1a8173d688784405e8101d1f428edc1c5604",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2918,
+      "created_at": "2026-07-16T21:28:09Z",
+      "merged_at": "2026-07-20T15:32:42Z",
+      "merged_head": "f300db278feefcb01a188e3cb708ca83ddb6a141",
+      "base_ref": "822776a88ca0fd1b950fcbf56be475a9dba6cab9",
+      "files_total": 6,
+      "source_files": [
+        "GraphAPI/Sources/Fragments/BackingFragment.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchBackingWithIncrementsRefundedQuery.graphql.swift",
+        "GraphAPI/Sources/Schema/SchemaMetadata.graphql.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/Backing+BackingFragment.swift"
+      ],
+      "opening_commit": "f300db278feefcb01a188e3cb708ca83ddb6a141",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2917,
+      "created_at": "2026-07-16T17:20:05Z",
+      "merged_at": "2026-07-21T17:34:27Z",
+      "merged_head": "47723353366614124aa50d5c032b64d8afaea70d",
+      "base_ref": "bede8bd80aa9eba50c923eeb95ae26395da9c9dc",
+      "files_total": 35,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedBottomOverlayView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedOverlayView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/SharedViews/FrostedGlassBackgroundView.swift",
+        "Library/Sources/Library/Library/VideoFeedItem+Constructor.swift",
+        "Library/Sources/Library/Library/VideoFeedItem.swift"
+      ],
+      "opening_commit": "f131684ea304596a4e3670b40fd2cab99b24fc13",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2916,
+      "created_at": "2026-07-16T16:21:29Z",
+      "merged_at": "2026-07-20T23:04:53Z",
+      "merged_head": "a19003d1d55e988df096b6887641df6fec2b3445",
+      "base_ref": "1878875a8d431357b3875850b23e9327a8785429",
+      "files_total": 29,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedBottomOverlayView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedOverlayView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedRightRailView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/SharedViews/FrostedGlassBackgroundView.swift"
+      ],
+      "opening_commit": "256c269ee5b698d22d694913220692263a1c5828",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2914,
+      "created_at": "2026-07-15T17:49:11Z",
+      "merged_at": "2026-07-15T18:56:18Z",
+      "merged_head": "9d7fe0cb64063a76be4fb3c7b76612512178d04a",
+      "base_ref": "6fd9b84f5e0f1276e831b58a193fe2136e645c73",
+      "files_total": 12,
+      "source_files": [
+        "GraphAPI/Sources/Fragments/BackingFragment.graphql.swift",
+        "GraphAPI/Sources/Fragments/RewardFragment.graphql.swift",
+        "GraphAPI/Sources/Fragments/ShippingRuleFragment.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchAddOnsQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchBackingQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchBackingWithIncrementsRefundedQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchProjectRewardsByIdQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchSortedProjectRewardsByIdQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchUserBackingsQuery.graphql.swift",
+        "GraphAPI/Sources/Schema/InputObjects/UpdateUserAccountInput.graphql.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/ShippingRule+ShippingRuleFragment.swift"
+      ],
+      "opening_commit": "9d7fe0cb64063a76be4fb3c7b76612512178d04a",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2911,
+      "created_at": "2026-07-09T17:40:04Z",
+      "merged_at": "2026-07-16T12:50:23Z",
+      "merged_head": "8186c5c20ed4aa1291889db1a37a60837a559a7e",
+      "base_ref": "29bb160bcad808785fffd845b70d245ed6d2790d",
+      "files_total": 39,
+      "source_files": [
+        "GraphAPI/GraphAPITestMocks/Project+Mock.graphql.swift",
+        "GraphAPI/Sources/Fragments/ProjectFragment.graphql.swift",
+        "GraphAPI/Sources/Fragments/ProjectStatsFragment.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchAddOnsQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchBackingQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchProjectByParamQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchUserBackingsQuery.graphql.swift",
+        "GraphAPI/Sources/Schema/SchemaMetadata.graphql.swift",
+        "KsApi/Sources/KsApi/MockService.swift",
+        "KsApi/Sources/KsApi/ProjectPageFetcher.swift",
+        "KsApi/Sources/KsApi/Service.swift",
+        "KsApi/Sources/KsApi/ServiceType.swift",
+        "KsApi/Sources/KsApi/models/ErroredBackingsEnvelope.swift",
+        "KsApi/Sources/KsApi/models/ProjectAndBackingEnvelope.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/Project+FetchAddOnsQueryData.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/Project+FetchProjectQueryData.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/Project+ProjectFragment.swift",
+        "Library/Sources/Library/Library/ViewModels/ProjectPageViewModel.swift"
+      ],
+      "opening_commit": "c24c8ac54340aced1f7bdba01aa36da9329bedaa",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2910,
+      "created_at": "2026-07-09T16:46:50Z",
+      "merged_at": "2026-07-15T21:27:00Z",
+      "merged_head": "74a0629682158a6a1aa3cc3f0cee8f55eae2bedf",
+      "base_ref": "70ac870d1eb6e805c4de149179174d44379e43f3",
+      "files_total": 13,
+      "source_files": [
+        "GraphAPI/Sources/Operations/Queries/FetchProjectByParamQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchProjectBySlugQuery.graphql.swift",
+        "GraphAPI/Sources/Schema/SchemaMetadata.graphql.swift",
+        "KsApi/Sources/KsApi/MockService.swift",
+        "KsApi/Sources/KsApi/Service.swift",
+        "KsApi/Sources/KsApi/ServiceType.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/Project+FetchProjectQueryData.swift"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2909,
+      "created_at": "2026-07-09T15:31:50Z",
+      "merged_at": "2026-07-15T13:15:16Z",
+      "merged_head": "97fa372dacc31b29732937972448b3fd700a3546",
+      "base_ref": "a15d35fb34f87464bbca0a8bbe1005492194d317",
+      "files_total": 3,
+      "source_files": [
+        "Experimentation/Sources/Experimentation/Experiments/InstantPledgeButtonExperiment.swift",
+        "Experimentation/Sources/Experimentation/Experiments/StatsigExperiment.swift",
+        "Library/Sources/Library/Library/Statsig/StatsigExperiment+Helpers.swift"
+      ],
+      "opening_commit": "97fa372dacc31b29732937972448b3fd700a3546",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2908,
+      "created_at": "2026-07-08T17:36:55Z",
+      "merged_at": "2026-07-15T12:50:31Z",
+      "merged_head": "2000ab8e09717681bc1660a743a72549ad4ab06b",
+      "base_ref": "a15d35fb34f87464bbca0a8bbe1005492194d317",
+      "files_total": 17,
+      "source_files": [
+        "GraphAPI/Sources/Fragments/ProjectDatesFragment.graphql.swift",
+        "GraphAPI/Sources/Fragments/ProjectFragment.graphql.swift",
+        "GraphAPI/Sources/Fragments/ProjectStatsFragment.graphql.swift",
+        "GraphAPI/Sources/Fragments/ProjectVideoFragment.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchAddOnsQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchBackingQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchProjectByIdQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchProjectBySlugQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchUserBackingsQuery.graphql.swift",
+        "GraphAPI/Sources/Schema/SchemaMetadata.graphql.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/Project+ProjectFragment.swift"
+      ],
+      "opening_commit": "accfee6a1f4fb0a6ec6d25c14e44e183bbc8b167",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2906,
+      "created_at": "2026-07-07T18:34:20Z",
+      "merged_at": "2026-07-09T13:29:33Z",
+      "merged_head": "e721ba35825769df2afb07efa17ec3c335dfd1e3",
+      "base_ref": "af22944f95c49529aa05ca75983713789bee7e1e",
+      "files_total": 14,
+      "source_files": [
+        "GraphAPI/Sources/Fragments/ExtendedProjectPropertiesFragment.graphql.swift",
+        "GraphAPI/Sources/Fragments/ProjectFragment.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchAddOnsQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchBackingQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchProjectByIdQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchProjectBySlugQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchUserBackingsQuery.graphql.swift",
+        "GraphAPI/Sources/Schema/Enums/Feature.graphql.swift",
+        "GraphAPI/Sources/Schema/SchemaMetadata.graphql.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/Project+ProjectFragment.swift"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2905,
+      "created_at": "2026-07-06T17:02:33Z",
+      "merged_at": "2026-07-16T13:16:13Z",
+      "merged_head": "a98405d61c7a560860cb15354854972029ba7917",
+      "base_ref": "70ac870d1eb6e805c4de149179174d44379e43f3",
+      "files_total": 17,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/Discovery/Controller/DiscoveryPageViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/Discovery/Views/Cells/VideoFeedBannerCell.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/Discovery/Views/VideoFeedBannerView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/Search/Controller/SearchViewController.swift"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2904,
+      "created_at": "2026-07-02T13:47:47Z",
+      "merged_at": "2026-07-06T17:16:18Z",
+      "merged_head": "c28057b59683a55184d8f0b428021f9d0a9a8486",
+      "base_ref": "203971bdf40f3a3a5071ce0c1fbc4eb3cad5b094",
+      "files_total": 3,
+      "source_files": [
+        "Library/Sources/Library/Library/ViewModels/ShippingRulesViewModel.swift"
+      ],
+      "opening_commit": "c28057b59683a55184d8f0b428021f9d0a9a8486",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2901,
+      "created_at": "2026-06-26T00:55:39Z",
+      "merged_at": "2026-06-30T17:17:35Z",
+      "merged_head": "65ce115c4c9f5754cf6dc500a1d3c1bf0016619b",
+      "base_ref": "2dada1807743190c982d7e364edaf9f8b943e357",
+      "files_total": 1,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedViewController.swift"
+      ],
+      "opening_commit": "65ce115c4c9f5754cf6dc500a1d3c1bf0016619b",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2900,
+      "created_at": "2026-06-25T21:01:23Z",
+      "merged_at": "2026-07-01T17:56:37Z",
+      "merged_head": "985bd6b751626d8fcaa2f7e5b797a47b8e5017c4",
+      "base_ref": "2dada1807743190c982d7e364edaf9f8b943e357",
+      "files_total": 14,
+      "source_files": [
+        "GraphAPI/Sources/Fragments/PPOBackingFragment.graphql.swift",
+        "GraphAPI/Sources/Fragments/PPOCardFragment.graphql.swift",
+        "GraphAPI/Sources/Fragments/ProjectCardFragment.graphql.swift",
+        "GraphAPI/Sources/Fragments/ProjectPamphletMainCellPropertiesFragment.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchMyBackedProjectsQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchMySavedProjectsQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchPledgedProjectsQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/FetchSimilarProjectsQuery.graphql.swift",
+        "GraphAPI/Sources/Operations/Queries/SearchQuery.graphql.swift",
+        "GraphAPI/Sources/Schema/Enums/Feature.graphql.swift",
+        "GraphAPI/Sources/Schema/SchemaMetadata.graphql.swift"
+      ],
+      "opening_commit": "1a809d4db989b3107bbccd772b87b4f5c430ae6d",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2897,
+      "created_at": "2026-06-24T16:46:56Z",
+      "merged_at": "2026-06-25T05:24:44Z",
+      "merged_head": "1e41d8c76a41a35fd0734d278c2f1054856fbada",
+      "base_ref": "070e2a43eb86f1bc636305fcb236cd432eb42437",
+      "files_total": 2,
+      "source_files": [
+        "Library/Sources/Library/Library/ViewModels/VideoFeedViewModel.swift"
+      ],
+      "opening_commit": "8382b349678a146ba49118ab1501b0d571b60149",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2896,
+      "created_at": "2026-06-23T13:58:11Z",
+      "merged_at": "2026-06-24T05:29:40Z",
+      "merged_head": "5b9ad512bd0f608821398d49290ad2be4208af0d",
+      "base_ref": "3ce2612bdb06d63a66c451ce1986466aedae89fe",
+      "files_total": 30,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/ProjectPage/Controller/ProjectCreatorViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/FundedPercentageCircleView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedOverlayView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedRightRailView.swift"
+      ],
+      "opening_commit": "c77324657d79e02a279a0bb6b36d3292a7744e19",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2895,
+      "created_at": "2026-06-23T13:42:34Z",
+      "merged_at": "2026-06-23T16:42:49Z",
+      "merged_head": "061bf80188ce361ce6737d910336586554164d3c",
+      "base_ref": "3ce2612bdb06d63a66c451ce1986466aedae89fe",
+      "files_total": 5,
+      "source_files": [
+        "Experimentation/Sources/Experimentation/Experiments/FullScreenCheckoutExperiment.swift",
+        "Experimentation/Sources/Experimentation/Experiments/StatsigExperiment.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/ProjectPage/Controller/ProjectPageViewController.swift",
+        "Library/Sources/Library/Library/Statsig/StatsigExperiment+Helpers.swift"
+      ],
+      "opening_commit": "bd349787df4ff6aa52c357f215a6e0fcc2f2fb0c",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2894,
+      "created_at": "2026-06-23T08:35:53Z",
+      "merged_at": "2026-06-24T18:01:28Z",
+      "merged_head": "65bea70ed939b8fb92da0d76f4e34f978860a5ba",
+      "base_ref": "3ce2612bdb06d63a66c451ce1986466aedae89fe",
+      "files_total": 10,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Cell/VideoFeedCell.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedBottomOverlayView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedOverlayView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedProgressBarView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/VideoPlayer/VideoFeedVideoPlayer.swift",
+        "Library/Sources/Library/Library/Tracking/KSRAnalytics.swift",
+        "Library/Sources/Library/Library/ViewModels/VideoFeedViewModel.swift"
+      ],
+      "opening_commit": "3136ca0b9a2f6ee16ee24a158821b25d27c53bf5",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2893,
+      "created_at": "2026-06-22T16:26:51Z",
+      "merged_at": "2026-07-02T14:16:49Z",
+      "merged_head": "5174d8e667492619adb828f1bd73834e56092451",
+      "base_ref": "37b9cc62444747213f10a6661bcccef840d073a7",
+      "files_total": 3,
+      "source_files": [
+        "Experimentation/Sources/Experimentation/StatsigClient.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/AppDelegateViewModel.swift"
+      ],
+      "opening_commit": "5174d8e667492619adb828f1bd73834e56092451",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2892,
+      "created_at": "2026-06-22T15:46:20Z",
+      "merged_at": "2026-06-23T06:36:57Z",
+      "merged_head": "1f30530310abf1cbfda6447acf05e2769848f828",
+      "base_ref": "37b9cc62444747213f10a6661bcccef840d073a7",
+      "files_total": 2,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/FundedPercentageCircleView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedRightRailView.swift"
+      ],
+      "opening_commit": "1f30530310abf1cbfda6447acf05e2769848f828",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2891,
+      "created_at": "2026-06-17T16:20:14Z",
+      "merged_at": "2026-06-22T15:44:05Z",
+      "merged_head": "ac7e4ce60ff7766a84147a79fae61b83e765f3b7",
+      "base_ref": "d0bb6dc3145e028e2d3119456811b53a46c3f117",
+      "files_total": 8,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/Discovery/Controller/DiscoveryPageViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/Search/Controller/SearchViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Cell/VideoFeedCell.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedBannerPresenting.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedViewController.swift",
+        "Library/Sources/Library/Library/ViewModels/VideoFeedViewModel.swift"
+      ],
+      "opening_commit": "8ee62468a00549eee14568f7dd8d2c36e3c50ffb",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2890,
+      "created_at": "2026-06-17T14:34:09Z",
+      "merged_at": "2026-06-22T14:31:56Z",
+      "merged_head": "384479a23f98e2d8e1a62bdc1b92ae957de3a32b",
+      "base_ref": "d0bb6dc3145e028e2d3119456811b53a46c3f117",
+      "files_total": 2,
+      "source_files": [
+        "Library/Sources/Library/Library/Navigation.swift",
+        "Library/Sources/Library/Library/ViewModels/PledgeManagerWebViewModel.swift"
+      ],
+      "opening_commit": "384479a23f98e2d8e1a62bdc1b92ae957de3a32b",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2889,
+      "created_at": "2026-06-16T18:58:28Z",
+      "merged_at": "2026-06-18T19:25:57Z",
+      "merged_head": "edfdf369338f3f5de03984e9364f13f125be2506",
+      "base_ref": "e0b82d5751f51c93291113a3c2ab4ff595d4c221",
+      "files_total": 1,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/RewardsCollection/Controller/RewardsCollectionViewController.swift"
+      ],
+      "opening_commit": "edfdf369338f3f5de03984e9364f13f125be2506",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2888,
+      "created_at": "2026-06-16T17:27:32Z",
+      "merged_at": "2026-06-16T20:14:37Z",
+      "merged_head": "093dbdf6b515ae227c01b1e801ae0cca9083e54c",
+      "base_ref": "6723180872446fa3ebd36a4a629c99af1ff65fcc",
+      "files_total": 4,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Cell/VideoFeedCell.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/State/VideoFeedPlaybackState.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/VideoPlayer/VideoFeedVideoPlayer.swift"
+      ],
+      "opening_commit": "455faf27a01bd96adf15361f03e77d4d9257fa6e",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2886,
+      "created_at": "2026-06-11T20:36:29Z",
+      "merged_at": "2026-06-16T20:07:35Z",
+      "merged_head": "54d25fa42028a30e6eeba6f3f6a2ed1e7e76b266",
+      "base_ref": "e0b82d5751f51c93291113a3c2ab4ff595d4c221",
+      "files_total": 4,
+      "source_files": [
+        "Experimentation/Sources/Experimentation/Experiments/MoveNoRewardOptionExperiment.swift",
+        "Experimentation/Sources/Experimentation/Experiments/StatsigExperiment.swift",
+        "Library/Sources/Library/Library/Statsig/StatsigExperiment+Helpers.swift",
+        "Library/Sources/Library/Library/ViewModels/RewardsCollectionViewModel.swift"
+      ],
+      "opening_commit": "cac8ab9d60624caf8bf295bc719ec67af3ecddfd",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2885,
+      "created_at": "2026-06-11T16:08:21Z",
+      "merged_at": "2026-06-16T18:37:11Z",
+      "merged_head": "3bebbc69707bb49ee418a1a756b9a615372f0168",
+      "base_ref": "ff5c941a1bfafea9ea917d4d7ccf5b614e2bab95",
+      "files_total": 9,
+      "source_files": [
+        "KsApi/Sources/KsApi/MockService.swift",
+        "KsApi/Sources/KsApi/Service.swift",
+        "KsApi/Sources/KsApi/ServiceType.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/Project+FetchProjectRewardsByIdQueryData.swift",
+        "Library/Sources/Library/Library/ViewModels/RewardsCollectionViewModel+NoRewardInsertion.swift",
+        "Library/Sources/Library/Library/ViewModels/RewardsCollectionViewModel.swift"
+      ],
+      "opening_commit": "cbd11b72d61d09f14682da3f378f2d23dbae897e",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2884,
+      "created_at": "2026-06-10T19:32:19Z",
+      "merged_at": "2026-06-16T16:12:33Z",
+      "merged_head": "c11a8bf1e36e9f8b173ef46fe8076d1e7470f4e4",
+      "base_ref": "ff5c941a1bfafea9ea917d4d7ccf5b614e2bab95",
+      "files_total": 8,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/Discovery/Controller/DiscoveryPageViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/Discovery/Views/Cells/VideoFeedBannerCell.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/Discovery/Views/VideoFeedBannerView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/Search/Controller/SearchViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedBannerPresenting.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedViewController.swift",
+        "Library/Sources/Library/Library/ViewModels/VideoFeedViewModel.swift"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2883,
+      "created_at": "2026-06-10T15:29:41Z",
+      "merged_at": "2026-06-10T19:42:54Z",
+      "merged_head": "ec3c4c95a8a0d4913e6963d78cb92d7303224470",
+      "base_ref": "602125b3118f9af2a67caf582629921eced0c898",
+      "files_total": 8,
+      "source_files": [
+        "Experimentation/Sources/Experimentation/Experiments/FullScreenCheckoutExperiment.swift",
+        "Experimentation/Sources/Experimentation/Experiments/NullExperiment.swift",
+        "Experimentation/Sources/Experimentation/Experiments/StatsigExperiment.swift",
+        "Experimentation/Sources/Experimentation/Experiments/iOSTestExperiment.swift",
+        "Experimentation/Sources/Experimentation/Experiments/iOSTestExperimentInLayer.swift",
+        "Experimentation/Sources/Experimentation/StatsigClient.swift",
+        "Library/Sources/Library/Library/Statsig/StatsigExperiment+Helpers.swift"
+      ],
+      "opening_commit": "ec3c4c95a8a0d4913e6963d78cb92d7303224470",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2882,
+      "created_at": "2026-06-10T14:00:36Z",
+      "merged_at": "2026-06-16T19:29:14Z",
+      "merged_head": "580ef405f08eacc7da58b49c91ba1f439a15e4b7",
+      "base_ref": "e0b82d5751f51c93291113a3c2ab4ff595d4c221",
+      "files_total": 6,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Cell/VideoFeedCell.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedOverlayView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedRightRailView.swift",
+        "Library/Sources/Library/Library/ViewModels/VideoFeedViewModel.swift"
+      ],
+      "opening_commit": "43235765965cf3d2b25a5c5bff43c442bee6d2b4",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2881,
+      "created_at": "2026-06-09T21:26:49Z",
+      "merged_at": "2026-06-10T14:17:35Z",
+      "merged_head": "9627e83bc0ee1925d941bb7fdd74ff2d95946b79",
+      "base_ref": "c63f6c88ec744c6200afebd37a6cf74a7eb1d332",
+      "files_total": 3,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Cell/VideoFeedCell.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedOverlayView.swift"
+      ],
+      "opening_commit": "9627e83bc0ee1925d941bb7fdd74ff2d95946b79",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2880,
+      "created_at": "2026-06-09T16:12:14Z",
+      "merged_at": "2026-06-10T14:11:59Z",
+      "merged_head": "12ac2a494176b4cf1ce062c38651483b070d3aed",
+      "base_ref": "c63f6c88ec744c6200afebd37a6cf74a7eb1d332",
+      "files_total": 6,
+      "source_files": [
+        "KsApi/Sources/KsApi/MockService.swift",
+        "KsApi/Sources/KsApi/Service.swift",
+        "KsApi/Sources/KsApi/ServiceType.swift",
+        "KsApi/Sources/KsApi/models/graphql/adapters/Project+FetchProjectRewardsByIdQueryData.swift",
+        "Library/Sources/Library/Library/ViewModels/RewardsCollectionViewModel.swift"
+      ],
+      "opening_commit": "12ac2a494176b4cf1ce062c38651483b070d3aed",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2879,
+      "created_at": "2026-06-09T15:20:25Z",
+      "merged_at": "2026-06-16T16:39:09Z",
+      "merged_head": "b5f8a986582525f0834289489ac6d01a8ca242eb",
+      "base_ref": "8979e7fc36858ec6a0637449b6f587cad08a104c",
+      "files_total": 17,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Cell/VideoFeedCell.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedOverlayView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedToastContainerView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/State/VideoFeedPlaybackState.swift",
+        "Library/Sources/Library/Library/ViewModels/VideoFeedViewModel.swift"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2878,
+      "created_at": "2026-06-04T15:51:34Z",
+      "merged_at": "2026-06-08T21:32:28Z",
+      "merged_head": "2789e6c67c5eae84036082010043d5cad4cce393",
+      "base_ref": "5255025c2725d3b4c14802560a0eaad0d5e33215",
+      "files_total": 5,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/VideoPlayer/VideoFeedVideoPlayer.swift",
+        "Library/Sources/Library/Library/ViewModels/DiscoveryPageViewModel.swift",
+        "Library/Sources/Library/Library/ViewModels/SearchViewModel.swift"
+      ],
+      "opening_commit": "53e988bb854bd4883dbd7ae778312b1ebf60c12c",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2877,
+      "created_at": "2026-06-03T15:38:16Z",
+      "merged_at": "2026-06-03T19:14:07Z",
+      "merged_head": "0a1702542fc97a6cc8604fab6a531aa87b55d273",
+      "base_ref": "1e28d77521798ac57a3e45db2e890188a4d14aa8",
+      "files_total": 3,
+      "source_files": [
+        "KsApi/Sources/KsApiTestHelpers/ProjectCardFragment+TestHelpers.swift",
+        "Library/Sources/Library/Library/Paginate.swift"
+      ],
+      "opening_commit": null,
+      "opening_method": "unrecoverable",
+      "opening_reason": "force-pushed, and the earlier head was committed after opening",
+      "opening_fetchable": false,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 2876,
+      "created_at": "2026-06-02T15:57:55Z",
+      "merged_at": "2026-06-03T19:32:33Z",
+      "merged_head": "19c34bf4f1a25b812fac6351003e04833c4fc6b6",
+      "base_ref": "1e28d77521798ac57a3e45db2e890188a4d14aa8",
+      "files_total": 6,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/Discovery/Controller/DiscoveryPageViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/Search/Controller/SearchViewController.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedViewController.swift",
+        "Library/Sources/Library/Library/LoginIntent.swift",
+        "Library/Sources/Library/Library/ViewModels/LoginToutViewModel.swift",
+        "Library/Sources/Library/Library/ViewModels/VideoFeedViewModel.swift"
+      ],
+      "opening_commit": "357542bd41e9091311c4b25464c899b402274ce0",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2875,
+      "created_at": "2026-06-01T15:20:26Z",
+      "merged_at": "2026-06-02T14:27:45Z",
+      "merged_head": "d517b9a14b37650439bd03894963099c30898f9d",
+      "base_ref": "b3d77c1afdfb3468e517226533e3b56ea36809bb",
+      "files_total": 21,
+      "source_files": [
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/FundedPercentageCircleView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedBottomOverlayView.swift",
+        "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Overlay/VideoFeedToastView.swift",
+        "Library/Sources/Library/Library/VideoFeedItem+Constructor.swift",
+        "Library/Sources/Library/Library/VideoFeedItem.swift"
+      ],
+      "opening_commit": "300e364ad8d34b16f28d2b8fda902db4cc55bb48",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 2874,
+      "created_at": "2026-05-29T01:39:56Z",
+      "merged_at": "2026-06-10T20:17:44Z",
+      "merged_head": "c94e6e5e47b4653e861db3197ae8beeca03f9052",
+      "base_ref": "c63f6c88ec744c6200afebd37a6cf74a7eb1d332",
+      "files_total": 5,
+      "source_files": [
+        "ServerDrivenUI/Sources/ServerDrivenUI/Blocks/OEmbedBlock.swift",
+        "ServerDrivenUI/Sources/ServerDrivenUI/RichTextElement.swift",
+        "ServerDrivenUI/Sources/ServerDrivenUI/RichTextGQLConversions.swift",
+        "ServerDrivenUI/Sources/ServerDrivenUI/RichTextView.swift"
+      ],
+      "opening_commit": "330a2ca19fa6b3a4e4bf15b575a9e1fd07cb4e4b",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    }
+  ]
+}

@@ -1,0 +1,1022 @@
+{
+  "summary": {
+    "repo": "Expensify/App",
+    "language": "tsx",
+    "fetched_at": "2026-11-30T11:39:53.183Z",
+    "pull_requests": 50,
+    "span": {
+      "newest_created": "2026-11-24T18:02:06Z",
+      "oldest_created": "2026-11-20T00:25:09Z"
+    },
+    "opening_commit": {
+      "by_force_push_before": 1,
+      "by_commit_dates": 49,
+      "unrecoverable": 0,
+      "recovered_and_fetchable": 50,
+      "differs_from_merged_head": 34
+    },
+    "note": "Commit dates can be set by authors; a recovered opening commit is a best estimate. GH Archive was not checked."
+  },
+  "prs": [
+    {
+      "number": 107873,
+      "created_at": "2026-11-24T18:02:06Z",
+      "merged_at": "2026-11-24T23:02:27Z",
+      "merged_head": "6c64f4e32093197f4a5fce0dd893caec29af29a9",
+      "base_ref": "152a0f633c10f834409372abdd76f941925e6768",
+      "files_total": 18,
+      "source_files": [
+        "src/components/Search/SearchContextDefinitions.ts",
+        "src/components/Search/SearchList/ListItem/useLiveRowCapabilities.ts",
+        "src/components/Search/SearchResultsProvider.tsx",
+        "src/components/Search/hooks/useSearchSnapshot.ts",
+        "src/components/Search/types.ts",
+        "src/libs/SearchUIUtils.ts",
+        "src/selectors/Rule.ts"
+      ],
+      "opening_commit": "6c64f4e32093197f4a5fce0dd893caec29af29a9",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107856,
+      "created_at": "2026-11-24T15:57:40Z",
+      "merged_at": "2026-11-24T16:13:13Z",
+      "merged_head": "2e48ee300294b4ab7ab10a8c81b125dc8d1f342c",
+      "base_ref": "8863a8d721cf27e5fa92d0d966c4a9dde53493e2",
+      "files_total": 1,
+      "source_files": [
+        "src/pages/Insights/details/buildInsightsDetailsQuery.ts"
+      ],
+      "opening_commit": "2e48ee300294b4ab7ab10a8c81b125dc8d1f342c",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107850,
+      "created_at": "2026-11-24T15:06:18Z",
+      "merged_at": "2026-11-24T16:51:13Z",
+      "merged_head": "8e18e4367c6f45c7f34f6493865c30c607acdfcb",
+      "base_ref": "9874313c8d5bfc03c11d094ad3266d0d53e7266e",
+      "files_total": 3,
+      "source_files": [
+        "src/CONST/index.ts",
+        "src/hooks/useSearchBulkActions.ts",
+        "src/pages/Search/SearchReportsMergeReports.tsx"
+      ],
+      "opening_commit": "8e18e4367c6f45c7f34f6493865c30c607acdfcb",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107836,
+      "created_at": "2026-11-24T12:06:40Z",
+      "merged_at": "2026-11-24T21:02:47Z",
+      "merged_head": "472d9ec25401951a9a1d5b080e471b43a055cd58",
+      "base_ref": "b7bd2e60a86738b411cb0b766ecabd0b34c6351c",
+      "files_total": 4,
+      "source_files": [
+        "src/components/Navigation/FlatNavigationBar/FlatNavSupportalItem/index.tsx",
+        "src/components/Navigation/FlatNavigationBar/index.tsx"
+      ],
+      "opening_commit": "472d9ec25401951a9a1d5b080e471b43a055cd58",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107833,
+      "created_at": "2026-11-24T11:54:19Z",
+      "merged_at": "2026-11-24T16:54:52Z",
+      "merged_head": "e0109962146f8198dc1e9dcb1624ce879d99cce1",
+      "base_ref": "b7bd2e60a86738b411cb0b766ecabd0b34c6351c",
+      "files_total": 33,
+      "source_files": [
+        "src/CONST/SENTRY_LABEL.ts",
+        "src/ROUTES.ts",
+        "src/SCREENS.ts",
+        "src/languages/de.ts",
+        "src/languages/el.ts",
+        "src/languages/en.ts",
+        "src/languages/es.ts",
+        "src/languages/fr.ts",
+        "src/languages/it.ts",
+        "src/languages/ja.ts",
+        "src/languages/nl.ts",
+        "src/languages/pl.ts",
+        "src/languages/pt-BR.ts",
+        "src/languages/zh-hans.ts",
+        "src/libs/Navigation/AppNavigator/ModalStackNavigators/index.tsx",
+        "src/libs/Navigation/linkingConfig/RELATIONS/WORKSPACE_TO_RHP.ts",
+        "src/libs/Navigation/linkingConfig/config.ts",
+        "src/libs/Navigation/paramLists/WorkspaceSettingsParamList.ts",
+        "src/pages/workspace/accounting/digits/advanced/DigitsAdvancedAccountUtils.ts",
+        "src/pages/workspace/accounting/digits/advanced/DigitsAdvancedPage.tsx",
+        "src/pages/workspace/accounting/digits/advanced/DigitsBankAccountSelectPage.tsx",
+        "src/pages/workspace/accounting/digits/advanced/DigitsBillPaymentAccountPage.tsx",
+        "src/pages/workspace/accounting/digits/advanced/DigitsExpensifyCardSettlementAccountPage.tsx",
+        "src/pages/workspace/accounting/digits/advanced/DigitsExportMethodPage.tsx",
+        "src/pages/workspace/accounting/digits/advanced/DigitsTravelBillingPayableAccountPage.tsx",
+        "src/pages/workspace/accounting/digits/advanced/DigitsTravelBillingSettlementAccountPage.tsx",
+        "src/pages/workspace/accounting/useConnectedAccountingIntegration.tsx",
+        "src/pages/workspace/accounting/utils.tsx"
+      ],
+      "opening_commit": "53400ba013844315121fdd7c158e2fda13597120",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107831,
+      "created_at": "2026-11-24T11:28:27Z",
+      "merged_at": "2026-11-24T20:44:07Z",
+      "merged_head": "e8198d58021a66ac3beb8cd31dba783bbde3e489",
+      "base_ref": "b7bd2e60a86738b411cb0b766ecabd0b34c6351c",
+      "files_total": 4,
+      "source_files": [
+        "src/hooks/useTransactionInlineEdit.ts",
+        "src/libs/ReportUtils.ts",
+        "src/libs/actions/TransactionInlineEdit.ts"
+      ],
+      "opening_commit": "598bf43b83e2b31620b5532e9dd975909d44f316",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107829,
+      "created_at": "2026-11-24T11:14:57Z",
+      "merged_at": "2026-11-24T15:09:39Z",
+      "merged_head": "49da5ead5cdee5f8fca63da1925910a799242fa8",
+      "base_ref": "b7bd2e60a86738b411cb0b766ecabd0b34c6351c",
+      "files_total": 7,
+      "source_files": [
+        "src/components/DropdownField.tsx",
+        "src/components/PopoverWithMeasuredContent/PopoverWithMeasuredContentBase.tsx",
+        "src/hooks/useRemeasureOnWindowResize/index.native.ts",
+        "src/hooks/useRemeasureOnWindowResize/index.ts",
+        "src/hooks/useRemeasureOnWindowResize/types.ts"
+      ],
+      "opening_commit": "eb67fb8a2ec3167453bdd344988d2f7be7abfa59",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107805,
+      "created_at": "2026-11-24T04:41:17Z",
+      "merged_at": "2026-11-24T18:35:28Z",
+      "merged_head": "61eb33d474d158d20c71315709ba0443aa157226",
+      "base_ref": "d7c37c01c1f789576fce663d34cc8255e4a55f51",
+      "files_total": 8,
+      "source_files": [
+        "src/components/DistanceRequest/DistanceRequestRenderItem.tsx",
+        "src/components/MenuItem/layout/MenuItemRoot.tsx",
+        "src/components/MoneyRequestConfirmationList/sections/CategoryField.tsx",
+        "src/components/MoneyRequestConfirmationList/sections/RateField.tsx"
+      ],
+      "opening_commit": "595172e500c25e3635c81bd67f844306e6df7109",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107803,
+      "created_at": "2026-11-24T04:39:12Z",
+      "merged_at": "2026-11-24T20:48:13Z",
+      "merged_head": "cde9ff5e7151b64431414a87971362013f1d0883",
+      "base_ref": "d7c37c01c1f789576fce663d34cc8255e4a55f51",
+      "files_total": 8,
+      "source_files": [
+        "src/components/MoneyReportHeaderPrimaryAction/PayPrimaryAction.tsx",
+        "src/components/ReportActionItem/MoneyRequestReportPreview/PayActionButton.tsx",
+        "src/components/Search/SearchList/ListItem/ExpenseReportListItem.tsx",
+        "src/components/Search/SearchList/ListItem/ReportListItemHeader.tsx",
+        "src/components/Search/SearchList/ListItem/TransactionListItem/index.tsx"
+      ],
+      "opening_commit": "7fc155f289d2f8f03155d12ed0650ecb4574b8b5",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107794,
+      "created_at": "2026-11-24T02:37:15Z",
+      "merged_at": "2026-11-24T23:16:58Z",
+      "merged_head": "06fcb472a2b0ba751b1b75a6b17957e66a40f497",
+      "base_ref": "c360d53bc66ffe3f168d0722635449085647c3fa",
+      "files_total": 3,
+      "source_files": [
+        "src/pages/iou/request/step/IOURequestStepConfirmation/index.tsx",
+        "src/pages/iou/request/step/confirmation/ReceiptFileValidator.tsx"
+      ],
+      "opening_commit": "06fcb472a2b0ba751b1b75a6b17957e66a40f497",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107790,
+      "created_at": "2026-11-24T00:58:19Z",
+      "merged_at": "2026-11-24T01:18:18Z",
+      "merged_head": "f9d52482fe6c22628c0d1acb2a13b0f1380de92b",
+      "base_ref": "7017f57c2126aef7b796284da9d6430414adc410",
+      "files_total": 35,
+      "source_files": [
+        "src/CONST/SENTRY_LABEL.ts",
+        "src/CONST/index.ts",
+        "src/ONYXKEYS.ts",
+        "src/languages/de.ts",
+        "src/languages/el.ts",
+        "src/languages/en.ts",
+        "src/languages/es.ts",
+        "src/languages/fr.ts",
+        "src/languages/it.ts",
+        "src/languages/ja.ts",
+        "src/languages/nl.ts",
+        "src/languages/pl.ts",
+        "src/languages/pt-BR.ts",
+        "src/languages/zh-hans.ts",
+        "src/libs/AccountingUtils.ts",
+        "src/libs/ExportOnyxState/masking.ts",
+        "src/libs/IntegrationWaitlistUtils.ts",
+        "src/libs/accountingIntegrationIconNames.ts",
+        "src/libs/actions/Welcome/index.ts",
+        "src/pages/OnboardingAccounting/AccountingOptionRow.tsx",
+        "src/pages/OnboardingAccounting/BaseOnboardingAccounting.tsx",
+        "src/pages/OnboardingAccounting/accountingOptions.ts",
+        "src/pages/OnboardingInterestedFeatures/BaseOnboardingInterestedFeatures.tsx",
+        "src/pages/workspace/accounting/AccountingContext/index.tsx",
+        "src/pages/workspace/accounting/IntegrationWaitlistRow.tsx",
+        "src/pages/workspace/accounting/useConnectedAccountingIntegration.tsx",
+        "src/pages/workspace/accounting/utils.tsx",
+        "src/pages/workspace/connections/useAccountingConnectionListings.ts",
+        "src/styles/index.ts",
+        "src/styles/variables.ts"
+      ],
+      "opening_commit": "f9d52482fe6c22628c0d1acb2a13b0f1380de92b",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107773,
+      "created_at": "2026-11-23T20:49:28Z",
+      "merged_at": "2026-11-23T20:59:46Z",
+      "merged_head": "f1948367a89fd5cea39bb744c01377e8c3aa9490",
+      "base_ref": "37def18e28f71d81175e7dbde51e181dd8b1e00f",
+      "files_total": 1,
+      "source_files": [
+        "src/libs/actions/IOU/Receipt.ts"
+      ],
+      "opening_commit": "f1948367a89fd5cea39bb744c01377e8c3aa9490",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107771,
+      "created_at": "2026-11-23T20:25:38Z",
+      "merged_at": "2026-11-23T21:49:34Z",
+      "merged_head": "4b6c3bc985e5f2f904cacdecd31d17633c414a92",
+      "base_ref": "f7d607ca133c56cf50266271b0fd9fe596bb92da",
+      "files_total": 4,
+      "source_files": [
+        "src/pages/home/InsightsSection/InsightsSectionContent.tsx",
+        "src/pages/home/InsightsSection/useHomeInsightConfigs.ts"
+      ],
+      "opening_commit": "54533b2342a1f88e49ec0b928efe66297254fffe",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107748,
+      "created_at": "2026-11-23T16:49:44Z",
+      "merged_at": "2026-11-24T20:07:14Z",
+      "merged_head": "0a3c455599c555497b5e09e381c37f8808e8c32c",
+      "base_ref": "5395d5208004d9cb0123fee97b2691de94605fa0",
+      "files_total": 8,
+      "source_files": [
+        "src/CONST/index.ts",
+        "src/pages/Insights/InsightsDashboard.tsx",
+        "src/pages/Insights/charts/InsightsChartWidget.tsx",
+        "src/pages/Insights/dashboardSpecs.ts",
+        "src/pages/Insights/details/InsightsDetailsPage.tsx",
+        "src/pages/Insights/useAccessibleDashboards.ts"
+      ],
+      "opening_commit": "5cc899fefdf1b47209e94babd78192c84bc66c34",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107746,
+      "created_at": "2026-11-23T16:45:54Z",
+      "merged_at": "2026-11-23T19:56:06Z",
+      "merged_head": "2b70a4370be2b78b37a894104490cfe972c03e26",
+      "base_ref": "e1f5686a169c2efb4c174e8017ccfed85c242d12",
+      "files_total": 9,
+      "source_files": [
+        "src/hooks/useExpenseDefaultCardNames.ts",
+        "src/hooks/useExpenseDefaultConditionNames.ts",
+        "src/hooks/useExpenseDefaultSubmitterNames.ts",
+        "src/libs/MerchantTypeRulesUtils.ts",
+        "src/pages/workspace/rules/DescribeNewRuleForm.tsx",
+        "src/pages/workspace/rules/MerchantRules/AddCardToMatchPage.tsx",
+        "src/pages/workspace/rules/MerchantRules/AddSubmitterToMatchPage.tsx",
+        "src/pages/workspace/rules/MerchantRules/ExpenseDefaultRulePageBase.tsx"
+      ],
+      "opening_commit": "86b789a1eca19a840dfc0dac1bbd3ace806cfbc3",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107745,
+      "created_at": "2026-11-23T16:43:23Z",
+      "merged_at": "2026-11-24T10:53:36Z",
+      "merged_head": "98e92ebd7c991e5aa6e048c7213cf2a6afa2fb72",
+      "base_ref": "e1f5686a169c2efb4c174e8017ccfed85c242d12",
+      "files_total": 17,
+      "source_files": [
+        "src/components/Search/ChartEmptyState.tsx",
+        "src/languages/de.ts",
+        "src/languages/el.ts",
+        "src/languages/en.ts",
+        "src/languages/es.ts",
+        "src/languages/fr.ts",
+        "src/languages/it.ts",
+        "src/languages/ja.ts",
+        "src/languages/nl.ts",
+        "src/languages/pl.ts",
+        "src/languages/pt-BR.ts",
+        "src/languages/zh-hans.ts",
+        "src/pages/Insights/InsightsDashboard.tsx",
+        "src/pages/Insights/charts/InsightsChartWidget.tsx",
+        "src/pages/Insights/controls/InsightsTagLevelControl.tsx"
+      ],
+      "opening_commit": "98e92ebd7c991e5aa6e048c7213cf2a6afa2fb72",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107727,
+      "created_at": "2026-11-23T13:07:51Z",
+      "merged_at": "2026-11-24T19:42:39Z",
+      "merged_head": "c7dfd341b96ca193db1a34498a539e9b58401aed",
+      "base_ref": "bddb9bc2f44852b45160db6f31233e9ef0723c76",
+      "files_total": 4,
+      "source_files": [
+        "src/components/Tables/WorkspaceDistanceRatesTable/WorkspaceDistanceRatesTableRow.tsx",
+        "src/components/Tables/WorkspaceDistanceRatesTable/index.tsx",
+        "src/pages/workspace/distanceRates/PolicyDistanceRatesPage.tsx"
+      ],
+      "opening_commit": "88adb81701ae99e7afe48845a97c880b65fee04a",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107713,
+      "created_at": "2026-11-23T12:04:26Z",
+      "merged_at": "2026-11-23T16:42:54Z",
+      "merged_head": "1ec3066bc7c8d442e3d6476679cca22cc07bd40f",
+      "base_ref": "bddb9bc2f44852b45160db6f31233e9ef0723c76",
+      "files_total": 10,
+      "source_files": [
+        "src/ROUTES.ts",
+        "src/libs/Navigation/AppNavigator/ModalStackNavigators/index.tsx",
+        "src/libs/Navigation/linkingConfig/RELATIONS/WORKSPACE_TO_RHP.ts",
+        "src/libs/actions/Policy/Policy.ts",
+        "src/pages/workspace/AccessOrNotFoundWrapper.tsx",
+        "src/pages/workspace/accounting/AccountingContext/index.tsx",
+        "src/pages/workspace/accounting/types.ts",
+        "src/pages/workspace/connections/ConnectionsAccountingPage.tsx",
+        "src/pages/workspace/hr/utils.ts",
+        "src/pages/workspace/upgrade/WorkspaceUpgradePage.tsx"
+      ],
+      "opening_commit": "567e3eb8ec3a367c38781907cfc639d80ce2a332",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107712,
+      "created_at": "2026-11-23T11:30:43Z",
+      "merged_at": "2026-11-24T22:50:13Z",
+      "merged_head": "a1c811d4373b2e36e797aaaa38d8fda509253d03",
+      "base_ref": "d7c37c01c1f789576fce663d34cc8255e4a55f51",
+      "files_total": 5,
+      "source_files": [
+        "src/components/Navigation/FlatNavigationBar/FlatNavCreateButton.tsx",
+        "src/components/Navigation/SupportalSwitcher/useSupportalSwitcherAnchor.ts",
+        "src/hooks/useAnchoredPopoverOpener.ts"
+      ],
+      "opening_commit": "9bf97a88499c39c98e67257c247e2224dde21f34",
+      "opening_method": "force-push-before",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107691,
+      "created_at": "2026-11-23T03:22:02Z",
+      "merged_at": "2026-11-24T17:05:28Z",
+      "merged_head": "27e1d3a9400d5379ce25f66e0a4a0d47dce817d3",
+      "base_ref": "37030638219c8eb63f97283def56b1a175db775e",
+      "files_total": 2,
+      "source_files": [
+        "src/components/Attachments/AttachmentCarousel/AttachmentCarouselView/index.tsx"
+      ],
+      "opening_commit": "a6fbd16e734d876d2bc6b01e897478b20b67b16a",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107690,
+      "created_at": "2026-11-23T02:41:49Z",
+      "merged_at": "2026-11-23T04:49:37Z",
+      "merged_head": "681deb2fbfb01d97e4e11b7961aa7d5917044a04",
+      "base_ref": "5de42f69e315de80aee82d2fdf01b283034ea8b6",
+      "files_total": 3,
+      "source_files": [
+        "src/CONST/index.ts",
+        "src/pages/workspace/rules/DescribeNewRuleForm.tsx",
+        "src/pages/workspace/rules/MerchantRules/ExpenseDefaultRulePageBase.tsx"
+      ],
+      "opening_commit": "d0fd3c5e6eecdf3a9711fd4f6f54868bc0baa678",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107688,
+      "created_at": "2026-11-22T19:36:16Z",
+      "merged_at": "2026-11-23T18:37:00Z",
+      "merged_head": "e245be5cadc46e7274f0286c540b223c931433c3",
+      "base_ref": "5de42f69e315de80aee82d2fdf01b283034ea8b6",
+      "files_total": 10,
+      "source_files": [
+        "src/hooks/useDeleteTransactions.ts",
+        "src/libs/actions/IOU/MoneyRequestBuilder.ts",
+        "src/libs/actions/IOU/PerDiem.ts",
+        "src/libs/actions/IOU/Split.ts",
+        "src/libs/actions/IOU/SplitTransactionUpdate.ts",
+        "src/libs/actions/IOU/TrackExpense.ts",
+        "src/pages/iou/updateSplitTransactionsFromSplitExpensesFlow.ts"
+      ],
+      "opening_commit": "e245be5cadc46e7274f0286c540b223c931433c3",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107659,
+      "created_at": "2026-11-21T15:34:50Z",
+      "merged_at": "2026-11-23T06:36:04Z",
+      "merged_head": "513074a0f074b46c8c27fc0f7a11f67b433666c3",
+      "base_ref": "a7622fcc66915d09ce9cea5448ea8959ccf2669b",
+      "files_total": 18,
+      "source_files": [
+        "src/components/MoneyReportHeaderPrimaryAction/SubmitPrimaryAction.tsx",
+        "src/components/ReportActionItem/MoneyRequestReportPreview/SubmitActionButton.tsx",
+        "src/hooks/useLifecycleActions.tsx",
+        "src/hooks/useNextStep.ts",
+        "src/libs/NextStepUtils.ts",
+        "src/libs/PolicyUtils/approvals.ts",
+        "src/libs/ReportPreviewActionUtils.ts",
+        "src/libs/ReportPrimaryActionUtils.ts",
+        "src/libs/ReportSecondaryActionUtils.ts",
+        "src/libs/ReportUtils.ts",
+        "src/libs/actions/Report/index.ts"
+      ],
+      "opening_commit": "a0061e916f9e243d8dc1e4aac636bb5938152e29",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107657,
+      "created_at": "2026-11-21T14:22:44Z",
+      "merged_at": "2026-11-23T06:34:26Z",
+      "merged_head": "85fc0f2a9f790b05e6a02ec42637621ec1839826",
+      "base_ref": "a7622fcc66915d09ce9cea5448ea8959ccf2669b",
+      "files_total": 15,
+      "source_files": [
+        "src/components/PersonalDetailsByLoginProvider.tsx",
+        "src/libs/actions/IOU/Split.ts",
+        "src/pages/iou/DynamicSplitBillDetailsPage.tsx",
+        "src/pages/iou/request/step/DynamicIOURequestStepDistanceManual.tsx",
+        "src/pages/iou/request/step/IOURequestStepDistance/handleMoneyRequestStepDistanceNavigation.ts",
+        "src/pages/iou/request/step/IOURequestStepDistance/hooks/useDistanceNavigation.ts",
+        "src/pages/iou/request/step/IOURequestStepDistance/hooks/useOdometerNavigation.ts",
+        "src/pages/iou/request/step/IOURequestStepDistanceGPS/index.native.tsx",
+        "src/pages/iou/request/step/confirmation/submission/useDistanceSubmission.ts",
+        "src/pages/iou/request/step/confirmation/submission/useSplitSubmission.ts"
+      ],
+      "opening_commit": "8b67a1616a5c94f0290cbdc5a7a2c567956b9935",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107645,
+      "created_at": "2026-11-21T03:58:29Z",
+      "merged_at": "2026-11-23T05:25:37Z",
+      "merged_head": "4685c7e66420565351437ceed349e83728ee0898",
+      "base_ref": "e41949db5a6815138b00e3c3a2e5f753eded5f83",
+      "files_total": 12,
+      "source_files": [
+        "src/components/Search/SearchRouter/useCreateNavigationSuggestions.ts",
+        "src/hooks/useCreateNewReport.tsx",
+        "src/libs/ReportUtils.ts",
+        "src/libs/actions/IOU/Duplicate.ts",
+        "src/libs/actions/Report/index.ts",
+        "src/pages/Search/EmptySearchView.tsx",
+        "src/pages/Search/SearchTransactionsChangeReport.tsx",
+        "src/pages/inbox/report/ReportActionCompose/AttachmentPickerWithMenuItems.tsx",
+        "src/pages/iou/request/step/DynamicIOURequestEditReport.tsx",
+        "src/pages/iou/request/step/DynamicIOURequestStepUpgrade.tsx",
+        "src/pages/iou/request/step/IOURequestStepReport/hooks/useReportPickerActions.ts"
+      ],
+      "opening_commit": "be7819e8c149739cbd29f34001705bd03e0f0188",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107639,
+      "created_at": "2026-11-21T02:12:34Z",
+      "merged_at": "2026-11-22T04:32:38Z",
+      "merged_head": "a655cf20ec2f21f1f308ebfe97194b913cb79e63",
+      "base_ref": "efaf89004b36029b59949eec02d0f4c3829d36b1",
+      "files_total": 3,
+      "source_files": [
+        "src/libs/migrateOnyx.ts",
+        "src/libs/migrations/RemoveNonArrayFrequentlyUsedEmojis.ts"
+      ],
+      "opening_commit": "a655cf20ec2f21f1f308ebfe97194b913cb79e63",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107628,
+      "created_at": "2026-11-20T21:19:24Z",
+      "merged_at": "2026-11-24T23:24:39Z",
+      "merged_head": "775a3fe01c2f2a77e653aaf1061a94a56f947cc6",
+      "base_ref": "82371da4d378136a928470441e6442461574cfca",
+      "files_total": 2,
+      "source_files": [
+        "src/libs/SearchQueryUtils.ts"
+      ],
+      "opening_commit": "e0430ffddad6029a58882be50df06e8920b7f8e5",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107622,
+      "created_at": "2026-11-20T20:15:37Z",
+      "merged_at": "2026-11-23T18:37:08Z",
+      "merged_head": "bf4ba755097e03e92465afff85fb11580a8e3755",
+      "base_ref": "48bd4427540f8be7e9d096ff1e44e656ea1c7d2c",
+      "files_total": 15,
+      "source_files": [
+        "src/CONST/index.ts",
+        "src/languages/de.ts",
+        "src/languages/el.ts",
+        "src/languages/en.ts",
+        "src/languages/es.ts",
+        "src/languages/fr.ts",
+        "src/languages/it.ts",
+        "src/languages/ja.ts",
+        "src/languages/nl.ts",
+        "src/languages/pl.ts",
+        "src/languages/pt-BR.ts",
+        "src/languages/zh-hans.ts",
+        "src/libs/ReportActionsUtils.ts",
+        "src/types/onyx/OriginalMessage.ts"
+      ],
+      "opening_commit": "99fdfea4fc71f5ebd72942ef34fc83b2bd192d6c",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107613,
+      "created_at": "2026-11-20T18:09:13Z",
+      "merged_at": "2026-11-24T02:52:12Z",
+      "merged_head": "33e885471c4b5d0ea9366d245d7a7cafb6cb1976",
+      "base_ref": "19a31f487bea8423982f61452cef5e703d08d01c",
+      "files_total": 9,
+      "source_files": [
+        "src/components/MenuItem/leaves/content/base/BaseMenuItemPrimaryText.tsx",
+        "src/components/MenuItem/leaves/content/base/types.ts",
+        "src/pages/workspace/WorkspaceOverviewPage.tsx",
+        "src/pages/workspace/rules/IndividualExpenseRulesSectionRevamp.tsx",
+        "src/pages/workspace/rules/MerchantRules/ExpenseDefaultRulePageBase.tsx"
+      ],
+      "opening_commit": "4f27886e4375395aadc7ef1c0d550d1c197e4ea3",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107612,
+      "created_at": "2026-11-20T17:34:42Z",
+      "merged_at": "2026-11-23T09:48:32Z",
+      "merged_head": "5db3dc4c398a0a9e3e75b43b915c99d2acfbd7db",
+      "base_ref": "f289ad56429e485d20b40fc90bbde7ae9bca90df",
+      "files_total": 2,
+      "source_files": [
+        "src/pages/workspace/upgrade/UpgradeConfirmation.tsx"
+      ],
+      "opening_commit": "5db3dc4c398a0a9e3e75b43b915c99d2acfbd7db",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107610,
+      "created_at": "2026-11-20T17:07:04Z",
+      "merged_at": "2026-11-24T23:23:54Z",
+      "merged_head": "3c8861aedef7540f6f07d1b2a3d9fb3a8d243668",
+      "base_ref": "83247b549bd816e89bfa1efefe1be89721e57cc5",
+      "files_total": 12,
+      "source_files": [
+        "src/hooks/useContactImport.ts",
+        "src/hooks/useContactImportNew.ts",
+        "src/hooks/usePersonalDetailSearchSelector/index.native.ts",
+        "src/hooks/useSearchSelector/index.native.ts",
+        "src/libs/ContactPermission/useContactPermissions.ts",
+        "src/libs/PhoneNumber.ts",
+        "src/pages/iou/request/ParticipantSearchResults.tsx"
+      ],
+      "opening_commit": "d156b1d66f401261c5a33072968e57a90b7c1686",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107595,
+      "created_at": "2026-11-20T15:26:58Z",
+      "merged_at": "2026-11-24T23:24:46Z",
+      "merged_head": "5e064a76b7f72a1be3abd52dcc1df178462f11b1",
+      "base_ref": "4a7933bd923df8cb04c5a0e64a54abbe309cef67",
+      "files_total": 3,
+      "source_files": [
+        "src/libs/actions/MergeAccounts.ts",
+        "src/pages/settings/Security/MergeAccounts/AccountValidatePage.tsx"
+      ],
+      "opening_commit": "5e064a76b7f72a1be3abd52dcc1df178462f11b1",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107591,
+      "created_at": "2026-11-20T14:35:39Z",
+      "merged_at": "2026-11-23T14:09:26Z",
+      "merged_head": "2be4d333b9a8ef1ece37091cefb3131ca7553fb3",
+      "base_ref": "5de42f69e315de80aee82d2fdf01b283034ea8b6",
+      "files_total": 6,
+      "source_files": [
+        "src/libs/actions/HybridApp/index.ts",
+        "src/libs/actions/OnyxUpdates.ts",
+        "src/libs/actions/SignInRedirect.ts",
+        "src/libs/actions/User.ts"
+      ],
+      "opening_commit": "e642772c75d2ae992d323fb6808a447e3a6a98d3",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107588,
+      "created_at": "2026-11-20T13:54:24Z",
+      "merged_at": "2026-11-24T20:10:32Z",
+      "merged_head": "195bb2cfff6ea2322547e88eea064fe533659baa",
+      "base_ref": "988b39e259e3312f9900d80b249dd238b95f4a41",
+      "files_total": 3,
+      "source_files": [
+        "scripts/findUnusedStyles.ts",
+        "src/styles/index.ts"
+      ],
+      "opening_commit": "27436e68193a93652fe7efb23eb05f45d79fc1c6",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107585,
+      "created_at": "2026-11-20T13:36:42Z",
+      "merged_at": "2026-11-20T19:24:04Z",
+      "merged_head": "bf148083001731d426033c1e9e67c13078377fbf",
+      "base_ref": "988b39e259e3312f9900d80b249dd238b95f4a41",
+      "files_total": 3,
+      "source_files": [
+        "src/libs/WorkflowUtils.ts",
+        "src/libs/actions/Workflow.ts"
+      ],
+      "opening_commit": "1227500417fd8e9438dc326d7af615611a0bc864",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107583,
+      "created_at": "2026-11-20T13:18:53Z",
+      "merged_at": "2026-11-20T20:03:04Z",
+      "merged_head": "a97e3bdd74aa9858184655130e73454874160acc",
+      "base_ref": "988b39e259e3312f9900d80b249dd238b95f4a41",
+      "files_total": 3,
+      "source_files": [
+        "src/components/Search/SortableColumnMenu.tsx",
+        "src/components/Table/ColumnHeaderMenu/index.tsx",
+        "src/components/Table/TableHeader.tsx"
+      ],
+      "opening_commit": "f3e3f16cdce3efc933f004d91af01a2aeb887f08",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107580,
+      "created_at": "2026-11-20T13:06:54Z",
+      "merged_at": "2026-11-24T18:48:46Z",
+      "merged_head": "0eacf08d27b1691dc6bbf5e96f011eb9a93d445f",
+      "base_ref": "988b39e259e3312f9900d80b249dd238b95f4a41",
+      "files_total": 18,
+      "source_files": [
+        "src/pages/workspace/WorkspaceInviteMessageApproverPage.tsx",
+        "src/pages/workspace/WorkspaceMembersPage.tsx",
+        "src/pages/workspace/members/WorkArrangementPage.tsx",
+        "src/pages/workspace/members/WorkspaceMemberCustomFieldPage.tsx",
+        "src/pages/workspace/members/WorkspaceMemberDetailsPage.tsx",
+        "src/pages/workspace/members/WorkspaceMemberDetailsRolePage.tsx",
+        "src/pages/workspace/members/WorkspaceMemberOfficeLocationPage.tsx",
+        "src/pages/workspace/members/WorkspaceMembersChangeOfficeLocationPage.tsx",
+        "src/pages/workspace/members/WorkspaceMembersChangeWorkArrangementPage.tsx",
+        "src/pages/workspace/withPolicyAndFullscreenLoading.tsx",
+        "src/pages/workspace/workflows/WorkspaceWorkflowsPayerPage.tsx",
+        "src/pages/workspace/workflows/approvals/WorkspaceWorkflowsApprovalsApproverPage.tsx"
+      ],
+      "opening_commit": "12864b2dfff0911244f023d65f4b809f819310d2",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107579,
+      "created_at": "2026-11-20T13:06:52Z",
+      "merged_at": "2026-11-23T18:53:27Z",
+      "merged_head": "f907d5deae22a5147507408a42aa96872bd47e12",
+      "base_ref": "e41949db5a6815138b00e3c3a2e5f753eded5f83",
+      "files_total": 4,
+      "source_files": [
+        "src/pages/workspace/accounting/digits/export/DigitsCompanyCardAccountPage.tsx",
+        "src/pages/workspace/accounting/digits/export/getDigitsCompanyCardAccount.ts"
+      ],
+      "opening_commit": "23f41ba731d492eb1df6f561746a3d277b22f4b8",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107575,
+      "created_at": "2026-11-20T12:56:23Z",
+      "merged_at": "2026-11-23T19:53:59Z",
+      "merged_head": "d343d09b133ac9e4f916d4aa0e0e5d9be4d11ecd",
+      "base_ref": "d75ece4542599dd8dad365a50e8e207b77ab7084",
+      "files_total": 19,
+      "source_files": [
+        "src/components/AmountTextInput.tsx",
+        "src/components/Navigation/MoreMenu/MoreMenuPopover.tsx",
+        "src/components/NumberWithSymbolForm.tsx",
+        "src/components/Picker/BasePicker.tsx",
+        "src/components/Pressable/GenericPressable/types.ts",
+        "src/components/SelectionList/ListItemComposed/ListItemPressable.tsx",
+        "src/components/TextInputWithSymbol/types.ts",
+        "src/components/TimePicker/TimePicker.tsx",
+        "src/libs/Navigation/AppNavigator/Navigators/getRHPFrameStyle/index.native.ts",
+        "src/libs/Navigation/AppNavigator/Navigators/getRHPFrameStyle/types.ts",
+        "src/pages/Search/SearchEditMultiple/SearchEditMultiplePage.tsx",
+        "src/setup/platformSetup/index.ts",
+        "src/types/utils/ReactNativeCompat.ts"
+      ],
+      "opening_commit": "c9d3ae80214e7cf23c285ee5a8bccb55fbfb3b85",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107574,
+      "created_at": "2026-11-20T12:54:36Z",
+      "merged_at": "2026-11-24T23:19:11Z",
+      "merged_head": "8d7a220659febf81e5b4af2e3a9a287a38426fc5",
+      "base_ref": "b7bd2e60a86738b411cb0b766ecabd0b34c6351c",
+      "files_total": 7,
+      "source_files": [
+        "src/components/Charts/SkiaWebChart/index.tsx",
+        "src/components/Charts/SkiaWebChart/useIsSkiaSurfaceUnavailable.ts"
+      ],
+      "opening_commit": "103030879a3b490fbae7286a573dba488d32a4ed",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107567,
+      "created_at": "2026-11-20T12:03:49Z",
+      "merged_at": "2026-11-23T12:03:29Z",
+      "merged_head": "ed8fece6a42dc930baaf0ea6352bb58dc965f492",
+      "base_ref": "988b39e259e3312f9900d80b249dd238b95f4a41",
+      "files_total": 18,
+      "source_files": [
+        "src/components/Modal/Global/WiseQuoteCarouselModalWrapper.tsx",
+        "src/components/Modal/Global/WiseQuoteConfirmModalWrapper.tsx",
+        "src/hooks/usePayWithWiseQuote.ts",
+        "src/hooks/useSearchBulkActions.ts",
+        "src/hooks/useWiseQuoteConfirmModal.ts",
+        "src/languages/de.ts",
+        "src/languages/el.ts",
+        "src/languages/en.ts",
+        "src/languages/es.ts",
+        "src/languages/fr.ts",
+        "src/languages/it.ts",
+        "src/languages/ja.ts",
+        "src/languages/nl.ts",
+        "src/languages/pl.ts",
+        "src/languages/pt-BR.ts",
+        "src/languages/zh-hans.ts",
+        "src/libs/WiseQuoteUtils.ts"
+      ],
+      "opening_commit": "815fa52cef9c86ada2ff0e9e73ace30acadefa35",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107552,
+      "created_at": "2026-11-20T11:18:30Z",
+      "merged_at": "2026-11-21T02:12:38Z",
+      "merged_head": "55583a73ed56fa2d148bab921718da9e47cce889",
+      "base_ref": "da1f0beb17d1c4de30fdb79c7bc9f16e5f940ca1",
+      "files_total": 4,
+      "source_files": [
+        "src/libs/Navigation/MoreMenu/getMoreMenuItems.ts"
+      ],
+      "opening_commit": "55583a73ed56fa2d148bab921718da9e47cce889",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107551,
+      "created_at": "2026-11-20T11:18:27Z",
+      "merged_at": "2026-11-21T02:41:05Z",
+      "merged_head": "80ff99a1adbff6004d84d510c38e979987499490",
+      "base_ref": "da1f0beb17d1c4de30fdb79c7bc9f16e5f940ca1",
+      "files_total": 2,
+      "source_files": [
+        "src/components/Navigation/MoreMenu/MoreMenuPopover.tsx"
+      ],
+      "opening_commit": "80ff99a1adbff6004d84d510c38e979987499490",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107536,
+      "created_at": "2026-11-20T08:46:55Z",
+      "merged_at": "2026-11-21T02:59:09Z",
+      "merged_head": "9e8c3e97ef882589b5e71b3a3022ef9523e3ec96",
+      "base_ref": "da1f0beb17d1c4de30fdb79c7bc9f16e5f940ca1",
+      "files_total": 21,
+      "source_files": [
+        "src/components/ReportActionItem/MoneyRequestReceiptView.tsx",
+        "src/libs/IOUAmountSubmission.ts",
+        "src/libs/ReceiptUploadRetryHandler/buildRetryPayload.ts",
+        "src/libs/ReceiptUploadRetryHandler/index.ts",
+        "src/libs/ReceiptUploadRetryHandler/types.ts",
+        "src/libs/actions/IOU/Duplicate.ts",
+        "src/libs/actions/IOU/MoneyRequest.ts",
+        "src/libs/actions/IOU/MoneyRequestBuilder.ts",
+        "src/libs/actions/IOU/TrackExpense.ts",
+        "src/pages/Share/SubmitDetailsPage.tsx",
+        "src/pages/iou/request/step/IOURequestStepScan/components/ScanSkipConfirmation.tsx",
+        "src/pages/iou/request/step/confirmation/submission/useRequestMoneySubmission.ts"
+      ],
+      "opening_commit": "76ef6405f58a92d203794f71716d7828f5c82af4",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107519,
+      "created_at": "2026-11-20T08:16:18Z",
+      "merged_at": "2026-11-20T19:25:07Z",
+      "merged_head": "a7214d9edbc94ef32ba9fdf978ed9343a178c16d",
+      "base_ref": "30ebe499ff08dda88b9f981ee6349d6b32a0a95d",
+      "files_total": 2,
+      "source_files": [
+        "src/libs/WorkflowUtils.ts"
+      ],
+      "opening_commit": "7ec2bb0e219f6509c8a1120a19d02df585eaa820",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107506,
+      "created_at": "2026-11-20T04:01:18Z",
+      "merged_at": "2026-11-20T15:25:10Z",
+      "merged_head": "95b59bfa7fdcb94c1fc425b2061b3dc977766c8a",
+      "base_ref": "f8e95192946cf1efad04f4a11dc2363176c2951e",
+      "files_total": 8,
+      "source_files": [
+        "src/components/Form/types.ts",
+        "src/components/MenuItemFieldInput.tsx",
+        "src/components/TextPicker/index.tsx",
+        "src/components/TextPicker/types.ts",
+        "src/components/WorkspaceConfirmationForm.tsx",
+        "src/pages/workspace/accounting/netsuite/import/NetSuiteImportCustomFieldNew/NetSuiteMenuWithTopDescriptionForm.tsx"
+      ],
+      "opening_commit": "d40ad9acc7214a4859a195d6712533fe1e2ea35d",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107505,
+      "created_at": "2026-11-20T04:01:17Z",
+      "merged_at": "2026-11-20T09:43:36Z",
+      "merged_head": "843859d2f1b55eed286d3e8490c3361aecb14cc5",
+      "base_ref": "a5f7cace7a7f2f195e280c4a59166f40f7659525",
+      "files_total": 4,
+      "source_files": [
+        "src/libs/TagsOptionsListUtils.ts"
+      ],
+      "opening_commit": "184ed0bf40f11004d71fbdc5d8df5386c7ad6e58",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107502,
+      "created_at": "2026-11-20T03:48:59Z",
+      "merged_at": "2026-11-20T07:07:08Z",
+      "merged_head": "a5c9df034e56e36d70e69d3bfb60ace8a294cd69",
+      "base_ref": "f8e95192946cf1efad04f4a11dc2363176c2951e",
+      "files_total": 3,
+      "source_files": [
+        "src/components/MenuItem/MenuItem.tsx",
+        "src/components/MenuItemGroup.tsx",
+        "src/pages/settings/Profile/ProfilePage.tsx"
+      ],
+      "opening_commit": "a5c9df034e56e36d70e69d3bfb60ace8a294cd69",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    },
+    {
+      "number": 107499,
+      "created_at": "2026-11-20T02:25:23Z",
+      "merged_at": "2026-11-20T09:39:29Z",
+      "merged_head": "2f0dbcb7bbb42fe2cf1834279b6b98fd20f3c427",
+      "base_ref": "d6cc7089a6bf43148042113d9eaf35e1599c8b3c",
+      "files_total": 6,
+      "source_files": [
+        "src/components/DisplayNames/types.ts",
+        "src/components/MenuItem/MenuItem.tsx"
+      ],
+      "opening_commit": "f0f346028af472e799828248a2e26a5347910e0f",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": true
+    },
+    {
+      "number": 107494,
+      "created_at": "2026-11-20T00:25:09Z",
+      "merged_at": "2026-11-23T17:51:38Z",
+      "merged_head": "c2852186bc4543f1237d99bb9caed2433dcb2e79",
+      "base_ref": "f8e95192946cf1efad04f4a11dc2363176c2951e",
+      "files_total": 6,
+      "source_files": [
+        "src/libs/ReportActionsUtils.ts",
+        "src/libs/SearchUIUtils.ts",
+        "src/libs/actions/OnyxDerived/configs/visibleReportActions.ts"
+      ],
+      "opening_commit": "c2852186bc4543f1237d99bb9caed2433dcb2e79",
+      "opening_method": "commit-dates",
+      "opening_fetchable": true,
+      "opening_differs_from_merged_head": false
+    }
+  ]
+}

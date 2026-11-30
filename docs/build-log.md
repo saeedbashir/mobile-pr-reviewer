@@ -393,3 +393,10 @@ The owner approved both changes before any work on them. The cases came first, a
 - **Training cutoff:** on 30 November 2026, Anthropic's model page still gave June 2026 for `claude-sonnet-5-5`, with no day. Under the protocol, the fix window starts on 1 July 2026 (`eval/bugfix/cutoff.json`). The page will be checked again just before the freeze.
 - **Known false alarm:** version 2 still reports Rocket.Chat #7903.
 - **Version 2 is not frozen.** That needs the owner's approval.
+
+## 30 November 2026: version 2 tuning round on real pull requests
+
+- **Why:** the owner chose to keep improving version 2 before freezing it. Perfect scores on the development cases could not show what was missing, so version 2 was run on 290 older public pull requests from repositories the final tests leave out ([write-up](../eval/realworld/tune-window-3.md)).
+- **Result:** 11 distinct findings, which an AI reviewer labelled 7 true, 3 plausible and 1 false. The owner has not reviewed the labels. **The 7 true ones are only 3 separate bugs, and only one was introduced by a pull request it was reported on.** These are tuning numbers. They do not show that version 2 is accurate, or better than version 1.
+- **It found a problem in version 2:** the wider RN-ASYNC-RACE wording probably made a false alarm on a WatermelonDB read more likely (Mattermost #10125). It also found an unstable false alarm, which version 1 has too, on `UIHostingConfiguration`'s content closure. Neither is fixed yet.
+- **Interrupted once:** a usage limit stopped 42 reviews. They were set aside and run again, not counted as clean.
