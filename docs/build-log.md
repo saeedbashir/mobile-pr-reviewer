@@ -340,3 +340,10 @@ Tests: 147, all passing without a key.
 
 - **Version 1 will not get a test-set run**, and real bug fixes replace hand-written cases for version 2 ([ADR 11](adr/0011-bug-fix-test-set.md)). The owner approved this after seeing the poor held-out results, and the record says so. The entry above, which says the rules stay frozen until that run, describes the earlier plan.
 - **The owner approved the [protocol](bug-fix-test-protocol.md)** before any rule changes or searches for bug fixes. It is frozen by the signed tag `v2-protocol-frozen`. Anthropic's model page listed June 2026 as the training cutoff for `claude-sonnet-5-5` on this date. Only the month is given, so the fix window would start on 1 July 2026. The cutoff is checked and recorded again at `v2-rules-frozen`.
+
+## 30 November 2026: first part of the bug-fix test tooling
+
+- **Built:** the protocol's rules for choosing, ordering, sampling and reporting cases (`eval/bugfix.ts`), the repository and fix searches (`scripts/bugfix.ts`), and the first blame step of tracing a bug. The 17 new tests use only made-up data and throwaway git repositories. The searches have not been run against GitHub.
+- **The searches cannot run early.** They stop unless both freeze tags are signed and in order, and nothing on the frozen list in `scripts/bugfix-git.ts` has changed. That list includes the protocol, rules, `src/`, scorer and collection scripts. They also refused to run in this repository, because `v2-rules-frozen` does not exist yet.
+- **One detail the protocol leaves open:** it asks for "an open-source licence" without saying how to check. The script accepts licences GitHub recognises that the Open Source Initiative has approved. Repositories whose licence GitHub cannot recognise are left out, even if it is open source.
+- **Not built yet:** screening records, the rest of the tracing checks, the owner's check sheet, and the two test runs with their scoring. These come before version 2 rule work, as the protocol requires.

@@ -28,7 +28,8 @@
     "testset:check": "tsx scripts/testset.ts check",
     "testset:hash": "tsx scripts/testset.ts hash",
     "testset:backup": "sh scripts/testset-backup.sh",
-    "label": "tsx scripts/label.ts"
+    "label": "tsx scripts/label.ts",
+    "bugfix": "tsx scripts/bugfix.ts"
   },
   "dependencies": {
     "@anthropic-ai/claude-code": "2.1.259",
