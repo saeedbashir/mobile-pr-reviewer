@@ -93,3 +93,11 @@ Every case gave the same result in all three repeats. All four files record comm
 | Kickstarter #2992 and Firefox #36837, app-lifetime false positives | Not rerun (see the section above) | Nothing reported in 3 of 3 |
 
 The held-out labels are unchanged: they judge the version 1 rules. As above, these are tuning results, not evidence about new code.
+
+## 30 November 2026: version 2, all four shipped rules together
+
+[dev-shipped-B1-v2](dev-shipped-B1-v2.md): every development case for the four shipped rules, 130 cases × 3 with B1, at `2c7b666` with nothing uncommitted. As in the Action, each review gets every shipped rule that applies to its files: two for Swift, three for React Native.
+
+All 390 reviews succeeded on the first attempt. **Every case was right in all three runs**: all 65 bugs were found, and none of the 55 look-alikes or 10 clean diffs was flagged. The two unchanged rules, IAP-TXN-LIFECYCLE and RN-EFFECT-CLEANUP, had no misses or false positives beside the longer rules. 8.26 USD at API prices, run on a subscription.
+
+The bar was set while the run was in progress, before any result was seen: version 2 is ready to freeze only if every review finishes and every case is right in all three runs. **Meeting it means ready to be tested, not accurate.** These cases are easy and helped shape the rules. Version 1 also had perfect scores on its development cases, and none of its 8 held-out findings was confirmed true.

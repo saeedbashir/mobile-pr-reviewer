@@ -1,0 +1,7 @@
+{
+  "model": "claude-sonnet-5-5",
+  "published": "Training data cutoff: Jun 2026 (month only)",
+  "start": "2026-07-01",
+  "source": "https://platform.claude.com/docs/en/about-claude/models/overview.md",
+  "checked_on": "2026-11-30"
+}

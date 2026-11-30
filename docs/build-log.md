@@ -386,3 +386,10 @@ The owner approved both changes before any work on them. The cases came first, a
 - **What happened:** a temporary script that compared the rules on real pull requests also downloaded 29 of Rocket.Chat's test files into the git-ignored cache. Vitest had no include setting, so the next `npm run check` tried to run them. All 29 failed, and none of their tests were counted. Some of their code may still have run before they failed, and this cannot be ruled out, because the error details were not kept. TypeScript and ESLint already skipped the cache, but Vitest did not.
 - **The failure was missed:** the check's output was piped through a filter, which hid that it had failed, so `9fb8c57` was pushed anyway. This project's 193 tests had passed, and so did CI, which has no cache.
 - **Fix:** `vitest.config.ts` limits Vitest to `test/`. With the 29 files still in place, Vitest listed only this project's tests. The files were then deleted. The copies made for the bug-fix test are never checked out, so they leave no files for Vitest to find.
+
+## 30 November 2026: version 2 checked before its freeze
+
+- **All four shipped rules were rerun together** at `2c7b666`: 130 development cases × 3, all right in every run, with no failed reviews ([results](../results/dev/README.md)). That meets the bar set before any result was seen. It means version 2 is ready to be tested, not that it is accurate.
+- **Training cutoff:** on 30 November 2026, Anthropic's model page still gave June 2026 for `claude-sonnet-5-5`, with no day. Under the protocol, the fix window starts on 1 July 2026 (`eval/bugfix/cutoff.json`). The page will be checked again just before the freeze.
+- **Known false alarm:** version 2 still reports Rocket.Chat #7903.
+- **Version 2 is not frozen.** That needs the owner's approval.
