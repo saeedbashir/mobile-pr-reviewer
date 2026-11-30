@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- [Held-out results](eval/realworld/heldout-1.md) from 296 public pull requests: none of the shipped rules' 8 findings was confirmed true (1 plausible, 7 false). Labelled by an AI reviewer, then corrected and reviewed by the owner. No rule changes; the rules stay frozen until the test-set run.
+
 ## v0.1.2, 29 November 2026
 
 - Marketplace branding and a description that does not claim accuracy figures not yet published.

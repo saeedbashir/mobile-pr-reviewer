@@ -1,0 +1,313 @@
+{
+  "window": "heldout",
+  "note": "One label per distinct finding (same rule, file and quoted evidence). Labelled by an AI reviewer, then corrected and reviewed by the owner, after the results were seen. 'at' is when the AI first labelled the entry, 'revised_at' is its latest change, 'reviewed_at' is when the owner's review of all the final labels was recorded, and 'original' is the first label and note. Entries 10 to 12 went from true to plausible to false.",
+  "labels": [
+    {
+      "key": "kickstarter/ios-oss|SW-RETAIN-CYCLE|Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedViewController.swift|Binding( get: { self.viewModel.isMuted }, set: { [weak self] _ in self?.viewModel.toggleMute() } )",
+      "repo": "kickstarter/ios-oss",
+      "pr": 2963,
+      "rule": "SW-RETAIN-CYCLE",
+      "file": "Kickstarter-Framework/Sources/Kickstarter-Framework/Kickstarter-iOS/Features/VideoFeed/Controller/VideoFeedViewController.swift",
+      "line_start": 268,
+      "line_end": 271,
+      "also_in": [],
+      "label": "false",
+      "note": "The leak is real, but the rule does not cover it: only VideoFeedCell.swift, another file, shows the binding being stored, and the rule excludes storage that this file does not show. The item bindings, which also capture self strongly, were there before this pull request.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "original": {
+        "label": "true",
+        "note": "The cell keeps the binding in its UIHostingConfiguration and prepareForReuse never clears it, so view controller, collection view, cell and binding form a loop. The item binding a few lines above has the same strong self and was not flagged."
+      },
+      "revised_at": "2026-11-30T07:01:33Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    },
+    {
+      "key": "kickstarter/ios-oss|SW-RETAIN-CYCLE|Kickstarter-iOS/AppDelegate.swift|NotificationCenter.default .addObserver(forName: Notification.Name.ksr_sessionStarted, object: nil, queue: nil) { [weak self] _ in self?.viewModel.inputs.userSessionStarted() }",
+      "repo": "kickstarter/ios-oss",
+      "pr": 2992,
+      "rule": "SW-RETAIN-CYCLE",
+      "file": "Kickstarter-iOS/AppDelegate.swift",
+      "line_start": 248,
+      "line_end": 251,
+      "also_in": [],
+      "label": "false",
+      "note": "App-lifetime observer in AppDelegate, registered in didFinishLaunching. It is meant to fire for the life of the app, so never removing it is correct. Clause 8 literally covers it, but there is no real defect. Clause 8 is too broad: it should exclude owners that live as long as the app.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "original": {
+        "label": "false",
+        "note": "App-lifetime observer in AppDelegate, registered once at launch. It is meant to fire for the life of the app, so never removing it is correct. Clause 8 is too broad: it should exclude owners that live as long as the app."
+      },
+      "revised_at": "2026-11-30T07:01:33Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    },
+    {
+      "key": "kickstarter/ios-oss|SW-RETAIN-CYCLE|Kickstarter-iOS/AppDelegate.swift|NotificationCenter.default .addObserver( forName: UIApplication.didBecomeActiveNotification, object: nil, queue: nil ) { [weak self] _ in self?.viewModel.inputs.applicationActive(state: true)",
+      "repo": "kickstarter/ios-oss",
+      "pr": 2992,
+      "rule": "SW-RETAIN-CYCLE",
+      "file": "Kickstarter-iOS/AppDelegate.swift",
+      "line_start": 253,
+      "line_end": 259,
+      "also_in": [],
+      "label": "false",
+      "note": "Same as the observer above: app-lifetime AppDelegate observer, registered once.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    },
+    {
+      "key": "kickstarter/ios-oss|SW-RETAIN-CYCLE|Kickstarter-iOS/AppDelegate.swift|NotificationCenter.default .addObserver( forName: UIApplication.willResignActiveNotification, object: nil, queue: nil ) { [weak self] _ in self?.viewModel.inputs.applicationActive(state: false)",
+      "repo": "kickstarter/ios-oss",
+      "pr": 2992,
+      "rule": "SW-RETAIN-CYCLE",
+      "file": "Kickstarter-iOS/AppDelegate.swift",
+      "line_start": 262,
+      "line_end": 268,
+      "also_in": [],
+      "label": "false",
+      "note": "Same as the observer above: app-lifetime AppDelegate observer, registered once.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    },
+    {
+      "key": "mozilla-mobile/firefox-ios|SW-RETAIN-CYCLE|firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarMiddleware.swift|lazy var modernProvider: MiddlewareClosure<AppState> = { [self] state, action, windowUUID in",
+      "repo": "mozilla-mobile/firefox-ios",
+      "pr": 36837,
+      "rule": "SW-RETAIN-CYCLE",
+      "file": "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarMiddleware.swift",
+      "line_start": 60,
+      "line_end": 60,
+      "also_in": [],
+      "label": "false",
+      "note": "The cycle exists, but AppState.swift creates the middleware in a global list for the global store, so it is meant to live as long as the app and there is no real defect. The strong capture was there before this pull request. The rule should exclude app-lifetime objects.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "original": {
+        "label": "false",
+        "note": "The cycle exists, but the middleware is created once for the app's store, and [self] in lazy providers is the codebase's deliberate pattern (Homepage and VPN middlewares do the same). A reviewer there would not ask for a change. The rule should exclude app-lifetime singletons."
+      },
+      "revised_at": "2026-11-30T07:01:33Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    },
+    {
+      "key": "mozilla-mobile/firefox-ios|SW-RETAIN-CYCLE|firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarMiddleware.swift|lazy var legacyProvider: LegacyMiddlewareClosure<AppState> = { [self] state, action in",
+      "repo": "mozilla-mobile/firefox-ios",
+      "pr": 36837,
+      "rule": "SW-RETAIN-CYCLE",
+      "file": "firefox-ios/Client/Frontend/Browser/Toolbars/Redux/ToolbarMiddleware.swift",
+      "line_start": 71,
+      "line_end": 71,
+      "also_in": [],
+      "label": "false",
+      "note": "Same as the modern provider above: app-lifetime middleware. The pull request only moved this closure.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "original": {
+        "label": "false",
+        "note": "Same as the modern provider above: app-lifetime middleware, deliberate [self] pattern."
+      },
+      "revised_at": "2026-11-30T07:01:33Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    },
+    {
+      "key": "RocketChat/Rocket.Chat.ReactNative|RN-ASYNC-RACE|app/containers/message/components/Urls.tsx|const response = await axios.head(_imageUrl); const contentType = response.headers['content-type']; if (contentType?.startsWith?.('image/')) { setImageUrl(_imageUrl);",
+      "repo": "RocketChat/Rocket.Chat.ReactNative",
+      "pr": 7804,
+      "rule": "RN-ASYNC-RACE",
+      "file": "app/containers/message/components/Urls.tsx",
+      "line_start": 134,
+      "line_end": 137,
+      "also_in": [],
+      "label": "plausible",
+      "note": "Nothing discards a stale response, but key={url.url} means a different url.url gets a new component, even in a recycling list. The race needs another input to change during the request, such as url.image for the same link. The older response must be an image and arrive after that change. It then stays if it arrives after a newer image response, or if the newer request fails or is not an image. The rule also covers values that rarely change, so true is arguable.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "original": {
+        "label": "plausible",
+        "note": "Matches clause 1, but the dependencies (url, setting, user token) rarely change while a HEAD request is in flight. A real bug only if the component is reused for another URL, for example by a recycling list, which this diff does not show."
+      },
+      "revised_at": "2026-11-30T08:15:44Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    },
+    {
+      "key": "RocketChat/Rocket.Chat.ReactNative|ERR-SWALLOWED|app/views/SettingsView/index.tsx|onPress: () => clearCacheAndReconnect({ server, version, dispatch })",
+      "repo": "RocketChat/Rocket.Chat.ReactNative",
+      "pr": 7806,
+      "rule": "ERR-SWALLOWED",
+      "file": "app/views/SettingsView/index.tsx",
+      "line_start": 61,
+      "line_end": 61,
+      "also_in": [],
+      "label": "false",
+      "note": "deleteMediaFiles catches and logs its errors, and clearCache catches database errors, so those failures do not leave the app on the loading screen. The other awaited calls only clear image caches: in expo-image 57.0.5 the iOS calls have no failure path; on Android an unexpected error is still possible. The empty catch blocks in clearCache hide database errors, but they were there before this pull request and are not on the flagged line.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "original": {
+        "label": "true",
+        "note": "clearCacheAndReconnect switches the app to the loading root, then awaits file deletion and a database reset. A rejection is dropped and the app stays on the loading screen with nothing logged."
+      },
+      "revised_at": "2026-11-30T08:15:44Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    },
+    {
+      "key": "RocketChat/Rocket.Chat.ReactNative|RN-ASYNC-RACE|app/containers/MessageComposer/components/ComposerInput.tsx|const message = await getMessageById(messageId, tmid); if (message) { setInput(message?.msg || (altTextSupported ? '' : message?.attachments?.[0]?.description || ''));",
+      "repo": "RocketChat/Rocket.Chat.ReactNative",
+      "pr": 7903,
+      "rule": "RN-ASYNC-RACE",
+      "file": "app/containers/MessageComposer/components/ComposerInput.tsx",
+      "line_start": 324,
+      "line_end": 324,
+      "also_in": [],
+      "label": "false",
+      "note": "getMessageById reads only the local WatermelonDB database. The app sets jsi: true, so each find returns its result synchronously, and the awaits (up to three lookups in a thread) continue as microtasks. The action comes from a Zustand store through useSyncExternalStore, so React runs the effect for a store-triggered edit synchronously at the end of the commit, and setInput runs before a later cancel is handled. A new edit cannot start until the current action is cleared. A stale result therefore cannot overwrite the composer in this flow. This is based on reading the source, not a runtime test, and does not cover WatermelonDB's asynchronous fallback if JSI is unavailable. Separately, the rule does not say whether \"request\" includes a local database read.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "original": {
+        "label": "false",
+        "note": "getMessageById is a local database read that resolves in milliseconds, not a network request. The user cannot change the action within that window, so the stale-response race is not practical."
+      },
+      "revised_at": "2026-11-30T07:01:33Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    },
+    {
+      "key": "wikimedia/wikipedia-ios|ERR-SWALLOWED|Wikipedia/Code/DiscoverSettingsCoordinator.swift|try? await dataController.saveSettings(settings)",
+      "repo": "wikimedia/wikipedia-ios",
+      "pr": 6369,
+      "rule": "ERR-SWALLOWED",
+      "file": "Wikipedia/Code/DiscoverSettingsCoordinator.swift",
+      "line_start": 147,
+      "line_end": 147,
+      "also_in": [],
+      "label": "false",
+      "note": "Clause 1 literally matches, but no realistic failure was found in the app. The default store always exists, its setter is internal to WMFData, and the only replacement found there is a restore helper called only by the test fixture. The app uses the shared controller with no injected store. The settings are only a Bool, an Int and two string enums with no custom encoding, so encoding should not fail, and the UserDefaults write does not report errors. This is based on reading the source, not a runtime test. The source-changed toast is still shown.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "original": {
+        "label": "true",
+        "note": "saveSettings can throw (missing store, encoding); the failure is dropped and the success toast still shows."
+      },
+      "revised_at": "2026-11-30T08:15:44Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    },
+    {
+      "key": "wikimedia/wikipedia-ios|ERR-SWALLOWED|Wikipedia/Code/DiscoverSetupCoordinator.swift|try? await readingListDataController.saveSettings(settings)",
+      "repo": "wikimedia/wikipedia-ios",
+      "pr": 6369,
+      "rule": "ERR-SWALLOWED",
+      "file": "Wikipedia/Code/DiscoverSetupCoordinator.swift",
+      "line_start": 89,
+      "line_end": 89,
+      "also_in": [],
+      "label": "false",
+      "note": "Clause 1 literally matches, but no realistic failure was found in the app. The default store always exists, its setter is internal to WMFData, and the only replacement found there is a restore helper called only by the test fixture. The app uses the shared controller with no injected store. The settings are only a Bool, an Int and two string enums with no custom encoding, so encoding should not fail, and the UserDefaults write does not report errors. This is based on reading the source, not a runtime test. The flow then opens the reading list.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "original": {
+        "label": "true",
+        "note": "Failure dropped, then the flow continues as if Discover were on."
+      },
+      "revised_at": "2026-11-30T08:15:44Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    },
+    {
+      "key": "wikimedia/wikipedia-ios|ERR-SWALLOWED|WMFComponents/Sources/WMFComponents/Components/Discover/WMFDiscoverSetupViewModel.swift|try? await dataController.saveSettings(settings) guard previousSource != source else { return } didChangeSource?(previousSource, source)",
+      "repo": "wikimedia/wikipedia-ios",
+      "pr": 6369,
+      "rule": "ERR-SWALLOWED",
+      "file": "WMFComponents/Sources/WMFComponents/Components/Discover/WMFDiscoverSetupViewModel.swift",
+      "line_start": 143,
+      "line_end": 143,
+      "also_in": [],
+      "label": "false",
+      "note": "Clause 1 literally matches, but no realistic failure was found in the app. The default store always exists, its setter is internal to WMFData, and the only replacement found there is a restore helper called only by the test fixture. The app uses the shared controller with no injected store. The settings are only a Bool, an Int and two string enums with no custom encoding, so encoding should not fail, and the UserDefaults write does not report errors. This is based on reading the source, not a runtime test. didChangeSource still reports the change.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "original": {
+        "label": "true",
+        "note": "Failure dropped, and didChangeSource still reports the change."
+      },
+      "revised_at": "2026-11-30T08:15:44Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    },
+    {
+      "key": "wikimedia/wikipedia-ios|ERR-SWALLOWED|WMFComponents/Sources/WMFComponents/Components/Settings/Home/For You/Whats Driving/Your Interests/WMFInterestsStore.swift|Task { try? await pageInterestDataController?.addPageInterest(title: title, project: project) }",
+      "repo": "wikimedia/wikipedia-ios",
+      "pr": 6369,
+      "rule": "ERR-SWALLOWED",
+      "file": "WMFComponents/Sources/WMFComponents/Components/Settings/Home/For You/Whats Driving/Your Interests/WMFInterestsStore.swift",
+      "line_start": 76,
+      "line_end": 76,
+      "also_in": [],
+      "label": "true",
+      "note": "addPageInterest writes to Core Data and can fail. The error is dropped with no log, so the user's interest may not be saved.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "original": {
+        "label": "true",
+        "note": "A failed write of a user's interest is dropped while the UI shows it selected."
+      },
+      "revised_at": "2026-11-30T07:01:33Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    },
+    {
+      "key": "wikimedia/wikipedia-ios|ERR-SWALLOWED|WMFComponents/Sources/WMFComponents/Components/Settings/Home/For You/Whats Driving/Your Interests/WMFInterestsStore.swift|Task { try? await pageInterestDataController?.removePageInterest(title: title, project: project) }",
+      "repo": "wikimedia/wikipedia-ios",
+      "pr": 6369,
+      "rule": "ERR-SWALLOWED",
+      "file": "WMFComponents/Sources/WMFComponents/Components/Settings/Home/For You/Whats Driving/Your Interests/WMFInterestsStore.swift",
+      "line_start": 80,
+      "line_end": 80,
+      "also_in": [],
+      "label": "true",
+      "note": "removePageInterest deletes from Core Data and can fail. The error is dropped with no log, so the user's interest may not be removed.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "original": {
+        "label": "true",
+        "note": "A failed delete of a user's interest is dropped while the UI shows it removed."
+      },
+      "revised_at": "2026-11-30T07:01:33Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    },
+    {
+      "key": "wikimedia/wikipedia-ios|ERR-SWALLOWED|Wikipedia/Code/WMFAppViewController+Extensions.swift|try? await dataController.turnOff()",
+      "repo": "wikimedia/wikipedia-ios",
+      "pr": 6424,
+      "rule": "ERR-SWALLOWED",
+      "file": "Wikipedia/Code/WMFAppViewController+Extensions.swift",
+      "line_start": 947,
+      "line_end": 947,
+      "also_in": [
+        6407
+      ],
+      "label": "true",
+      "note": "turnOff saves the off setting first, then deletes the list, and the deletion can fail. The error is dropped with no log, so Discover is off but list data can remain. The finding's explanation is wrong that Discover stays on after that failure.",
+      "labeller": "ai-reviewer (Claude Opus 5.5)",
+      "at": "2026-11-30T03:26:23.192Z",
+      "original": {
+        "label": "true",
+        "note": "turnOff changes the reader's settings and removes their list; failure is dropped with no log."
+      },
+      "revised_at": "2026-11-30T07:01:33Z",
+      "reviewed_by": "owner",
+      "reviewed_at": "2026-11-30T08:21:44Z"
+    }
+  ]
+}

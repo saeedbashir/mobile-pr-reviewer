@@ -62,6 +62,11 @@ interface Saved {
   note?: string;
   labeller: string;
   at: string;
+  /** The first label and note, kept when a review changed either one. */
+  original?: { label: Label; note?: string };
+  revised_at?: string;
+  reviewed_by?: string;
+  reviewed_at?: string;
 }
 
 /** The structured findings in a raw CLI output (one JSON event per line). */
@@ -123,8 +128,12 @@ function collect(): Finding[] {
 }
 
 const load = (): Saved[] => (existsSync(labelsFile) ? JSON.parse(readFileSync(labelsFile, "utf8")).labels : []);
-const save = (labels: Saved[]) =>
-  writeFileSync(labelsFile, JSON.stringify({ window, note: "Labels by the owner, one per distinct finding (same rule, file and quoted evidence).", labels }, null, 2) + "\n");
+const DEFAULT_NOTE = "One label per distinct finding (same rule, file and quoted evidence). The labeller field says who labelled each one.";
+const save = (labels: Saved[]) => {
+  // Keep a note already in the file: it may record how the labels were made and reviewed.
+  const note: string = existsSync(labelsFile) ? (JSON.parse(readFileSync(labelsFile, "utf8")).note ?? DEFAULT_NOTE) : DEFAULT_NOTE;
+  writeFileSync(labelsFile, JSON.stringify({ window, note, labels }, null, 2) + "\n");
+};
 
 function context(f: Finding): string {
   const path = join(RW, "cache", f.repo.replace("/", "__"), f.sha, f.file);
@@ -153,7 +162,8 @@ function show(f: Finding, position: string): void {
 function summary(): void {
   const labels = load();
   const total = collect().length;
-  console.log(`${labels.length} of ${total} distinct findings labelled.\n`);
+  const by = [...new Set(labels.map((l) => l.labeller))].join(", ");
+  console.log(`${labels.length} of ${total} distinct findings labelled${by ? ` (labeller: ${by})` : ""}.\n`);
   console.log("| Rule | True | Plausible | False | Precision, true / (true + false) | 95% interval | Counting plausible as false |");
   console.log("|---|---|---|---|---|---|---|");
   for (const rule of [...new Set(labels.map((l) => l.rule))].sort()) {

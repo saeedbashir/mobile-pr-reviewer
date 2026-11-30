@@ -1,6 +1,6 @@
 # Project status
 
-Detail moved out of the README. Last updated 28 November 2026.
+Detail moved out of the README. Last updated 30 November 2026.
 
 ## What is built
 
@@ -46,13 +46,25 @@ AI-assisted development cases that the rules were tuned on; all nine rules in on
 
 **What these numbers show.** The cases are easy: B0, with only the rule names, already finds 89 to 100% of them. What the written criteria show is precision on look-alikes, and what correcting the rules did: with their earlier text, the version 1 rules missed 9 of the 11 bug shapes the research added. C3 reviews one file at a time, so it misses bugs whose evidence is in a second file; B1 does not, and costs about half as much.
 
+## Real code, held-out window
+
+[Full write-up](../eval/realworld/heldout-1.md). 296 public pull requests from six codebases, B1 with eight rules, frozen at `v1-rules-frozen`. 15 distinct findings: 3 true, 1 plausible, 11 false. **None of the shipped rules' 8 findings was confirmed true.**
+
+| Rule | True | Plausible | False |
+|---|---|---|---|
+| SW-RETAIN-CYCLE (shipped) | 0 | 0 | 6 |
+| RN-ASYNC-RACE (shipped) | 0 | 1 | 1 |
+| ERR-SWALLOWED (not shipped) | 3 | 0 | 4 |
+
+An AI reviewer labelled the findings, then the owner corrected and reviewed the labels after seeing the results. They are not independent human labels. The main fix for version 2 is to exclude objects that live as long as the app from SW-RETAIN-CYCLE. The rules stay frozen until the test-set run.
+
 ## Real code, tuning windows
 
 - **Private apps, round 2** ([summary](../results/realworld-summary.md)): 119 commits from four private apps, B1 with eight rules, 27 distinct findings. One AI labeller judged 23 true, 4 plausible, none false. Round 1 (four rules, C3) posted 2 in 107 commits. Most of the gain is ERR-SWALLOWED (19 findings, mostly unchecked `try?` on database saves).
 - **Public code** ([tune-window-2](../eval/realworld/tune-window-2.md)): 63 public pull requests merged before 1 May 2026 (Open edX iOS and Bluesky), 5 findings: 1 true, 3 plausible, 1 false. The false one and two plausible ones led to changes in SW-SWIFTUI-OWNERSHIP.
 - **Injected bugs:** 24 of 24 found in real files with the version 1 rules. Those injections are blatant: B0 found all 12 Swift ones too.
 
-The rules were changed after seeing these windows, so they cannot be the published numbers. Those come from a later window, labelled by two people.
+The rules were changed after seeing these windows, so they cannot be the published accuracy numbers. The held-out window above used frozen rules, but it did not have the two human labellers originally planned. The published recall and false-positive rates will come from the frozen test set.
 
 ## Maintainer notes
 

@@ -84,10 +84,11 @@ See it on a real pull request: [the demo](https://github.com/saeedbashir/mobile-
 
 Honest about what is and is not measured yet:
 
-- **On real code:** 27 distinct findings in 119 commits from four private apps; an AI labeller judged 23 true, 4 plausible and none false. On 63 public pull requests (Open edX iOS and Bluesky) it posted 5: 1 true, 3 plausible, 1 false. ([summary](results/realworld-summary.md))
+- **On code the rules had not seen: none of the shipped rules' 8 findings was confirmed true** (1 plausible, 7 false). That is from 296 public pull requests in six codebases, with the rules frozen first. Five of the false ones flagged objects meant to live as long as the app. The unshipped ERR-SWALLOWED rule had 3 true and 4 false. An AI reviewer labelled the findings; the owner then corrected and reviewed the labels after seeing the results, so they are not independent human labels. The sample is small. Expect false positives, and try `dry_run` first. ([held-out results](eval/realworld/heldout-1.md))
+- **On tuning code:** 27 distinct findings in 119 commits from four private apps; an AI labeller judged 23 true, 4 plausible and none false. On 63 public pull requests (Open edX iOS and Bluesky) it posted 5: 1 true, 3 plausible, 1 false. ([summary](results/realworld-summary.md))
 - **Against linters:** on the same bug cases, SwiftLint and ESLint caught 2 of 40, both by accident. ([baseline](results/dev/linter-baseline.md))
 - **Injected bugs:** 24 of 24 found in real files.
-- **Not yet measured:** the published accuracy figures (recall and false-positive rate per rule) come from a test set written by a person and frozen before its single run. That run has not happened. The figures above are from tuning windows, where rules were changed after seeing the results.
+- **Not yet measured:** the published accuracy figures (recall and false-positive rate per rule) come from a test set written by a person and frozen before its single run. That run has not happened. Except for the held-out result, the real-code figures above are from tuning windows, where rules were changed after seeing the results.
 
 How often it finds something depends heavily on the codebase: some apps had a finding every few commits, Bluesky's 30 pull requests had none.
 
