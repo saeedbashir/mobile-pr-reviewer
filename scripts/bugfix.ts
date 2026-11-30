@@ -17,13 +17,11 @@
  *   { "reviewed_by_owner": true, "repos": { "owner/name": { "app": false, "reason": "a library" } } }
  * "app": true settles a repository whose file list GitHub cut short.
  */
-import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
 import {
   hasAppTarget, inHashOrder, isReactNativeApp, listHash, MIN_MERGED_PRS, MIN_STARS, REPOS_PER_LIST,
   searchRange, SEARCHES, USED_REPOS, type RepoList,
@@ -31,7 +29,8 @@ import {
 import type { RuleId } from "../src/schema.js";
 import { arg } from "./args.js";
 import { requireFreeze, type Freeze } from "./bugfix-git.js";
-import { searchAll, type RawPage } from "./bugfix-search.js";
+import { searchAll } from "./bugfix-search.js";
+import { assertCommitted, searchRequest } from "./bugfix-store.js";
 import { gh } from "./github.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -73,12 +72,6 @@ async function cached<T>(key: string, get: () => Promise<T>): Promise<T> {
   await mkdir(CACHE, { recursive: true });
   await writeFile(path, JSON.stringify(value));
   return value;
-}
-
-/** GitHub allows 30 searches a minute. */
-async function searchRequest(kind: "repositories" | "issues", q: string, page: number, perPage = 100): Promise<RawPage> {
-  await new Promise((r) => setTimeout(r, 2100));
-  return JSON.parse(await gh(["-X", "GET", `search/${kind}`, "-f", `q=${q}`, "-F", `per_page=${perPage}`, "-F", `page=${page}`])) as RawPage;
 }
 
 const day = (s: string) => Date.parse(`${s}T00:00:00Z`) / 86_400_000;
@@ -184,15 +177,6 @@ async function repos(w: Freeze): Promise<void> {
   await mkdir(OUT, { recursive: true });
   await write("repos.json", { window: w, lists });
   console.log(`Wrote eval/bugfix/repos.json, hash ${listHash({ window: w, lists })}. The owner now reviews it (decisions.json) and runs this again if anything is removed.`);
-}
-
-async function assertCommitted(paths: string[]): Promise<void> {
-  const git = async (args: string[]) => (await promisify(execFile)("git", args, { cwd: ROOT })).stdout.trim();
-  for (const p of paths) {
-    const tracked = await git(["ls-files", "--", p]);
-    const dirty = await git(["status", "--porcelain", "--", p]);
-    if (!tracked || dirty) throw new Error(`${p} must be committed, with no changes, before any fixes are searched`);
-  }
 }
 
 async function search(w: Freeze): Promise<void> {

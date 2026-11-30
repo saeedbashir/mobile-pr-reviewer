@@ -19,6 +19,8 @@ export interface Freeze {
   /** First and last day of the fix window, YYYY-MM-DD in UTC. */
   start: string;
   end: string;
+  /** When v2-rules-frozen was signed, to the second. */
+  frozenAt: string;
 }
 
 /**
@@ -51,9 +53,10 @@ export async function requireFreeze(root: string): Promise<Freeze> {
   if (typeof start !== "string" || !isDay(start) || typeof source !== "string" || !source.startsWith("https://"))
     throw new Error('eval/bugfix/cutoff.json needs "start" (YYYY-MM-DD) and an https "source"');
   const tagged = (await git(root, ["for-each-ref", "--format=%(taggerdate:unix)", `refs/tags/${RULES_TAG}`])).trim();
-  const end = new Date(Number(tagged) * 1000).toISOString().slice(0, 10);
+  const frozenAt = new Date(Number(tagged) * 1000).toISOString();
+  const end = frozenAt.slice(0, 10);
   if (start > end) throw new Error(`the fix window is empty: ${start} is after ${end}`);
-  return { start, end };
+  return { start, end, frozenAt };
 }
 
 export function isDay(s: string): boolean {

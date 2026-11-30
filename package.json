@@ -31,7 +31,8 @@
     "label": "tsx scripts/label.ts",
     "bugfix": "tsx scripts/bugfix.ts",
     "bugfix:cases": "tsx scripts/bugfix-cases.ts",
-    "bugfix:recall": "tsx scripts/bugfix-recall.ts"
+    "bugfix:recall": "tsx scripts/bugfix-recall.ts",
+    "bugfix:fresh": "tsx scripts/bugfix-fresh.ts"
   },
   "dependencies": {
     "@anthropic-ai/claude-code": "2.1.259",

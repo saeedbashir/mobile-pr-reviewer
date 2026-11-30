@@ -12,12 +12,14 @@ import type { RuleId } from "../src/schema.js";
 import { assertSha } from "./args.js";
 import { RULES_TAG } from "./bugfix-git.js";
 import { git } from "./bugfix-repo.js";
+import type { RawPage } from "./bugfix-search.js";
 import { assertPublicRepo, gh } from "./github.js";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const OUT = join(ROOT, "eval", "bugfix");
 export const CACHE = join(ROOT, "eval", "realworld", "cache", "bugfix");
 export const CASES_TAG = "v2-cases-frozen";
+export const FRESH_TAG = "v2-fresh-prs-frozen";
 
 export async function readJson<T>(path: string): Promise<T | null> {
   try {
@@ -32,6 +34,21 @@ export async function writeJson(path: string, value: unknown): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
   await writeFile(`${path}.tmp`, JSON.stringify(value, null, 2) + "\n");
   await rename(`${path}.tmp`, path);
+}
+
+/** GitHub allows 30 searches a minute. */
+export async function searchRequest(kind: "repositories" | "issues", q: string, page: number, perPage = 100): Promise<RawPage> {
+  await new Promise((r) => setTimeout(r, 2100));
+  return JSON.parse(await gh(["-X", "GET", `search/${kind}`, "-f", `q=${q}`, "-F", `per_page=${perPage}`, "-F", `page=${page}`])) as RawPage;
+}
+
+/** Each file must be committed exactly as it is now. */
+export async function assertCommitted(paths: string[]): Promise<void> {
+  for (const p of paths) {
+    const tracked = (await git(ROOT, ["ls-files", "--", p])).trim();
+    const dirty = (await git(ROOT, ["status", "--porcelain", "--", p])).trim();
+    if (!tracked || dirty) throw new Error(`${p} must be committed, with no changes, before this step`);
+  }
 }
 
 export type Screened = Partial<Record<RuleId, Decision[]>>;
@@ -59,22 +76,37 @@ export interface FrozenCase extends FullCase {
   files: Record<string, { base: string; head: string }>;
 }
 
-/** The frozen case list, only if it is exactly what the signed tag published. */
-export async function frozenCases(): Promise<{ cases: FrozenCase[]; hash: string }> {
-  const list = await readJson<FrozenCase[]>(join(OUT, "cases.json"));
-  if (!list) throw new Error("eval/bugfix/cases.json is missing");
+/** A frozen list, only if it is exactly what its signed tag published. */
+async function frozenList<T>(name: string, tag: string): Promise<{ list: T[]; hash: string }> {
+  const list = await readJson<T[]>(join(OUT, name));
+  if (!list) throw new Error(`eval/bugfix/${name} is missing`);
   const hash = listHash(list);
   try {
-    await git(ROOT, ["tag", "-v", CASES_TAG]);
-    await git(ROOT, ["merge-base", "--is-ancestor", `refs/tags/${RULES_TAG}^{commit}`, `refs/tags/${CASES_TAG}^{commit}`]);
+    await git(ROOT, ["tag", "-v", tag]);
+    await git(ROOT, ["merge-base", "--is-ancestor", `refs/tags/${RULES_TAG}^{commit}`, `refs/tags/${tag}^{commit}`]);
   } catch {
-    throw new Error(`${CASES_TAG} is missing, its signature does not verify, or it does not come after ${RULES_TAG}`);
+    throw new Error(`${tag} is missing, its signature does not verify, or it does not come after ${RULES_TAG}`);
   }
-  const message = await git(ROOT, ["for-each-ref", "--format=%(contents)", `refs/tags/${CASES_TAG}`]);
-  const tagged = JSON.parse(await git(ROOT, ["show", `refs/tags/${CASES_TAG}:eval/bugfix/cases.json`])) as unknown;
-  if (listHash(tagged) !== hash || !message.includes(hash)) throw new Error(`cases.json does not match the hash published in ${CASES_TAG}`);
+  const message = await git(ROOT, ["for-each-ref", "--format=%(contents)", `refs/tags/${tag}`]);
+  const tagged = JSON.parse(await git(ROOT, ["show", `refs/tags/${tag}:eval/bugfix/${name}`])) as unknown;
+  if (listHash(tagged) !== hash || !message.includes(hash)) throw new Error(`${name} does not match the hash published in ${tag}`);
+  return { list, hash };
+}
+
+export async function frozenCases(): Promise<{ cases: FrozenCase[]; hash: string }> {
+  const { list, hash } = await frozenList<FrozenCase>("cases.json", CASES_TAG);
   return { cases: list, hash };
 }
+
+/** A new pull request in the false-alarm test. */
+export interface FreshPr {
+  repo: string;
+  number: number;
+  base: string;
+  head: string;
+  merged_at: string;
+}
+export const frozenFresh = () => frozenList<FreshPr>("fresh-prs.json", FRESH_TAG);
 
 const hasCommit = (dir: string, sha: string) =>
   git(dir, ["cat-file", "-e", `${sha}^{commit}`]).then(

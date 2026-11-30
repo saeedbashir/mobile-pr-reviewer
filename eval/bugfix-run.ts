@@ -145,6 +145,19 @@ function notRun(t: Target, repeat: number, attempt: number): Outcome {
   };
 }
 
+/** The last attempt at one review, if there was one. */
+const finalAttempt = (outcomes: Outcome[], target: string, repeat: number) =>
+  outcomes.filter((x) => x.caseId === target && x.repeat === repeat).sort((a, b) => a.attempt - b.attempt).at(-1);
+
+/** Stops unless every review finished: it succeeded, or failed with no retries left. */
+export function assertFinished(targets: string[], outcomes: Outcome[], repeats: number): void {
+  for (const t of targets)
+    for (let r = 1; r <= repeats; r++) {
+      const o = finalAttempt(outcomes, t, r);
+      if (!o || afterAttempt(o, []) !== "done") throw new Error(`${t}, run ${r}: the run is not finished`);
+    }
+}
+
 /** One case with everything the score needs. `files` are the ones the Action would have read. */
 export interface Loaded {
   c: FullCase;
@@ -213,13 +226,8 @@ export function scoreRecall(loaded: Loaded[], outcomes: Outcome[], explains: Map
   const found = findMatches(loaded, outcomes);
   const unread = found.filter((m) => !explains.has(m.key));
   if (unread.length) throw new Error(`${unread.length} match(es) still need the owner's explanation check`);
-  const final = (target: string, repeat: number) =>
-    outcomes.filter((x) => x.caseId === target && x.repeat === repeat).sort((a, b) => a.attempt - b.attempt).at(-1);
-  for (const l of loaded)
-    for (let r = 1; r <= repeats; r++) {
-      const o = final(targetId(l.c), r);
-      if (!o || afterAttempt(o, []) !== "done") throw new Error(`${targetId(l.c)}, run ${r}: the run is not finished`);
-    }
+  const final = (target: string, repeat: number) => finalAttempt(outcomes, target, repeat);
+  assertFinished(loaded.map((l) => targetId(l.c)), outcomes, repeats);
 
   return VERSION_1_RULES.map((rule) => {
     const mine = loaded.filter((l) => l.c.rule === rule);

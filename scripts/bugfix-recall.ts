@@ -12,14 +12,13 @@
  * Raw outputs stay in results/runs/, which is git-ignored.
  */
 import { join } from "node:path";
-import { cliVersion, parseAuthMode } from "../src/claude.js";
 import { VERSION_1_RULES } from "../src/rules.js";
 import { ACTION_DEFAULTS as D, findMatches, NOT_RUN, Paused, REPEATS, runReviews, scoreRecall, targetId, targetsOf, type Loaded } from "../eval/bugfix-run.js";
-import type { Case } from "../eval/cases.js";
-import { runConfig, type Outcome } from "../eval/configs.js";
+import type { Outcome } from "../eval/configs.js";
 import { readOutcomes } from "../eval/run.js";
 import { requireFreeze } from "./bugfix-git.js";
-import { git, selectAt } from "./bugfix-repo.js";
+import { selectAt } from "./bugfix-repo.js";
+import { review, reviewSettings } from "./bugfix-review.js";
 import { askOwner, frozenCases, localCopy, readJson, ROOT, writeJson, type FrozenCase } from "./bugfix-store.js";
 
 /** A fixed folder: the test is run once. */
@@ -28,32 +27,8 @@ const EXPLAINED = join(ROOT, "results", "test", "recall-explanations.json");
 const RESULT = join(ROOT, "results", "test", "recall.json");
 const rules = [...VERSION_1_RULES];
 
-async function run(cases: FrozenCase[], hash: string, rulesCommit: string): Promise<void> {
-  const mode = parseAuthMode(process.env.MPR_AUTH_MODE);
-  await runReviews({
-    dir: RUN,
-    targets: targetsOf(cases),
-    repeats: REPEATS,
-    settings: { ...D, mode, rules, cli: await cliVersion(), cases: hash, frozen_at: rulesCommit },
-    review: async ({ target, repeat, attempt }) => {
-      const dir = await localCopy(target.repo, [target.base, target.head]);
-      if (!dir) return null;
-      const { files } = await selectAt(dir, target.base, target.head, rules, D.max_files);
-      const c = { id: target.id, set: "test", meta: { expected: [], lookalikes: [] }, files } as unknown as Case;
-      return runConfig(D.config, c, repeat, attempt, {
-        mode,
-        model: D.model,
-        effort: D.effort,
-        maxBudgetUsdPerCall: D.max_budget_usd_per_call,
-        timeoutMs: D.timeout_ms,
-        rulesDir: join(ROOT, "rules"),
-        rules,
-        innerConcurrency: 4,
-        tokenBudget: { limit: D.max_run_tokens, used: 0 },
-        keepPartial: true,
-      });
-    },
-  });
+async function run(cases: FrozenCase[], hash: string): Promise<void> {
+  await runReviews({ dir: RUN, targets: targetsOf(cases), repeats: REPEATS, settings: await reviewSettings(hash), review });
   console.log("Every review is done. Next: explain.");
 }
 
@@ -92,10 +67,9 @@ const command = process.argv[2];
 if (command !== "run" && command !== "explain" && command !== "score") throw new Error("usage: npm run bugfix:recall -- run | explain | score");
 const window = await requireFreeze(ROOT);
 const { cases, hash } = await frozenCases();
-const rulesCommit = (await git(ROOT, ["rev-parse", "refs/tags/v2-rules-frozen^{commit}"])).trim();
 if (command === "run") {
   try {
-    await run(cases, hash, rulesCommit);
+    await run(cases, hash);
   } catch (e) {
     if (!(e instanceof Paused)) throw e;
     console.error(e.message);

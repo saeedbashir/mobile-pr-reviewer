@@ -152,7 +152,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), and the [bug-fix test protocol](docs/bug
 
 ```bash
 npm ci
-npm test                         # 181 tests, no key, no model calls
+npm test                         # 193 tests, no key, no model calls
 MPR_AUTH_MODE=subscription npm run probe:contract    # the CLI contract, a few cents of usage
 MPR_AUTH_MODE=subscription npm run eval:run -- --config B0 --set dev --rules SW-RETAIN-CYCLE
 npm run eval:score -- results/runs/<run-id>

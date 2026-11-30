@@ -356,3 +356,11 @@ Tests: 147, all passing without a key.
 - **Two details the protocol leaves open:** a case whose code has disappeared is listed as `not run` and counts as a miss, and a timeout is not treated as a network failure. Both choices can only lower the score.
 - **Live check on Open edX only**, which the protocol excludes, with no model calls. It covered the pull request search, recognising an app, copying a repository with nothing checked out, file selection, blame, linking a commit to its pull request, and a missing commit. The first phrase tried, "snapshot", found nothing, so the search was compared with the full text of the pull requests. "snapshot" was in none of them. Three neutral phrases found every pull request that contained them, plus a few that did not, which screening would reject. The repository-list search has not been run live, because that would build the list early.
 - **Not built yet:** the false-alarm test on new pull requests, with its labelling and score.
+
+## 30 November 2026: bug-fix test tooling, part 3 (false alarms)
+
+- **Built** (`npm run bugfix:fresh`): choosing new pull requests, running the reviews, labelling and scoring. Both tests now share one review function (`scripts/bugfix-review.ts`). This completes the tooling the protocol asks for before version 2 work. No rule had changed when it was committed.
+- **Choosing:** only pull requests merged in the four weeks after `v2-rules-frozen`, to the second, and the command refuses to run before those four weeks are over. It checks whether each one can be reviewed only as far as it needs to. A test confirms this picks the same ones as the protocol's order.
+- **Labelling:** labels come from a person, in their own terminal. The tool holds no AI labels, and neither labeller is shown the other's. A correction is a separate line, so the original label stays, and both scores are published. Scoring refuses until the labels are complete and committed.
+- **Two details the protocol leaves open:** "findings per 100 pull requests" is given for all findings and for distinct ones. Distinct means the same repository, rule, file and quoted code, ignoring spacing, as in the first held-out window.
+- **Not run from start to finish:** every command needs `v2-rules-frozen`, which does not exist yet. The tests use made-up data.
