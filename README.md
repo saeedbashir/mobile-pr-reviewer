@@ -4,9 +4,11 @@
 [![release](https://img.shields.io/github/v/release/saeedbashir/mobile-pr-reviewer)](https://github.com/saeedbashir/mobile-pr-reviewer/releases)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-**An AI reviewer for Swift and React Native pull requests that catches the mobile bugs linters miss, and measures how often it is right.**
+**An experimental AI reviewer for Swift and React Native pull requests. It looks for mobile bugs that linters often miss, and publishes its results, good and bad.**
 
-It looks for a short list of bugs that crash or leak in production and pass every linter: a view model that never deallocates, a listener added on every render, a stale search response that overwrites a newer one, and a purchase finished before the content is delivered. Each finding is a comment on the exact line, quoting the code it relies on.
+It supports human review and does not replace it. On real code it had not seen, none of its shipped rules' 8 findings was confirmed true ([results](#results-so-far)), so expect false positives.
+
+It looks for a short list of bugs that can leak memory, show stale data or lose a purchase: a view model that never deallocates, a listener added on every render, a stale search response that overwrites a newer one, and a purchase finished before the content is delivered. Each finding is a comment on the exact line, quoting the code it relies on.
 
 <p align="center"><img src="docs/images/example-comment.png" width="720" alt="A mobile-pr-reviewer comment on a Swift pull request: the NotificationCenter block observer uses self strongly, so deinit never runs and the view model leaks, with a suggested fix."></p>
 
@@ -45,7 +47,7 @@ case .success(let verification):
     await grantContent(for: transaction)
 ```
 
-It leaves the safe versions alone (`[weak self]`, an effect that returns its cleanup, a request that checks it is still the latest), and that is tested: every rule has look-alike cases that must not be flagged.
+It is designed to leave the safe versions alone (`[weak self]`, an effect that returns its cleanup, a request that checks it is still the latest). Every rule has look-alike development cases that must not be flagged, but passing those has not prevented [false positives on real code](eval/realworld/heldout-1.md).
 
 Each rule file in [rules/](rules/) states exactly what is reported, what is not, the official documentation it rests on, and its known gaps.
 
@@ -98,7 +100,7 @@ Anthropic's managed Code Review and the [Claude Code GitHub Action](https://gith
 
 - **A mobile rule pack**, each rule with written criteria, look-alikes it must ignore, and the documentation it rests on.
 - **Findings are checked in code, not trusted.** The quoted evidence must exist in the file near the cited line, and the finding must touch lines the pull request changed, or it is dropped.
-- **Accuracy is published per rule**, with the evaluation harness and every run in the repository, including the ones that went badly.
+- **Results are published, good and bad**, along with the evaluation harness. Recall and false-positive rates per rule will follow the frozen test-set run.
 
 ## Configuration
 
