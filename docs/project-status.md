@@ -12,7 +12,7 @@ Detail moved out of the README. Last updated 30 November 2026.
 | GitHub Action: posting, deduplication, grouping of repeated findings, re-review on push, findings no longer detected, neutral checks | Bundled in `dist/`; only the pinned Claude Code CLI is installed at run time. Tested against a fake GitHub and a temporary git repository, and run on the [demo repository](https://github.com/saeedbashir/mobile-pr-reviewer-demo) |
 | Linter baseline | SwiftLint and ESLint caught 2 of 40 positives in the development cases, both incidentally ([results](../results/dev/linter-baseline.md)) |
 | Development cases | 201, AI-assisted, for nine rules |
-| Test cases | Not written. They are written by a person, in a private repository, and frozen before the one run |
+| Test cases | Not collected. Real bug fixes from public projects replace hand-written cases, starting with version 2 ([ADR 11](adr/0011-bug-fix-test-set.md)). Version 1 will not get a test-set run |
 | Rule provenance | Each rule file states why the bug matters, the official sources it rests on (quotes checked against the page) and its known gaps |
 | Independent reviews | Seven rounds by separate agents; every confirmed finding fixed |
 | Cross-file pass | Not built. IAP-UNVERIFIED-UNLOCK waits for it ([ADR 9](adr/0009-cross-file-rule-deferred.md)) |
@@ -56,7 +56,7 @@ AI-assisted development cases that the rules were tuned on; all nine rules in on
 | RN-ASYNC-RACE (shipped) | 0 | 1 | 1 |
 | ERR-SWALLOWED (not shipped) | 3 | 0 | 4 |
 
-An AI reviewer labelled the findings, then the owner corrected and reviewed the labels after seeing the results. They are not independent human labels. The main fix for version 2 is to exclude objects that live as long as the app from SW-RETAIN-CYCLE. The rules stay frozen until the test-set run.
+An AI reviewer labelled the findings, then the owner corrected and reviewed the labels after seeing the results. They are not independent human labels. The main fix for version 2 is to exclude objects that live as long as the app from SW-RETAIN-CYCLE. Version 2 work starts once the new test protocol is frozen, and this window then becomes tuning data ([ADR 11](adr/0011-bug-fix-test-set.md)).
 
 ## Real code, tuning windows
 
@@ -64,7 +64,7 @@ An AI reviewer labelled the findings, then the owner corrected and reviewed the 
 - **Public code** ([tune-window-2](../eval/realworld/tune-window-2.md)): 63 public pull requests merged before 1 May 2026 (Open edX iOS and Bluesky), 5 findings: 1 true, 3 plausible, 1 false. The false one and two plausible ones led to changes in SW-SWIFTUI-OWNERSHIP.
 - **Injected bugs:** 24 of 24 found in real files with the version 1 rules. Those injections are blatant: B0 found all 12 Swift ones too.
 
-The rules were changed after seeing these windows, so they cannot be the published accuracy numbers. The held-out window above used frozen rules, but it did not have the two human labellers originally planned. The published recall and false-positive rates will come from the frozen test set.
+The rules were changed after seeing these windows, so they cannot be the published accuracy numbers. The held-out window above used frozen rules, but it did not have the two human labellers originally planned. Version 2's recall will come from real bug fixes, and its precision from new pull requests.
 
 ## Maintainer notes
 

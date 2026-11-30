@@ -90,7 +90,7 @@ Honest about what is and is not measured yet:
 - **On tuning code:** 27 distinct findings in 119 commits from four private apps; an AI labeller judged 23 true, 4 plausible and none false. On 63 public pull requests (Open edX iOS and Bluesky) it posted 5: 1 true, 3 plausible, 1 false. ([summary](results/realworld-summary.md))
 - **Against linters:** on the same bug cases, SwiftLint and ESLint caught 2 of 40, both by accident. ([baseline](results/dev/linter-baseline.md))
 - **Injected bugs:** 24 of 24 found in real files.
-- **Not yet measured:** the published accuracy figures (recall and false-positive rate per rule) come from a test set written by a person and frozen before its single run. That run has not happened. Except for the held-out result, the real-code figures above are from tuning windows, where rules were changed after seeing the results.
+- **Not yet measured:** the published accuracy figures (recall and precision per rule) will come from real bug fixes in public projects and from new pull requests, with the version 2 rules frozen first. Version 1 will not get a test-set run ([decision](docs/adr/0011-bug-fix-test-set.md)). Except for the held-out result, the real-code figures above are from tuning windows, where rules were changed after seeing the results.
 
 How often it finds something depends heavily on the codebase: some apps had a finding every few commits, Bluesky's 30 pull requests had none.
 
@@ -100,7 +100,7 @@ Anthropic's managed Code Review and the [Claude Code GitHub Action](https://gith
 
 - **A mobile rule pack**, each rule with written criteria, look-alikes it must ignore, and the documentation it rests on.
 - **Findings are checked in code, not trusted.** The quoted evidence must exist in the file near the cited line, and the finding must touch lines the pull request changed, or it is dropped.
-- **Results are published, good and bad**, along with the evaluation harness. Recall and false-positive rates per rule will follow the frozen test-set run.
+- **Results are published, good and bad**, along with the evaluation harness. Recall and precision per rule will follow the version 2 tests.
 
 ## Configuration
 
@@ -144,11 +144,11 @@ Five more rules have criteria and development cases, and run in the evaluation h
 - **ERR-SWALLOWED:** an error silently dropped on a write, purchase or auth path. It produced most real-code findings so far.
 - **RN-SECRET-STORAGE:** a secret stored or shipped where it can be read. Needs a rewrite first.
 
-Then: the frozen test-set run and published numbers, and a cross-file pass for purchases unlocked without a verified receipt.
+Before that, version 2 of the shipped rules, then its [bug-fix test](docs/adr/0011-bug-fix-test-set.md) and published numbers. Later, a cross-file pass for purchases unlocked without a verified receipt.
 
 ## For contributors and evaluators
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), and the [test-set guide](docs/test-set-guide.md) for how the published numbers are produced. Found a false positive? The [issue form](https://github.com/saeedbashir/mobile-pr-reviewer/issues/new?template=false-positive.yml) turns it into a test case.
+See [CONTRIBUTING.md](CONTRIBUTING.md), and [ADR 11](docs/adr/0011-bug-fix-test-set.md) for how the published numbers will be produced. Found a false positive? The [issue form](https://github.com/saeedbashir/mobile-pr-reviewer/issues/new?template=false-positive.yml) turns it into a test case.
 
 ```bash
 npm ci

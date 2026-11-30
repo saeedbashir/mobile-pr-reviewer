@@ -23,6 +23,6 @@ The order is what makes the published numbers mean something (plan section 3, de
 5. **B0 run and audit.** Run B0 on the development cases, with no rule text: `npm run eval:run -- --config B0 --set dev --rules <RULE>`. Read every false positive and a sample of hits.
 6. **The rule file** `rules/<rule-id>.md`, laid out as in `rules/README.md`. Tune it against the development set only.
 7. **Freeze the rule file** with a tag.
-8. **Test cases.** A person writes them, in the private companion repository, without changing the rule. Freeze them with a signed tag and post the hash.
+8. **Test cases.** Collect them from real bug fixes in public projects, after the rule is frozen and without changing it ([ADR 11](adr/0011-bug-fix-test-set.md)). AI must not write them. Freeze the list with a signed tag and post the hash.
 9. **Real code.** Run on real pull requests (`scripts/review-local.ts`) and inject bugs into real files (`scripts/inject.ts`). Keep both outside this repository.
 10. **The frozen run** on the test set, once (`--set test --frozen-run --freeze-tag <tag>`).

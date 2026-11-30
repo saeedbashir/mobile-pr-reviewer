@@ -1,5 +1,7 @@
 # Writing and freezing the test set
 
+> **Replaced on 30 November 2026 by [ADR 11](adr/0011-bug-fix-test-set.md).** Version 1 will not get this run, and real bug fixes replace hand-written cases for version 2. This page is kept as a record of the original plan. Do not follow the steps below. AI-written test cases are still not allowed.
+
 For the owner, or anyone helping write the test set. The test set is what the published accuracy numbers come from, so three rules hold:
 
 1. **A person writes every case.** The loader refuses `"author": "ai-assisted"` in `test/`. Do not ask a model to write or "improve" a case.

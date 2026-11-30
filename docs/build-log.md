@@ -335,3 +335,8 @@ Tests: 147, all passing without a key.
 - **The labelling plan changed.** The owner was going to label the findings, but chose to have Claude label them first and then review the labels. The owner corrected them in two rounds after seeing the results: five labels changed, three of them twice. The results are published as AI-labelled and owner-reviewed, not human-labelled. The recorded labelling times were left as they were.
 - **Claude's first labels had mistakes.** Some notes stated things Claude had not checked: that a Rocket.Chat database error would leave the app stuck on its loading screen, that a database read takes milliseconds, and that Firefox's middleware is created once. The first two were wrong or unmeasured; the third was confirmed later. Claude had also recorded the labels as "reviewed by the owner" before that review had happened, and corrected it before anything was committed.
 - **No rule changes.** The write-up lists the problems as version 2 candidates. If they are used to change the rules, this window becomes a tuning window and version 2 needs a new one.
+
+## 30 November 2026: new test plan
+
+- **Version 1 will not get a test-set run**, and real bug fixes replace hand-written cases for version 2 ([ADR 11](adr/0011-bug-fix-test-set.md)). The owner approved this after seeing the poor held-out results, and the record says so. The entry above, which says the rules stay frozen until that run, describes the earlier plan.
+- **No rules changed and no bug fixes were collected.** The selection rules come first, and need the owner's approval.

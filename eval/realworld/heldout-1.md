@@ -65,6 +65,8 @@ The choice of standard matters. On the rule's wording alone, the three AppDelega
 
 ## Next
 
+> **Update, 30 November 2026:** this section describes the plan when these results were published. [ADR 11](../../docs/adr/0011-bug-fix-test-set.md) replaced it: version 1 will not get a test-set run, and this window becomes tuning data for version 2.
+
 These are candidates for version 2. The rules stay frozen until the test-set run is published:
 
 - Exclude objects that live as long as the app from SW-RETAIN-CYCLE, including clause 8.
