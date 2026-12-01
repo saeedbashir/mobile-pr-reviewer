@@ -143,3 +143,18 @@ Eight more reviews (0.81 USD at API prices) brought Kickstarter #2882 to the pla
 | Real leak caught (both places) | 10 | **10** | 10 with the fix |
 
 **This check passed, but the fix is not in the rules yet.** On #2963 and #6341, it has already caught the leaks in all 5 planned runs of each. Still to do: #2934, where 30 runs with each set of rules are planned (6 with the fix and 7 with version 1 so far), and then the development cases. These pull requests shaped the fix, so this is still tuning, not accuracy on new code.
+
+## 1 December 2026: Kickstarter #2934 again, and a correction
+
+Eleven more reviews (1.02 USD at API prices) brought #2934 to 12 of the 30 planned runs with each set of rules:
+
+| Kickstarter #2934 | Leak caught |
+|---|---|
+| Version 1 | **7 of 12** |
+| Version 1 with the `UIHostingConfiguration` fix | 11 of 12 |
+
+The fix is not behind, so its test can go on. The pass mark applies only after 30 runs each. Its lead may be chance, and it is not evidence that the fix finds more leaks.
+
+**Correction: the evidence that version 2 missed this leak more often is weaker than stated above.** The side-by-side test gave version 1 9 of 10 and version 2 5 of 10. Version 1 then caught it in only 7 of 12 runs in this test. Over both tests, version 1 caught it in **16 of 22** runs. The final version 2 rules caught it in 6 of 13 (5 of 10 and 1 of 3). The difference could be chance (one-sided Fisher's exact test: p = 0.07 side by side, and 0.11 over all these runs). The runs were not all made at the same time. **Even version 1 does not catch this leak reliably.**
+
+The Mattermost false alarm is separate. It came from RN-ASYNC-RACE, and these runs do not change it. The #2934 result was the main reason given for also taking out version 2's SW-RETAIN-CYCLE changes, **and that reason is now weak.** It does not show that version 2 is better, or that it should be put back. Those changes would need to be tested one at a time.

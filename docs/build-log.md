@@ -415,3 +415,9 @@ The owner approved both changes before any work on them. The cases came first, a
 - **Why nothing caught it:** the demo repository still used v0.1.1. The tests ran the code and the bundle but never parsed `action.yml`, and CI never loaded the Action. Claude made the change and released it without running that version. It also told the owner, before this was found, that people on v0.1.2 and `@v0` already had the version 1 rules.
 - **How it was found:** a pre-release run of the next version on the demo repository failed before any review started, so it made no model calls.
 - **Fix:** the description is now quoted. A test parses `action.yml` and the example workflow with a YAML parser, and it fails on v0.1.2's line. A CI job has GitHub load the Action and run its self-test, with no key and no review. Every release will also be run on the demo repository before it is tagged.
+
+## 1 December 2026: correction about version 2 and Kickstarter #2934
+
+- **Version 1 also misses this leak often.** In a new test, it caught #2934 in 7 of 12 runs. The earlier 9 of 10 was partly luck. Over both tests it caught it in 16 of 22, and the final version 2 rules in 6 of 13. The difference could be chance ([results](../results/dev/README.md)).
+- **What this changes:** Claude gave too much weight to one 10-run comparison. That comparison was the main reason for taking out version 2's SW-RETAIN-CYCLE changes, so that reason is now weak. The Mattermost false alarm came from the other rule, RN-ASYNC-RACE, and is not affected. No rule has changed because of this.
+- **The v0.1.3 changelog** says one real leak "was caught less often". That is what the first comparison showed, but the evidence is weaker now. v0.1.3's tag cannot be changed. The changelog on `main` now links to this correction.
