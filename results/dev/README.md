@@ -132,3 +132,14 @@ The runs in a row were not all made at the same time. Only the 10-run results fo
 | #2882, #2963 and #6341 leaks caught | #2882 only: 6 of 6 | 5 of 5 each | 6 of 6 (10 planned), 5 of 5, 5 of 5 |
 
 The app-lifetime fix failed its pass mark, which allowed no false alarms. The `UIHostingConfiguration` fix looks good so far, but its test is not finished. **Neither is in the rules.**
+
+## 1 December 2026: the `UIHostingConfiguration` fix, first check finished
+
+Eight more reviews (0.81 USD at API prices) brought Kickstarter #2882 to the planned 10 runs with each set of rules. The pass marks were set before any of these runs.
+
+| Kickstarter #2882, 10 runs each | Version 1 | Version 1 with the fix | Pass mark |
+|---|---|---|---|
+| `VideoFeedCell` false alarm | 5 | **0** | 0 with the fix, and at least 3 with version 1 |
+| Real leak caught (both places) | 10 | **10** | 10 with the fix |
+
+**This check passed, but the fix is not in the rules yet.** On #2963 and #6341, it has already caught the leaks in all 5 planned runs of each. Still to do: #2934, where 30 runs with each set of rules are planned (6 with the fix and 7 with version 1 so far), and then the development cases. These pull requests shaped the fix, so this is still tuning, not accuracy on new code.
