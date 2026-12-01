@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.1.3, 1 December 2026
 
 - **Fixed: v0.1.2 could not be used at all.** GitHub could not read its `action.yml`, because the description had a colon and no quotes. Every job stopped before the review, including jobs on `@v0`, which pointed to v0.1.2. No review ran. CI now has GitHub load the Action, and a test reads the file.
 - [Held-out results](eval/realworld/heldout-1.md) from 296 public pull requests: none of the shipped rules' 8 findings was confirmed true (1 plausible, 7 false). Labelled by an AI reviewer, then corrected and reviewed by the owner. These results are for the version 1 rules.

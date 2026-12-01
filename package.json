@@ -1,6 +1,6 @@
 {
   "name": "mobile-pr-reviewer",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "private": true,
   "description": "Reviews React Native and Swift pull requests for a short list of mobile bug classes, and publishes how accurate it is.",
   "license": "MIT",
