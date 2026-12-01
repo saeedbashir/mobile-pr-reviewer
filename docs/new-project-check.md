@@ -1,0 +1,111 @@
+# New-project check before v1.0.0
+
+> **Approved by the owner, and published on 1 December 2026 (UTC)**, before any projects were searched for and before any reviews were run. There is no second labeller, so the results will say there was one.
+
+A small check of the candidate rules on projects that have never been used here. It helps decide whether the next release is v1.0.0. It does **not** measure accuracy: there will be too few findings for a percentage. The larger test in the [bug-fix test protocol](bug-fix-test-protocol.md), with its four-week wait, is still the plan for that, but it no longer has to come before v1.0.0.
+
+## What changed, and what had been seen
+
+- On 1 December 2026, the owner chose to keep both SW-RETAIN-CYCLE changes, after seeing [all their results](../results/dev/README.md). One of those results was a missed pass mark: in the Swift cases for the `UIHostingConfiguration` fix, one case was wrong once.
+- The owner also decided that v1.0.0 does not have to wait for the four-week test. Claude had suggested a stricter bar for v1.0.0 in conversation, but it was never published: at least one rule that meets both accuracy targets, and four weeks without an urgent fix. **This plan's bar is lower, and the release notes must say so.**
+- Nothing in this plan changes the bug-fix test protocol or its signed tag.
+
+## 1. The candidate
+
+- **Rules:** the rules in v0.1.3, with [`sw-retain-cycle.md`](../eval/candidate-rules/sw-retain-cycle.md) replaced. That adds the `UIHostingConfiguration` fix and the longer app-lifetime wording, and nothing else. The other three shipped rules are the same as in v0.1.3.
+- **Hash of the four shipped rule files,** as the evaluation harness works it out: `4c978a73bcb73b58dc2dc3208e643836b6fa83b6a017a4977e97451ba09e9c26`. All three passes of the last development run used the same files.
+- **Everything else:** B1 with the Action's defaults (`claude-sonnet-5-5`, effort medium, 40 files, 1,000,000 tokens per review), and the review code at the commit that publishes this plan. The model, CLI version and rules hash are recorded for every run.
+- **Nothing changes during the check.** If the rules, prompt or review code change because of anything seen here, these pull requests become tuning data. The changed version then needs a new check on different projects.
+
+## 2. Choosing the projects
+
+The script and its tests are written before any search, using made-up data. Then the script is run once:
+
+- It searches GitHub for Swift repositories and, separately, for TypeScript repositories. Each must be public, have **100 to 499 stars**, and be neither archived nor a fork. GitHub must also recognise an open-source licence approved by the Open Source Initiative.
+- **Why 100 to 499 stars:** the bug-fix test uses projects with at least 500, so this leaves its projects unused. Smaller projects may be less typical of the apps teams work on.
+- It must be an app, checked as in the bug-fix test: an Xcode application target for Swift, or a `package.json` that depends on `react-native` with an app configuration or an `ios/` or `android/` folder for TypeScript.
+- It must have at least 20 eligible pull requests (section 3).
+- **Left out:** every repository used so far, forks of them, any repository owned by the owner, and the owners and repositories in a private file kept outside this repository, such as employers and clients. Names from that file are never published.
+
+Projects that pass these checks are sorted by the SHA-256 of `owner/name` in lower case, so nobody picks favourites. The first 6 Swift and first 4 React Native projects are used, with at most one project per GitHub owner. They are split into two groups of five, each with 3 Swift and 2 React Native projects, in that order. Swift gets more because the only changed rule is a Swift rule. **If there are not enough projects for both groups, the check does not start.** A project cannot be added by relaxing these rules.
+
+Before any pull request's code is reviewed, the owner removes libraries, templates and sample apps from the list, giving a reason for each. The next project in order takes its place. The final list and the reasons are published.
+
+The chosen projects will also be left out of the bug-fix test, even if they pass 500 stars by then. That protocol is frozen, so they go in its exclusion file, and this page lists them publicly.
+
+## 3. Choosing the pull requests
+
+- **Dates:** merged from 1 July 2026 to 30 November 2026, the day before this plan was published. Both dates are included and in UTC. Anthropic lists June 2026 as the model's training cutoff, with no day. This lowers the risk that the model saw them in training, but it does not rule it out.
+- **Eligible:** the author is not a bot, and the pull request changes at least one file that the Action would review with the shipped rules.
+- **Order:** by the SHA-256 of `owner/name#number`, with the name in lower case. The first 20 eligible pull requests in each project are used.
+- The full list, with commit IDs, and its hash are published **before the first review**. No source code or author names are published. The script fetches code without checking it out or running it.
+
+## 4. Running it
+
+- **Batches of 20:** 4 pull requests from each of the group's 5 projects, reviewed one at a time. Each pull request is reviewed once, at its final head against its merge base. **The owner approves each batch first.**
+- **Cost:** about 0.15 USD a pull request at API prices, so about 3 USD a batch and **15 USD for group 1**. Group 2 would be about another 15 USD.
+- **Failures:** a usage limit, sign-in problem or failure to start Claude pauses the run, and that attempt is not counted. Service errors are retried up to twice. Pull requests that still fail are listed and do not count as clean.
+- **Group 2 runs only if group 1 finishes with fewer than 5 distinct findings and no clear problem (section 6).** That depends on how many findings there are, not how many are right. If group 2 runs, the result uses both groups together. There is no group 3.
+
+A distinct finding is the same rule, project, file and quoted code, ignoring spacing.
+
+**How many findings to expect** is uncertain. This is a rough estimate from earlier rates. Findings often come in bunches, so the real chances may be lower:
+
+| Earlier rate for the shipped rules | At least 5 findings in 100 pull requests | In 200 |
+|---|---|---|
+| Version 2 tuning window (11 in 290) | 33% | 87% |
+| Version 1 held-out window (8 in 296) | 14% | 63% |
+| The same, without the 5 false alarms the candidate is meant to stop | Under 1% | 6% |
+
+So **the check may well end as "unclear"**, even with both groups.
+
+## 5. Labelling
+
+- After each batch, **the owner labels every new distinct finding before any AI label exists**. AI labels are never shown, and no AI model gives its view of a finding until the owner's label is saved. The owner sees the reviewer's own explanation and knows the tool made the finding, so the labels are not blind to that.
+- **True:** a realistic defect at that place, which the candidate rule covers.
+- **Plausible:** it depends on something the owner cannot establish from the pull request or the repository at that commit.
+- **False:** anything else, including a real bug that the rule does not cover. The label's note says when it is a real bug.
+- Labels are saved in order and never edited. A correction is a separate entry with a reason. The original result decides the outcome, and the corrected result is published next to it.
+- There is one labeller, the owner. If someone else is found before the first finding is labelled, they label at least 20% of the findings, chosen by hash and without seeing the owner's labels, and the agreement is published.
+
+## 6. Reading the result
+
+**Clear problem:** after any batch, either
+
+- two distinct false findings have the same cause, such as the same kind of safe code being reported. The owner writes down the cause of each false finding in its note before comparing them; or
+- at least 3 more findings are false than true.
+
+The check then stops, the findings so far are published, and there is no release with these rules. The check stops early only for this, never for a good result.
+
+Otherwise, once the check is finished:
+
+| Outcome | Conditions |
+|---|---|
+| **Meets the bar** | At least 95% of the planned reviews finished, there are at least 5 distinct findings, and **more findings are true than plausible and false together** |
+| **Unclear** | Anything else, including no findings |
+
+| Outcome | Release |
+|---|---|
+| Meets the bar | The owner may release **v1.0.0**, and may publish it on the Marketplace |
+| Unclear | Not v1.0.0. The owner may release **v0.2.0**, still marked experimental, or wait |
+| Clear problem | No release with these rules |
+
+Every release still needs the full checks, a demo review of the exact commit, and the owner's approval of its notes. If v1.0.0 is released, its notes, the README and any Marketplace text must say:
+
+- the number of pull requests and projects, and how many findings were true, plausible and false;
+- "Tested on a small number of new pull requests. Accuracy has not been fully measured yet.";
+- that the bar for v1.0.0 was set after the candidate's earlier results were seen, and is lower than the one Claude first suggested;
+- that version 1's held-out result was poor: none of its 8 findings was confirmed true;
+- that the tool supports human review and does not replace it. One review can miss a real bug.
+
+## 7. Publishing
+
+The results are published once, when the check ends or stops, good or bad. They include every finding, label and note, failed review and cost, with no source code. Any mistake found later is corrected in public, with both the original and corrected results.
+
+## Known limits
+
+- **It cannot show what the tool misses.** A pull request with no findings may still have bugs.
+- Even five findings are too few for an accuracy percentage, and they may come from only one or two projects. For example, 3 true out of 5 could easily be luck.
+- The labels are from one person, who built the tool.
+- Public projects with 100 to 499 stars may not be like private or larger apps.
+- It covers only the four shipped rules. Purchases and effect cleanup may have no findings at all. "Meets the bar" says nothing about a rule with no findings, and the release notes must name those rules.
