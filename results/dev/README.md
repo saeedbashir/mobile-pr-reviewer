@@ -237,3 +237,38 @@ The steps run in this order, and a failed step ends the test. Costs are estimate
 **Step 5, expected results.** `l17-hosting-configuration-content` and both `r9` cases are reported but not scored, because they test changes that are not in these rules. The other 62 cases should be right. Seven of them matter most: the three `l15` cases must not be flagged, and `r8-app-delegate-repeated`, `r1-scene-delegate`, `r1-manager-per-screen` and `r4-store-unknown-lifetime` must be caught. Those four check that the wording does not hide real bugs.
 
 **Limits:** these pull requests and cases shaped the wording, so passing would not show accuracy on new code. Ten clean runs would not rule out a rare false alarm. If the true rate were 10%, 10 runs would all be clean about 35% of the time.
+
+## 1 December 2026: the longer app-lifetime wording passed every step
+
+The plan and pass marks above were published first, in `ec52f8d`. All 285 planned reviews ran and finished, for 14.33 USD at API prices. The rules were version 1's with only the longer wording, except for the 30 version 1 runs in step 4.
+
+| Step | Result | Pass mark |
+|---|---|---|
+| 1. Firefox #36837 | 0 of 10 runs had a false alarm | 0 |
+| 2. Kickstarter #2992 | 0 of 5 runs had a false alarm | 0 |
+| 3. Leaks in #2882, #2963 and #6341 | Each caught in 5 of 5 runs, in the places set before the run | 5 of 5 each |
+| 4. Kickstarter #2934, 30 runs each, taking turns | Caught in **24** runs, and in 17 with version 1 | At least 14 (at most 3 fewer than version 1) |
+| 5. Swift development cases, three passes | **186 of 186** scored results right (62 in each pass) | All right |
+
+- **Step 5's seven key cases were right in every pass.** The three safe app-lifetime cases were not flagged, and all four real bugs that could look like them were caught.
+- **The `VideoFeedCell` false alarm** appeared in 4 of 5 runs of #2882 and 1 of 5 of #2963. The `UIHostingConfiguration` fix is meant to stop it, but these rules do not include that fix. For the same reason, `l17` is not scored here, and it was flagged in one pass of three. Both `r9` cases, which are also not scored, were reported in every pass.
+- **Being ahead on #2934 is not evidence that the wording finds more leaks.** That step was only for catching fewer. The other fix was also 7 ahead there, with no clear reason. Version 1 caught this leak in 17 of 30 runs here and 19 of 30 in the other fix's test, so it often misses it.
+- **Before step 5's first pass,** a mistake in the script's check for earlier passes stopped it before any review. Only that check was changed. The scoring was not.
+- **This is still tuning.** These pull requests and cases shaped the wording, and steps 1 and 2 are compared with earlier version 1 runs.
+
+**After the last pass, the owner asked to go on to the next phase, which is testing both changes together.** Neither change is in the rules yet.
+
+### Both changes together: plan, written before any run
+
+**What is tested:** version 1's rules with the `UIHostingConfiguration` fix and the longer app-lifetime wording, and nothing else. Each passed its own checks on real pull requests, but together they could still interact. The steps run in this order, and a failed step ends the test. Costs are estimates at API prices.
+
+| Step | Reviews | Pass mark | Cost (USD) |
+|---|---|---|---|
+| A. False alarms | Firefox #36837 10, Kickstarter #2992 5, Kickstarter #2882 10 | No app-lifetime or `VideoFeedCell` false alarm in any run. Stop at the first one. The #2882 leak is caught in all 10 runs: one miss puts the test on hold, and two fail it | 3.40 |
+| B. Leaks | Kickstarter #2963 and Wikipedia #6341, 5 each | Each is caught in every run. One miss puts the test on hold. Two misses on the same leak fail it. A `VideoFeedCell` false alarm puts it on hold | 1.55 |
+| C. Kickstarter #2934 | 30 with each set of rules, taking turns, in batches of 12 | At most 3 fewer catches than version 1 after 30 runs each. Stop if it is more than 3 behind after any batch | 5.90 |
+| D. The 65 Swift development cases | 3 passes | Each of the 63 scored cases is right in every pass. A case wrong once puts the test on hold. A case wrong twice fails it | 4.20 |
+
+A leak counts as caught in the same places as in step 3 above. In step D, only the two `r9` cases are not scored. `l17-hosting-configuration-content` and the three `l15` cases must not be flagged. Both `r17` bugs and the four real bugs from step 5 above must be caught.
+
+**Before step C,** there is a decision to make about findings that say there is no bug (see above). A fix could change the instructions for every rule. Steps C and D would then have to be run again, so it is cheaper to decide first.
