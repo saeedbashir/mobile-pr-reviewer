@@ -211,3 +211,29 @@ Three passes over the 65 Swift cases, with B1, version 1's rules and the fix, an
 There is no sign that the fix caused the false alarm, but this check is too small to rule out a rare effect. With the fix, the timer was flagged in 1 of 13 runs: three passes and these 10. The case has nothing to do with `UIHostingConfiguration`. Pass 2 still counts as 59 of 60. **Whether to use the fix is the owner's decision, not an automatic pass. It is not in the rules yet.**
 
 **A separate problem: findings that say there is no bug.** A wide text search, with every match read by hand, covered the explanations saved up to pass 2: 3,514 findings on development cases and 55 from real code. It found only this one. It could have missed other wording. The Action could post a comment like this, and nothing prevents that yet.
+
+## 1 December 2026: the `UIHostingConfiguration` fix is kept, and the app-lifetime test is planned
+
+**The owner chose to keep the `UIHostingConfiguration` fix** after seeing the results above, including the missed pass mark. It is saved for a later combined release and is not in the rules yet. This is the full line it changes, under "Do not report":
+
+> - Non-escaping closures: `map`, `filter`, `forEach`, `sorted`, `UIView.animate`, `withAnimation`, and the content closure of `UIHostingConfiguration` (but the view keeps any closure or `Binding` created inside it, so check those as usual).
+
+### The longer app-lifetime wording: plan, written before any run
+
+**What is tested:** version 1's rules with only version 2's app-lifetime wording (1,137 more characters). That is the "Do not report" item and the sentence added to clause 8, word for word from `dd67f29`. The item did not change afterwards in version 2. The "Known gaps" note from that commit is left out. It says these objects are "reported" when the evidence is in another file, and the reviewer also reads that section. The `UIHostingConfiguration` fix is not included, so only one change is tested at a time.
+
+**Why:** with all of version 2's rules, none of the five app-lifetime false alarms appeared in any run. Version 1 reported all five in each of 3 runs. The 317-character version failed, because the Firefox false alarms came back in 2 of 5 runs. Those version 1 results are used as the comparison in steps 1 and 2, so **they were not made at the same time as the new runs**. Only step 4 runs both sets of rules side by side.
+
+The steps run in this order, and a failed step ends the test. Costs are estimates at API prices.
+
+| Step | Reviews | Pass mark | Cost (USD) |
+|---|---|---|---|
+| 1. Firefox #36837 | 10 | No app-lifetime false alarm in any run. Stop at the first one | 1.50 |
+| 2. Kickstarter #2992 | 5 | The same | 0.90 |
+| 3. Leaks in Kickstarter #2882 and #2963 and Wikipedia #6341 | 5 each | Each is caught in every run. One miss puts the change on hold. Two misses on the same leak fail it | 2.05 |
+| 4. Kickstarter #2934 | 30 with each set of rules, taking turns, in batches of 12 | At most 3 fewer catches than version 1 after 30 runs each. Stop if it is more than 3 behind after any batch. Being ahead is not an early pass | 5.90 |
+| 5. The 65 Swift development cases | 3 passes | Each of the 62 scored cases is right in every pass. A case wrong once puts the change on hold. A case wrong twice fails it | 3.90 |
+
+**Step 5, expected results.** `l17-hosting-configuration-content` and both `r9` cases are reported but not scored, because they test changes that are not in these rules. The other 62 cases should be right. Seven of them matter most: the three `l15` cases must not be flagged, and `r8-app-delegate-repeated`, `r1-scene-delegate`, `r1-manager-per-screen` and `r4-store-unknown-lifetime` must be caught. Those four check that the wording does not hide real bugs.
+
+**Limits:** these pull requests and cases shaped the wording, so passing would not show accuracy on new code. Ten clean runs would not rule out a rare false alarm. If the true rate were 10%, 10 runs would all be clean about 35% of the time.
