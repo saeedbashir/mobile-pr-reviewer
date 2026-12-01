@@ -1,5 +1,5 @@
 name: mobile-pr-reviewer
-description: AI review of Swift and React Native pull requests for mobile bugs that linters miss: leaks, races, purchases.
+description: "AI review of Swift and React Native pull requests for mobile bugs that linters miss: leaks, races, purchases."
 branding:
   icon: smartphone
   color: blue

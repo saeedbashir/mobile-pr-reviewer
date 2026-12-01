@@ -24,3 +24,15 @@ jobs:
       - run: npm test
       # The committed Action bundle must match the source.
       - run: npm run build:action && git diff --exit-code -- dist/
+  # GitHub itself loads action.yml here, as it does for users. The self-test
+  # exits before any review could start, and this job has no key.
+  action-loads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MPR_SELFTEST: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./
