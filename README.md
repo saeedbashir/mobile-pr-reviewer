@@ -129,6 +129,8 @@ The full [threat model](docs/threat-model.md) lists each defence and where it is
 
 ## Limitations
 
+- **One review can miss a real bug, and the same code can get different results.** On one real leak, version 1's rules found the bug in only 55 of 90 reviews ([results](results/dev/README.md)). Do not treat a review with no findings as proof that there are no bugs.
+- Very rarely, the reviewer reports something while its own explanation says it is not a bug. A search of 3,569 saved findings found one. Read each explanation before changing code.
 - Fork and Dependabot pull requests get no secrets, so they are skipped (with a job summary saying so).
 - One pull request at a time: a bug whose evidence spans files outside the change can be missed. The cross-file pass is not built.
 - Test and generated files are skipped: folders named `tests`, `__tests__`, `e2e` or ending in `Tests`, Swift files ending in `Tests.swift` or `Mock.swift`, and any `build/` folder. A hand-written `Build/` source folder would be skipped and listed under "Not reviewed".

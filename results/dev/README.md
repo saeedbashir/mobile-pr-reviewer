@@ -272,3 +272,22 @@ The plan and pass marks above were published first, in `ec52f8d`. All 285 planne
 A leak counts as caught in the same places as in step 3 above. In step D, only the two `r9` cases are not scored. `l17-hosting-configuration-content` and the three `l15` cases must not be flagged. Both `r17` bugs and the four real bugs from step 5 above must be caught.
 
 **Before step C,** there is a decision to make about findings that say there is no bug (see above). A fix could change the instructions for every rule. Steps C and D would then have to be run again, so it is cheaper to decide first.
+
+## 1 December 2026: both changes together passed every step
+
+The plan and pass marks above were published first, in `3eb6b3f`. All 290 planned reviews finished, for 14.89 USD at API prices. The rules were version 1's with the `UIHostingConfiguration` fix and the longer app-lifetime wording, except for the 30 version 1 runs in step C.
+
+| Step | Result | Pass mark |
+|---|---|---|
+| A. False alarms | Firefox #36837: 0 of 10 runs. Kickstarter #2992: 0 of 5. `VideoFeedCell` in #2882: 0 of 10. The #2882 leak was caught in 10 of 10 | No false alarms, and the leak caught every time |
+| B. Leaks | #2963 and #6341 each caught in 5 of 5 runs. `VideoFeedCell` was not flagged in #2963 | 5 of 5 each |
+| C. Kickstarter #2934, 30 runs each, taking turns | Caught in **23** runs, and in 19 with version 1 | At least 16 (at most 3 fewer than version 1) |
+| D. Swift development cases, three passes | **189 of 189** scored results right (63 in each pass) | All right |
+
+- **Step D's 10 key cases were right in every pass:** the four safe cases were not flagged, and the six real bugs were caught. Both `r9` cases, which are not scored, were reported in every pass.
+- **In step B,** the reviewer also reported two other places in #2963. They are real leaks of the same kind, in older code next to lines that the pull request changed.
+- **Step C was only for catching fewer.** Being ahead of version 1 does not show that the combination finds more leaks. It missed this one in 7 of 30 runs. Over this test and the two before it, version 1 caught it in **55 of 90** runs.
+- **What was not shown:** that the combination is better than either change alone. They were not run side by side, and 23 of 30 on #2934 is close to their 26 and 24. Only the combination stopped both kinds of false alarm in these tests. The other three shipped rules did not change, so the Rocket.Chat #7903 false alarm is still there. These pull requests and cases shaped both changes, so **this is tuning, not accuracy on new code.**
+- **Findings that say there is no bug:** before step C, the owner chose not to change the reviewer's instructions. With one case in the 3,569 saved findings searched, a fix could not be measured, and it might also hide real bugs. The README now lists this as a limitation.
+
+**The combination is not in the rules, and nothing has been released.** Whether to keep it is the owner's decision.
