@@ -57,3 +57,7 @@ The comparisons in this section reviewed each pull request three times with each
 ## Labels
 
 [tune-v2-labels.json](tune-v2-labels.json) has the reason for each label and the bug behind it.
+
+## Update, 1 December 2026
+
+The version 2 rules tested here were not released, and the rules are version 1's again. The fix for problem 1 did not work: the sentence it removed was not the cause. Problem 2's fix worked on #2882 (0 of 3), but version 2 as a whole was not good enough to keep. See the [results](../../results/dev/README.md).

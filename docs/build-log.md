@@ -400,3 +400,11 @@ The owner approved both changes before any work on them. The cases came first, a
 - **Result:** 11 distinct findings, which an AI reviewer labelled 7 true, 3 plausible and 1 false. The owner has not reviewed the labels. **The 7 true ones are only 3 separate bugs, and only one was introduced by a pull request it was reported on.** These are tuning numbers. They do not show that version 2 is accurate, or better than version 1.
 - **It found a problem in version 2:** the wider RN-ASYNC-RACE wording probably made a false alarm on a WatermelonDB read more likely (Mattermost #10125). It also found an unstable false alarm, which version 1 has too, on `UIHostingConfiguration`'s content closure. Neither is fixed yet.
 - **Interrupted once:** a usage limit stopped 42 reviews. They were set aside and run again, not counted as clean.
+
+## 1 December 2026: back to the version 1 rules
+
+- **Version 2's rule changes were taken out before any release**, and the rules are version 1's again. The details are in the [results](../results/dev/README.md). Version 2 had no app-lifetime false alarms on the pull requests checked, but it added a Mattermost false alarm. In a side-by-side test, it also caught a real Kickstarter leak in 5 of 10 runs, against 9 of 10 for version 1.
+- **Claude blamed the wrong text.** It was sure one RN-ASYNC-RACE sentence caused the Mattermost false alarm, but removing it made no difference. It had also assumed that the reviewer does not see "Known gaps", when it does. No cause was found.
+- **Near-perfect scores on the development cases hid both problems.** They showed up only on real pull requests, and with more than three runs of each.
+- **Two much shorter fixes were then tested on version 1, one at a time.** The app-lifetime fix failed. The `UIHostingConfiguration` fix looks good so far, but a usage limit stopped its test. Neither was added.
+- **Smaller runs from now on.** A few large runs used up the owner's Claude plan more than once. Runs will be small and agreed in advance, and will stop early once a fix has clearly failed.

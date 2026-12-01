@@ -101,3 +101,34 @@ The held-out labels are unchanged: they judge the version 1 rules. As above, the
 All 390 reviews succeeded on the first attempt. **Every case was right in all three runs**: all 65 bugs were found, and none of the 55 look-alikes or 10 clean diffs was flagged. The two unchanged rules, IAP-TXN-LIFECYCLE and RN-EFFECT-CLEANUP, had no misses or false positives beside the longer rules. 8.26 USD at API prices, run on a subscription.
 
 The bar was set while the run was in progress, before any result was seen: version 2 is ready to freeze only if every review finishes and every case is right in all three runs. **Meeting it means ready to be tested, not accurate.** These cases are easy and helped shape the rules. Version 1 also had perfect scores on its development cases, and none of its 8 held-out findings was confirmed true.
+
+## 30 November 2026: version 2 changes tried and taken out
+
+The version 2 rules were not released. The shipped rules are version 1's again (`v1-rules-frozen`). These are tuning results on cases and pull requests that shaped the rules.
+
+**Development cases.** At `3c73990`, all 136 cases for the four shipped rules were run three times with B1 ([scores](dev-shipped-B1-v2-final.md)). 407 of the 408 reviews were right. One missed a retain cycle (r7-nested-weak-sink-composite). In 30 more runs of that case for each set of rules, version 1 caught it 29 times, and the rules before and after the last changes caught it all 30 times. The misses look occasional, not caused by those changes. The good scores did not show the problems below.
+
+**Real pull requests.** B1 with the four shipped rules, choosing files with the Action's code. "Before" is the rule text at `e863671`, and "final" is `3c73990`.
+
+| Pull request | What it tests | Version 1 | Before | Final |
+|---|---|---|---|---|
+| Kickstarter #2934 | A real leak should be caught | 9 of 10 | 7 of 10 | **5 of 10** (and 1 of 3 earlier) |
+| Mattermost #10125 | A false alarm should not appear | 0 of 13 | 4 of 13 | **7 of 30** |
+| Kickstarter #2882 | The `VideoFeedCell` false alarm should not appear | 4 of 9 (6 of these runs are in the last table) | 5 of 6 | 0 of 3 |
+| Kickstarter #2992, Firefox #36837 | Five app-lifetime false alarms should not appear | All five, in 3 of 3 | None in 3 of 3 | None in 3 of 3 |
+
+The runs in a row were not all made at the same time. Only the 10-run results for #2934 compare all three sets of rules side by side. "Before" for Mattermost leaves out the tuning run, which also reported it and chose its files with different code. The app-lifetime row's "before" result is from `9fb8c57`, which has the same rules. Both Mattermost and #2934 looked worse with version 2. The samples are small, so this is not proof, but it was enough not to release version 2.
+
+**Causes were not found.** Removing the sentence first blamed for the Mattermost false alarm changed nothing: 3 of 10 before and after. Removing another sentence gave 2 false alarms in 10, against 1 in 10 unchanged. In a second test, removing that sentence, a "Known gaps" note, or both gave 1 in 10 each, against 3 in 10 unchanged. The unchanged rules varied that much between tests, so this is too close to pick a cause. It turned out that the reviewer also reads each rule's provenance section, including "Known gaps", because only the examples are removed.
+
+**Two short fixes, tested separately on version 1.** Each had to help and not miss more real leaks. A usage limit stopped the test after 67 of 145 reviews, so most checks are incomplete.
+
+| Check | Version 1 | App-lifetime objects (+317 characters) | `UIHostingConfiguration` (+142 characters) |
+|---|---|---|---|
+| Firefox #36837 false alarms | Not rerun | **2 of 5: fails** | – |
+| Kickstarter #2992 false alarms | Not rerun | 0 of 5 | – |
+| #2882 `VideoFeedCell` false alarm | 3 of 6 | 4 of 5 (not a target of this fix) | 0 of 6 so far |
+| #2934 leak caught (30 planned) | 6 of 7 | 7 of 7 | 6 of 6 |
+| #2882, #2963 and #6341 leaks caught | #2882 only: 6 of 6 | 5 of 5 each | 6 of 6 (10 planned), 5 of 5, 5 of 5 |
+
+The app-lifetime fix failed its pass mark, which allowed no false alarms. The `UIHostingConfiguration` fix looks good so far, but its test is not finished. **Neither is in the rules.**

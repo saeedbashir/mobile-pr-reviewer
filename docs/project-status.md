@@ -1,6 +1,6 @@
 # Project status
 
-Detail moved out of the README. Last updated 30 November 2026.
+Detail moved out of the README. Last updated 1 December 2026.
 
 ## What is built
 
@@ -11,7 +11,7 @@ Detail moved out of the README. Last updated 30 November 2026.
 | Evaluation harness, scorer, decision rule | Built and tested |
 | GitHub Action: posting, deduplication, grouping of repeated findings, re-review on push, findings no longer detected, neutral checks | Bundled in `dist/`; only the pinned Claude Code CLI is installed at run time. Tested against a fake GitHub and a temporary git repository, and run on the [demo repository](https://github.com/saeedbashir/mobile-pr-reviewer-demo) |
 | Linter baseline | SwiftLint and ESLint caught 2 of 40 positives in the development cases, both incidentally ([results](../results/dev/linter-baseline.md)) |
-| Development cases | 218, AI-assisted, for nine rules |
+| Development cases | 224, AI-assisted, for nine rules. Some were written for the version 2 rule changes, which were taken out, so the current rules are expected to get some of them wrong |
 | Test cases | Not collected. Real bug fixes from public projects replace hand-written cases, starting with version 2 ([ADR 11](adr/0011-bug-fix-test-set.md), [protocol](bug-fix-test-protocol.md)). Version 1 will not get a test-set run |
 | Rule provenance | Each rule file states why the bug matters, the official sources it rests on (quotes checked against the page) and its known gaps |
 | Independent reviews | Seven rounds by separate agents; every confirmed finding fixed |
@@ -56,7 +56,7 @@ These are for the version 1 rules, before the version 2 cases were added. AI-ass
 | RN-ASYNC-RACE (shipped) | 0 | 1 | 1 |
 | ERR-SWALLOWED (not shipped) | 3 | 0 | 4 |
 
-An AI reviewer labelled the findings, then the owner corrected and reviewed the labels after seeing the results. They are not independent human labels. The main fix for version 2 is to exclude objects that live as long as the app from SW-RETAIN-CYCLE. Version 2 work has started, with that change made and not yet released, so this window is now tuning data ([ADR 11](adr/0011-bug-fix-test-set.md)).
+An AI reviewer labelled the findings, then the owner corrected and reviewed the labels after seeing the results. They are not independent human labels. The main fix for version 2 is to exclude objects that live as long as the app from SW-RETAIN-CYCLE. Version 2 changes were tried and taken out again before any release, so the shipped rules are still version 1's and this window is now tuning data ([ADR 11](adr/0011-bug-fix-test-set.md)).
 
 ## Real code, tuning windows
 
