@@ -17,41 +17,23 @@
  *   { "reviewed_by_owner": true, "repos": { "owner/name": { "app": false, "reason": "a library" } } }
  * "app": true settles a repository whose file list GitHub cut short.
  */
-import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  hasAppTarget, inHashOrder, isReactNativeApp, listHash, MIN_MERGED_PRS, MIN_STARS, REPOS_PER_LIST,
-  searchRange, SEARCHES, USED_REPOS, type RepoList,
+  inHashOrder, listHash, MIN_MERGED_PRS, MIN_STARS, REPOS_PER_LIST, searchRange, SEARCHES, type RepoList,
 } from "../eval/bugfix.js";
 import type { RuleId } from "../src/schema.js";
 import { arg } from "./args.js";
 import { requireFreeze, type Freeze } from "./bugfix-git.js";
+import { appCheck, cached as cachedIn, findRepos, isExcluded, OPEN_SOURCE, readExclusions } from "./bugfix-repos.js";
 import { searchAll } from "./bugfix-search.js";
 import { assertCommitted, searchRequest } from "./bugfix-store.js";
-import { gh } from "./github.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "eval", "bugfix");
 const CACHE = join(ROOT, "eval", "realworld", "cache", "bugfix");
-const LANGUAGE: Record<RepoList, string> = { swift: "Swift", typescript: "TypeScript" };
-/** Licences GitHub can recognise that are approved by the Open Source Initiative. */
-const OPEN_SOURCE = new Set([
-  "0BSD", "AFL-3.0", "AGPL-3.0", "Apache-2.0", "Artistic-2.0", "BSD-2-Clause", "BSD-3-Clause", "BSL-1.0", "ECL-2.0",
-  "EPL-1.0", "EPL-2.0", "EUPL-1.1", "EUPL-1.2", "GPL-2.0", "GPL-3.0", "ISC", "LGPL-2.1", "LGPL-3.0", "LPPL-1.3c",
-  "MIT", "MIT-0", "MPL-2.0", "MS-PL", "MS-RL", "MulanPSL-2.0", "NCSA", "OFL-1.1", "OSL-3.0", "PostgreSQL", "UPL-1.0",
-  "Unlicense", "Zlib",
-]);
-
-interface Repo {
-  repo: string;
-  stars: number;
-  licence: string | null;
-  pushed: string;
-  branch: string;
-}
 interface Decisions {
   reviewed_by_owner?: boolean;
   repos?: Record<string, { app: boolean; reason: string }>;
@@ -64,15 +46,10 @@ interface Listed {
   merged_prs: number;
 }
 
-/** Keeps each answer on disk, so a stopped run resumes and a rerun sees the same data. */
-async function cached<T>(key: string, get: () => Promise<T>): Promise<T> {
-  const path = join(CACHE, `${createHash("sha256").update(key).digest("hex")}.json`);
-  if (existsSync(path)) return JSON.parse(await readFile(path, "utf8")) as T;
-  const value = await get();
-  await mkdir(CACHE, { recursive: true });
-  await writeFile(path, JSON.stringify(value));
-  return value;
-}
+const cached = <T>(key: string, get: () => Promise<T>): Promise<T> => cachedIn(CACHE, key, get);
+/** The most stars first, then by name. */
+const candidates = (list: RepoList) =>
+  cached(`repos:${list}`, async () => (await findRepos(list, MIN_STARS, 2_000_000)).sort((a, b) => b.stars - a.stars || (a.repo < b.repo ? -1 : 1)));
 
 const day = (s: string) => Date.parse(`${s}T00:00:00Z`) / 86_400_000;
 const fromDay = (n: number) => new Date(n * 86_400_000).toISOString().slice(0, 10);
@@ -87,52 +64,6 @@ async function decisions(): Promise<Decisions> {
   return d;
 }
 
-/** Owners and owner/name entries to leave out. The file must be outside this repository. */
-async function exclusions(): Promise<Set<string>> {
-  const file = arg("exclude-file");
-  if (!file) throw new Error("--exclude-file is required: a file outside this repository listing owners or owner/name, one per line (it may be empty)");
-  const rel = relative(await realpath(ROOT), await realpath(file));
-  if (!rel.startsWith("..")) throw new Error("--exclude-file must be outside this repository, so its names cannot be published");
-  const lines = (await readFile(file, "utf8")).split("\n").map((l) => l.trim().toLowerCase());
-  return new Set([...lines.filter((l) => l && !l.startsWith("#")), ...USED_REPOS.map((r) => r.toLowerCase()), "saeedbashir"]);
-}
-
-async function candidates(list: RepoList): Promise<Repo[]> {
-  return cached(`repos:${list}`, async () => {
-    const found = await searchRange<Repo>(MIN_STARS, 2_000_000, (lo, hi) =>
-      searchAll(
-        (page) => searchRequest("repositories", `language:${LANGUAGE[list]} stars:${lo}..${hi} archived:false fork:false is:public`, page),
-        (item) => {
-          const r = item as { full_name: string; stargazers_count: number; license: { spdx_id: string } | null; pushed_at: string; default_branch: string };
-          return { repo: r.full_name, stars: r.stargazers_count, licence: r.license?.spdx_id ?? null, pushed: r.pushed_at, branch: r.default_branch };
-        },
-        (r) => r.repo,
-      ),
-    );
-    const unique = [...new Map(found.map((r) => [r.repo, r])).values()];
-    return unique.sort((a, b) => b.stars - a.stars || (a.repo < b.repo ? -1 : 1));
-  });
-}
-
-/** Whether the repository is an app. "unknown" when GitHub cut the file list short and nothing in it settles the question. */
-async function appCheck(list: RepoList, r: Repo): Promise<{ app: boolean | "unknown"; tree: string }> {
-  return cached(`app:${list}:${r.repo}`, async () => {
-    const t = JSON.parse(await gh([`repos/${r.repo}/git/trees/${encodeURIComponent(r.branch)}?recursive=1`])) as {
-      sha: string;
-      truncated: boolean;
-      tree: { path: string; type: string; sha: string }[];
-    };
-    const files = t.tree.filter((f) => f.type === "blob" && !/(^|\/)(node_modules|Pods|Carthage)\//.test(f.path));
-    const paths = files.map((f) => f.path);
-    const wanted = list === "swift" ? /\.xcodeproj\/project\.pbxproj$/ : /(^|\/)package\.json$/;
-    for (const f of files.filter((x) => wanted.test(x.path))) {
-      const text = await gh([`repos/${r.repo}/git/blobs/${f.sha}`], "application/vnd.github.raw");
-      if (list === "swift" ? hasAppTarget(text) : isReactNativeApp(paths, { path: f.path, text })) return { app: true, tree: t.sha };
-    }
-    return { app: t.truncated ? ("unknown" as const) : false, tree: t.sha };
-  });
-}
-
 const mergedCount = (repo: string, w: Freeze) =>
   cached(`merged:${repo}:${w.start}:${w.end}`, async () => {
     for (let attempt = 1; attempt <= 3; attempt++) {
@@ -144,7 +75,7 @@ const mergedCount = (repo: string, w: Freeze) =>
 
 async function repos(w: Freeze): Promise<void> {
   if (existsSync(join(OUT, "candidates.json"))) throw new Error("candidates.json exists: the repository list cannot change after fixes were searched");
-  const excluded = await exclusions();
+  const excluded = await readExclusions(arg("exclude-file"));
   const { repos: decided = {} } = await decisions();
   const ruling = new Map(Object.entries(decided).map(([r, v]) => [r.toLowerCase(), v]));
   const lists: Record<string, Listed[]> = {};
@@ -154,13 +85,13 @@ async function repos(w: Freeze): Promise<void> {
     for (const r of await candidates(list)) {
       if (chosen.length >= REPOS_PER_LIST) break;
       const name = r.repo.toLowerCase();
-      if (excluded.has(name) || excluded.has(name.split("/")[0]!)) continue;
+      if (isExcluded(excluded, r.repo)) continue;
       if (!r.licence || !OPEN_SOURCE.has(r.licence)) continue;
       // Merging a pull request is a push, so a repository with no push in the window has none.
       if (r.pushed.slice(0, 10) < w.start) continue;
       const owner = ruling.get(name);
       if (owner?.app === false) continue;
-      const check = await appCheck(list, r);
+      const check = await cached(`app:${list}:${r.repo}`, () => appCheck(list, r));
       if (check.app === false) continue;
       const merged = await mergedCount(r.repo, w);
       if (merged < MIN_MERGED_PRS) continue;
