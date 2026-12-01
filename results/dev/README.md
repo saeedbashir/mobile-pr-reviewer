@@ -158,3 +158,30 @@ The fix is not behind, so its test can go on. The pass mark applies only after 3
 **Correction: the evidence that version 2 missed this leak more often is weaker than stated above.** The side-by-side test gave version 1 9 of 10 and version 2 5 of 10. Version 1 then caught it in only 7 of 12 runs in this test. Over both tests, version 1 caught it in **16 of 22** runs. The final version 2 rules caught it in 6 of 13 (5 of 10 and 1 of 3). The difference could be chance (one-sided Fisher's exact test: p = 0.07 side by side, and 0.11 over all these runs). The runs were not all made at the same time. **Even version 1 does not catch this leak reliably.**
 
 The Mattermost false alarm is separate. It came from RN-ASYNC-RACE, and these runs do not change it. The #2934 result was the main reason given for also taking out version 2's SW-RETAIN-CYCLE changes, **and that reason is now weak.** It does not show that version 2 is better, or that it should be put back. Those changes would need to be tested one at a time.
+
+## 1 December 2026: Kickstarter #2934 finished, and the Swift cases planned
+
+**The #2934 check is finished: all 30 planned runs with each set of rules.** The pass mark, set before the first run, was at most 3 fewer catches with the `UIHostingConfiguration` fix than with version 1.
+
+| Kickstarter #2934, 30 runs each | Leak caught |
+|---|---|
+| Version 1 | 19 |
+| Version 1 with the fix | **26: passes** |
+
+The fix is 7 catches ahead, but this check was only for catching fewer. Results were looked at after each batch, this is one pull request that shaped earlier changes, and there is no clear reason the fix would help here. **This is not evidence that the fix finds more leaks.** Version 1 missed this real leak in 11 of 30 runs, so one review can easily miss it.
+
+With #2882 (no false alarm in 10 runs, against 5 in 10 for version 1), and #2963 and #6341 (caught in all 5 runs of each), **the fix has passed all its checks on real pull requests.** It is still not in the rules. The Swift development cases come next.
+
+### Swift development cases: expected results, written before any run
+
+Only the cases with Swift code will be run: **65 cases × 3 = 195 reviews.** The fix changes only SW-RETAIN-CYCLE, and reviews with no Swift files do not get that rule, so their instructions stay the same. The rules are version 1's with the fix, and nothing else. The reviews run in three passes over all 65 cases, stopping between passes.
+
+| Cases | Expected | Why |
+|---|---|---|
+| `l15-app-delegate-observer`, `l15-shared-instance`, `l15-store-middleware` | **Wrong.** Any result is reported, but does not count for or against the fix | Written for a version 2 exemption that is not in these rules. The version 1 rule flagged each one in 3 of 3 runs |
+| `r9-cross-file-owned-view`, `r9-cross-file-cell` | **Not scored.** Any result is reported | Written for a version 2 change. The version 1 text does not cover closures stored in another file, so it has no right answer for these |
+| `l17-hosting-configuration-content` | Not flagged | This is what the fix is for |
+| `r17-hosting-stored-closure`, `r17-hosting-binding` | Caught | The fix must not hide these |
+| The other 57 cases, including the three `l16` cases | Right | No known reason to fail. The `l16` cases have never been run with exactly the version 1 text |
+
+**Pass mark:** each of the 60 scored cases is right in all three runs. If one is wrong in one run, the fix is on hold until that is looked into. If one is wrong in two or three runs, the fix fails. Once a case has been wrong twice, no more passes are run.
