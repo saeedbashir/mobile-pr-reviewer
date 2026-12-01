@@ -185,3 +185,29 @@ Only the cases with Swift code will be run: **65 cases × 3 = 195 reviews.** The
 | The other 57 cases, including the three `l16` cases | Right | No known reason to fail. The `l16` cases have never been run with exactly the version 1 text |
 
 **Pass mark:** each of the 60 scored cases is right in all three runs. If one is wrong in one run, the fix is on hold until that is looked into. If one is wrong in two or three runs, the fix fails. Once a case has been wrong twice, no more passes are run.
+
+## 1 December 2026: Swift development cases with the `UIHostingConfiguration` fix
+
+Three passes over the 65 Swift cases, with B1, version 1's rules and the fix, and nothing else. The expected results and pass mark above were published first, in `bb66c9b`. All three passes used that commit, with no uncommitted changes, and the same rules, cases, scorer, model and settings. All 195 reviews finished. They cost 3.92 USD at API prices.
+
+| 60 scored cases | Right | Wrong |
+|---|---|---|
+| Pass 1 | 60 | 0 |
+| Pass 2 | **59** | 1 false alarm, on `r4-observer-weak-timer` |
+| Pass 3 | 60 | 0 |
+
+- **In every pass,** `l17-hosting-configuration-content` was not flagged, both `r17` bugs were caught, and so was every real bug in the scored cases.
+- **The 5 cases that are not scored** went as expected in every pass. The three `l15` cases were flagged, and both `r9` cases were reported.
+
+**The fix did not meet the pass mark, which was every scored case right in all three passes.** One case was wrong once, so the fix went on hold, as planned. In that case, the reviewer caught the real bug but also reported the safe `[weak self]` timer, with this explanation: "This is not a retain cycle. [...] the rules say to report that capture once and not its consequences."
+
+**The check made during the hold.** Its rules were set before it ran: two or more extra false-alarm runs with the fix would fail it. The case was run 10 more times with each set of rules, taking turns (0.48 USD).
+
+| `r4-observer-weak-timer`, 10 runs each | Real bug caught | Timer flagged |
+|---|---|---|
+| Version 1 | 10 | 0 |
+| Version 1 with the fix | 10 | 0 |
+
+There is no sign that the fix caused the false alarm, but this check is too small to rule out a rare effect. With the fix, the timer was flagged in 1 of 13 runs: three passes and these 10. The case has nothing to do with `UIHostingConfiguration`. Pass 2 still counts as 59 of 60. **Whether to use the fix is the owner's decision, not an automatic pass. It is not in the rules yet.**
+
+**A separate problem: findings that say there is no bug.** A wide text search, with every match read by hand, covered the explanations saved up to pass 2: 3,514 findings on development cases and 55 from real code. It found only this one. It could have missed other wording. The Action could post a comment like this, and nothing prevents that yet.
