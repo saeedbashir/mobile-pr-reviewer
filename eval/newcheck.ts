@@ -8,6 +8,8 @@ import type { LabelValue } from "./bugfix-fresh.js";
 
 /** The commit that published the plan and the candidate rule. */
 export const PLAN_COMMIT = "f89620f86e2f266132745ca5e7631d01d59482a8";
+/** The commit with the plan's dated change of 2 December 2026: projects are found one group at a time. */
+export const PLAN_CHANGE_COMMIT = "00f5aaea1c2609bb57ff2bbc8bce61b906a446a3";
 /** First and last merge day, both included, in UTC. */
 export const WINDOW = { start: "2026-07-01", end: "2026-11-30" } as const;
 export const STARS = { min: 100, max: 499 } as const;
@@ -68,10 +70,11 @@ export async function pickProjects<T extends { repo: string }>(
   return out;
 }
 
-/** The two groups, each with its Swift projects first. Null when there are not enough projects for both. */
-export function makeGroups(swift: Project[], typescript: Project[]): Project[][] | null {
-  if (swift.length !== GROUPS * PER_GROUP.swift || typescript.length !== GROUPS * PER_GROUP.typescript) return null;
-  return Array.from({ length: GROUPS }, (_, g) => [
+/** Groups 1 to `upTo`, each with its Swift projects first. Null when there are not enough projects for them all. */
+export function makeGroups(swift: Project[], typescript: Project[], upTo: number = GROUPS): Project[][] | null {
+  if (!Number.isInteger(upTo) || upTo < 1 || upTo > GROUPS) throw new Error(`not a group number: ${upTo}`);
+  if (swift.length !== upTo * PER_GROUP.swift || typescript.length !== upTo * PER_GROUP.typescript) return null;
+  return Array.from({ length: upTo }, (_, g) => [
     ...swift.slice(g * PER_GROUP.swift, (g + 1) * PER_GROUP.swift),
     ...typescript.slice(g * PER_GROUP.typescript, (g + 1) * PER_GROUP.typescript),
   ]);

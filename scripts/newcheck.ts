@@ -2,9 +2,11 @@
  * Chooses the projects and pull requests for the new-project check
  * (docs/new-project-check.md, sections 2 and 3). No model calls.
  *
- *   npm run newcheck -- projects --exclude-file ../private-exclusions.txt
- *       Writes eval/newcheck/list.json: the two groups, with 20 pull requests
- *       for each project. GitHub's answers stay in the git-ignored cache, so
+ *   npm run newcheck -- projects --group 1 --exclude-file ../private-exclusions.txt
+ *       Writes eval/newcheck/list-group1.json: group 1's projects, with 20 pull
+ *       requests for each. --group 2 continues in the same order, needs group
+ *       1's list, and stops if group 1 would come out differently (plan,
+ *       "Change on 2 December 2026"). GitHub's answers stay in the git-ignored cache, so
  *       running it again after the owner's review uses the same ones. Names
  *       from the exclude file are never written or printed. Nothing is
  *       checked out, and no test code is run.
@@ -18,11 +20,11 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { listHash, searchRange, type RepoList } from "../eval/bugfix.js";
 import {
-  GROUPS, inPullOrder, inWindow, makeGroups, PER_GROUP, pickProjects, PLAN_COMMIT, PRS_PER_PROJECT, STARS, WINDOW,
+  GROUPS, inPullOrder, inWindow, makeGroups, PER_GROUP, pickProjects, PLAN_CHANGE_COMMIT, PLAN_COMMIT, PRS_PER_PROJECT, STARS, WINDOW,
   type Project, type Pull,
 } from "../eval/newcheck.js";
 import { VERSION_1_RULES } from "../src/rules.js";
-import { arg } from "./args.js";
+import { arg, intArg } from "./args.js";
 import { git, selectAt } from "./bugfix-repo.js";
 import { appCheck, cached as cachedIn, findRepos, isExcluded, OPEN_SOURCE, readExclusions, type FoundRepo } from "./bugfix-repos.js";
 import { searchAll } from "./bugfix-search.js";
@@ -49,10 +51,12 @@ async function requirePlan(): Promise<void> {
     const added = (await git(ROOT, ["ls-files", "--others", "--exclude-standard", "--", ...paths])).trim();
     if (changed || added) throw new Error(`changed since ${ref.slice(0, 12)}: ${[changed, added].filter(Boolean).join(", ")}`);
   };
-  await exec("git", ["merge-base", "--is-ancestor", PLAN_COMMIT, "HEAD"], { cwd: ROOT }).catch(() => {
-    throw new Error("the commit that published the plan is not part of this branch");
-  });
-  await same(PLAN_COMMIT, ["docs/new-project-check.md", "eval/candidate-rules"]);
+  for (const c of [PLAN_COMMIT, PLAN_CHANGE_COMMIT])
+    await exec("git", ["merge-base", "--is-ancestor", c, "HEAD"], { cwd: ROOT }).catch(() => {
+      throw new Error(`the plan's commit ${c.slice(0, 12)} is not part of this branch`);
+    });
+  await same(PLAN_COMMIT, ["eval/candidate-rules"]);
+  await same(PLAN_CHANGE_COMMIT, ["docs/new-project-check.md"]);
   await same("v0.1.3", ["rules"]);
   await assertCommitted(CODE);
 }
@@ -101,8 +105,24 @@ async function eligible(repo: string, number: number): Promise<Pull | null> {
   });
 }
 
-async function projects(): Promise<void> {
-  if (await readJson(join(OUT, "started.json"))) throw new Error("reviews have started, so the list can no longer change");
+const listFile = (group: number) => join(OUT, `list-group${group}.json`);
+interface GroupList {
+  plan: string;
+  change: string;
+  window: typeof WINDOW;
+  group: number;
+  projects: (Project & { stars: number; licence: string })[];
+}
+
+async function projects(group: number): Promise<void> {
+  if (group > GROUPS) throw new Error(`there are only ${GROUPS} groups`);
+  if (await readJson(join(OUT, `started-group${group}.json`))) throw new Error(`group ${group}'s reviews have started, so its list can no longer change`);
+  const earlier: GroupList[] = [];
+  for (let g = 1; g < group; g++) {
+    const l = await readJson<GroupList>(listFile(g));
+    if (!l) throw new Error(`group ${g}'s list must be published first`);
+    earlier.push(l);
+  }
   const excluded = await readExclusions(arg("exclude-file"));
   const ruling = await decisions();
   const owners = new Set<string>();
@@ -116,7 +136,7 @@ async function projects(): Promise<void> {
       (r) => !isExcluded(excluded, r.repo) && r.licence !== null && OPEN_SOURCE.has(r.licence) && r.pushed.slice(0, 10) >= WINDOW.start,
     );
     console.log(`${list}: ${open.length} repositories to check, in hash order`);
-    chosen[list] = await pickProjects(open, GROUPS * PER_GROUP[list], owners, async (r) => {
+    chosen[list] = await pickProjects(open, group * PER_GROUP[list], owners, async (r) => {
       const said = ruling.get(r.repo.toLowerCase());
       if (said?.app === false) return null;
       const { app } = await cached(`app:${list}:${r.repo}`, () => appCheck(list, r));
@@ -140,13 +160,30 @@ async function projects(): Promise<void> {
     });
   }
 
-  const groups = makeGroups(chosen.swift, chosen.typescript);
-  if (!groups) throw new Error(`not enough projects (${chosen.swift.length} Swift, ${chosen.typescript.length} React Native), so the check does not start`);
-  const list = { plan: PLAN_COMMIT, window: WINDOW, groups: groups.map((g) => g.map((p) => ({ ...p, ...details[p.repo]! }))) };
-  await writeJson(join(OUT, "list.json"), list);
-  console.log(`Wrote eval/newcheck/list.json, hash ${listHash(list)}. The owner now checks that each project is a real app.`);
+  const groups = makeGroups(chosen.swift, chosen.typescript, group);
+  if (!groups) {
+    throw new Error(
+      `not enough projects for group ${group} (${chosen.swift.length} Swift, ${chosen.typescript.length} React Native): ` +
+        (group === 1 ? "the check does not start" : "group 2 does not run, and the result uses group 1 alone"),
+    );
+  }
+  for (const [i, l] of earlier.entries()) {
+    const again = groups[i]!.map((p) => ({ repo: p.repo, pulls: p.pulls }));
+    const was = l.projects.map((p) => ({ repo: p.repo, pulls: p.pulls }));
+    if (JSON.stringify(again) !== JSON.stringify(was)) throw new Error(`group ${i + 1} came out differently from its published list, so this stops`);
+  }
+  const list: GroupList = {
+    plan: PLAN_COMMIT,
+    change: PLAN_CHANGE_COMMIT,
+    window: WINDOW,
+    group,
+    projects: groups[group - 1]!.map((p) => ({ ...p, ...details[p.repo]! })),
+  };
+  await writeJson(listFile(group), list);
+  console.log(`Wrote eval/newcheck/list-group${group}.json, hash ${listHash(list)}. The owner now checks that each project is a real app.`);
 }
 
-if (process.argv[2] !== "projects") throw new Error("usage: npm run newcheck -- projects --exclude-file <path>");
+if (process.argv[2] !== "projects") throw new Error("usage: npm run newcheck -- projects --group <1 or 2> --exclude-file <path>");
+const group = intArg("group", 0);
 await requirePlan();
-await projects();
+await projects(group);
