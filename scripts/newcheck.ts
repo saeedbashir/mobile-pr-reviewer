@@ -60,7 +60,7 @@ async function mergedPulls(repo: string): Promise<{ number: number }[]> {
   return cached(`pulls:${repo}`, async () => {
     const found = await searchRange(day(WINDOW.start), day(WINDOW.end), (lo, hi) =>
       searchAll(
-        (page) => searchRequest("issues", `repo:${repo} is:pr is:merged merged:${text(lo)}..${text(hi)}`, page),
+        (page) => withRetries(() => searchRequest("issues", `repo:${repo} is:pr is:merged merged:${text(lo)}..${text(hi)}`, page)),
         (item) => {
           const x = item as { number: number; user: { type: string } | null; pull_request?: { merged_at: string | null } };
           // No titles or author names are kept.
@@ -80,7 +80,7 @@ async function mergedPulls(repo: string): Promise<{ number: number }[]> {
  */
 async function eligible(list: RepoList, repo: string, number: number): Promise<Pull | null> {
   return cached(`${list === "swift" ? "eligible" : "eligible-in-app"}:${repo}#${number}`, async () => {
-    const pr = await ghJson<{ merged_at: string; head: { sha: string }; base: { sha: string } }>([`repos/${repo}/pulls/${number}`]);
+    const pr = await withRetries(() => ghJson<{ merged_at: string; head: { sha: string }; base: { sha: string } }>([`repos/${repo}/pulls/${number}`]));
     const dir = await withRetries(() => localCopy(repo, [pr.head.sha, pr.base.sha]));
     if (!dir) return null;
     const base = (await git(dir, ["merge-base", pr.base.sha, pr.head.sha])).trim();

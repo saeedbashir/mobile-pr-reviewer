@@ -459,3 +459,8 @@ The owner approved both changes before any work on them. The cases came first, a
 - **Labelling:** the owner labels each new distinct finding in their own terminal. No AI label exists. A false finding needs a cause, written before it is compared with earlier ones, and an answer about whether it is a real bug that the rule does not cover. The owner then says whether it has the same cause as an earlier false finding. Labels are added to a file and never edited.
 - **Kept local until the check ends:** reviews, raw outputs and labels go in `results/runs/newcheck/`, which is git-ignored. They are published once, as section 7 says. `status` shows only counts.
 - **Moved:** the plan checks are now in `scripts/newcheck-plan.ts`, shared by both commands. The search for group 1 was started at `f532152`, before this move. The rules for choosing projects are the same.
+
+## 2 December 2026: the group 1 search stopped again
+
+- **What happened:** after about 6.5 hours, while checking React Native projects, one request to GitHub's API timed out ("i/o timeout"). The `gh` wrapper retries some network errors, but not that one, so the search stopped. The 3 Swift projects had qualified. No list was written, and nothing was reviewed.
+- **Fix:** the search now retries GitHub's API calls for pull requests (5, 20 and 60 seconds apart), as it already did for downloads. `scripts/github.ts` is unchanged, because the frozen bug-fix test uses it. The rules for choosing projects are the same, and the rerun reuses the saved GitHub answers.
