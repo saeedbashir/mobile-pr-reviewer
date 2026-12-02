@@ -8,8 +8,12 @@ import type { LabelValue } from "./bugfix-fresh.js";
 
 /** The commit that published the plan and the candidate rule. */
 export const PLAN_COMMIT = "f89620f86e2f266132745ca5e7631d01d59482a8";
-/** The commit with the plan's dated change of 2 December 2026: projects are found one group at a time. */
-export const PLAN_CHANGE_COMMIT = "00f5aaea1c2609bb57ff2bbc8bce61b906a446a3";
+/**
+ * The commit with the plan's latest dated change. On 2 December 2026, projects
+ * were found one group at a time (00f5aae), and React Native pull requests had
+ * to change a file in the app (this commit).
+ */
+export const PLAN_CHANGE_COMMIT = "cb61d86da5c3bc30f65d8b727527b66e01d9a056";
 /** First and last merge day, both included, in UTC. */
 export const WINDOW = { start: "2026-07-01", end: "2026-11-30" } as const;
 export const STARS = { min: 100, max: 499 } as const;
@@ -37,6 +41,9 @@ const ownerOf = (repo: string) => repo.toLowerCase().split("/")[0]!;
 export const inProjectOrder = <T extends { repo: string }>(xs: T[]): T[] => inHashOrder(xs, (x) => x.repo.toLowerCase());
 export const inPullOrder = <T extends { number: number }>(repo: string, xs: T[]): T[] =>
   inHashOrder(xs, (x) => `${repo.toLowerCase()}#${x.number}`);
+
+/** Second change of 2 December 2026: whether a file is inside one of the app folders ("" is the repository's root). */
+export const inAppFolder = (path: string, folders: string[]): boolean => folders.some((f) => path.startsWith(f));
 
 /** Merged on a day in the window, in UTC. */
 export function inWindow(mergedAt: string): boolean {

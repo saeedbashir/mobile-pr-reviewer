@@ -65,7 +65,11 @@ export async function blobsToRead(dir: string, base: string, head: string, rules
 
 /** Puts everything selectAt will read into the local copy, or throws. */
 export async function prefetch(dir: string, base: string, head: string, rules: RuleId[]): Promise<void> {
-  const ids = await blobsToRead(dir, base, head, rules);
+  await fetchBlobs(dir, await blobsToRead(dir, base, head, rules));
+}
+
+/** Downloads these contents in one request, if any are missing, or throws. */
+export async function fetchBlobs(dir: string, ids: string[]): Promise<void> {
   const missing = await missingBlobs(dir, ids);
   if (!missing.length) return;
   // The same request git makes for one missing file, with every id in it.

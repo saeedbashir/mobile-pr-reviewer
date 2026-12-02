@@ -20,7 +20,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { listHash, searchRange, type RepoList } from "../eval/bugfix.js";
 import {
-  GROUPS, inPullOrder, inWindow, makeGroups, PER_GROUP, pickProjects, PLAN_CHANGE_COMMIT, PLAN_COMMIT, PRS_PER_PROJECT, STARS, WINDOW,
+  GROUPS, inAppFolder, inPullOrder, inWindow, makeGroups, PER_GROUP, pickProjects, PLAN_CHANGE_COMMIT, PLAN_COMMIT, PRS_PER_PROJECT, STARS, WINDOW,
   type Project, type Pull,
 } from "../eval/newcheck.js";
 import { VERSION_1_RULES } from "../src/rules.js";
@@ -30,6 +30,7 @@ import { appCheck, cached as cachedIn, findRepos, isExcluded, OPEN_SOURCE, readE
 import { searchAll } from "./bugfix-search.js";
 import { assertCommitted, localCopy, readJson, ROOT, searchRequest, writeJson } from "./bugfix-store.js";
 import { ghJson } from "./github.js";
+import { appFolders } from "./app-folders.js";
 import { prefetch, withRetries } from "./prefetch.js";
 
 const OUT = join(ROOT, "eval", "newcheck");
@@ -40,8 +41,8 @@ const exec = promisify(execFile);
 /** Everything that decides which projects and pull requests are chosen. */
 const CODE = [
   "eval/newcheck.ts", "eval/bugfix.ts", "scripts/newcheck.ts", "scripts/bugfix-repos.ts", "scripts/bugfix-repo.ts",
-  "scripts/bugfix-search.ts", "scripts/bugfix-store.ts", "scripts/bugfix-git.ts", "scripts/github.ts", "scripts/args.ts", "scripts/prefetch.ts",
-  "src/select.ts", "src/rules.ts", "src/diff.ts", "src/parse.ts", "test/newcheck.test.ts", "test/prefetch.test.ts", "package.json", "package-lock.json",
+  "scripts/bugfix-search.ts", "scripts/bugfix-store.ts", "scripts/bugfix-git.ts", "scripts/github.ts", "scripts/args.ts", "scripts/prefetch.ts", "scripts/app-folders.ts",
+  "src/select.ts", "src/rules.ts", "src/diff.ts", "src/parse.ts", "test/newcheck.test.ts", "test/prefetch.test.ts", "test/app-folders.test.ts", "package.json", "package-lock.json",
 ];
 
 /** Refuses to search unless the published plan, candidate rule and shipped rules are unchanged, and the code is committed. */
@@ -92,15 +93,23 @@ async function mergedPulls(repo: string): Promise<{ number: number }[]> {
   });
 }
 
-/** The pull request's commits, or null when the Action would review no file in it. */
-async function eligible(repo: string, number: number): Promise<Pull | null> {
-  return cached(`eligible:${repo}#${number}`, async () => {
+/**
+ * The pull request's commits, or null when the Action would review no file in
+ * it. For React Native, one of those files must be inside an app folder at the
+ * pull request's final commit (plan, second change of 2 December 2026).
+ */
+async function eligible(list: RepoList, repo: string, number: number): Promise<Pull | null> {
+  return cached(`${list === "swift" ? "eligible" : "eligible-in-app"}:${repo}#${number}`, async () => {
     const pr = await ghJson<{ merged_at: string; head: { sha: string }; base: { sha: string } }>([`repos/${repo}/pulls/${number}`]);
     const dir = await withRetries(() => localCopy(repo, [pr.head.sha, pr.base.sha]));
     if (!dir) return null;
     const base = (await git(dir, ["merge-base", pr.base.sha, pr.head.sha])).trim();
     await withRetries(() => prefetch(dir, base, pr.head.sha, [...VERSION_1_RULES]));
     const { files } = await selectAt(dir, base, pr.head.sha, [...VERSION_1_RULES], Number.MAX_SAFE_INTEGER);
+    if (list === "typescript" && files.length) {
+      const folders = await withRetries(() => appFolders(dir, pr.head.sha));
+      if (!files.some((f) => inAppFolder(f.path, folders))) return null;
+    }
     return files.length ? { number, base, head: pr.head.sha, merged_at: pr.merged_at } : null;
   });
 }
@@ -146,7 +155,7 @@ async function projects(group: number): Promise<void> {
       const pulls: Pull[] = [];
       for (const { number } of inPullOrder(r.repo, merged)) {
         if (pulls.length === PRS_PER_PROJECT) break;
-        const p = await eligible(r.repo, number);
+        const p = await eligible(list, r.repo, number);
         if (p) pulls.push(p);
       }
       if (pulls.length < PRS_PER_PROJECT) return null;

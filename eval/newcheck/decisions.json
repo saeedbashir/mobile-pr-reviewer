@@ -1,0 +1,12 @@
+{
+  "repos": {
+    "superwall/Superwall-iOS": {
+      "app": false,
+      "reason": "A library: a paywall SDK. Only its example apps passed the app check. Removed by the owner on 2 December 2026, on Claude's suggestion."
+    },
+    "Clawdi-AI/clawdi": {
+      "app": false,
+      "reason": "Not a React Native app: its only app configuration is a test fixture, and its pull requests changed no React Native code. Removed by the owner on 2 December 2026, on Claude's suggestion."
+    }
+  }
+}

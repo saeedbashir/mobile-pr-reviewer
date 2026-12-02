@@ -138,7 +138,8 @@ describe("leaving projects out", () => {
     const run = (...args: string[]) => () => execFileSync("npx", ["tsx", "scripts/newcheck.ts", ...args], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
     expect(run()).toThrow(/usage/);
     expect(run("projects")).toThrow(/--group must be a whole number of at least 1/);
-  });
+    // Starts the script twice, which is slow when every test file runs at once.
+  }, 30_000);
 });
 
 describe("reading the result", () => {
