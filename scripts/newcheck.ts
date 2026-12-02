@@ -15,9 +15,7 @@
  *   { "repos": { "owner/name": { "app": false, "reason": "a template" } } }
  * "app": true settles a repository whose file list GitHub cut short.
  */
-import { execFile } from "node:child_process";
 import { join } from "node:path";
-import { promisify } from "node:util";
 import { listHash, searchRange, type RepoList } from "../eval/bugfix.js";
 import {
   GROUPS, inAppFolder, inPullOrder, inWindow, makeGroups, PER_GROUP, pickProjects, PLAN_CHANGE_COMMIT, PLAN_COMMIT, PRS_PER_PROJECT, STARS, WINDOW,
@@ -28,39 +26,21 @@ import { arg, intArg } from "./args.js";
 import { git, selectAt } from "./bugfix-repo.js";
 import { appCheck, cached as cachedIn, findRepos, isExcluded, OPEN_SOURCE, readExclusions, type FoundRepo } from "./bugfix-repos.js";
 import { searchAll } from "./bugfix-search.js";
-import { assertCommitted, localCopy, readJson, ROOT, searchRequest, writeJson } from "./bugfix-store.js";
+import { localCopy, readJson, ROOT, searchRequest, writeJson } from "./bugfix-store.js";
 import { ghJson } from "./github.js";
 import { appFolders } from "./app-folders.js";
+import { listFile, OUT, requirePlan, startedFile, type GroupList } from "./newcheck-plan.js";
 import { prefetch, withRetries } from "./prefetch.js";
 
-const OUT = join(ROOT, "eval", "newcheck");
 const CACHE = join(ROOT, "eval", "realworld", "cache", "newcheck");
 const cached = <T>(key: string, get: () => Promise<T>): Promise<T> => cachedIn(CACHE, key, get);
-const exec = promisify(execFile);
 
 /** Everything that decides which projects and pull requests are chosen. */
 const CODE = [
   "eval/newcheck.ts", "eval/bugfix.ts", "scripts/newcheck.ts", "scripts/bugfix-repos.ts", "scripts/bugfix-repo.ts",
-  "scripts/bugfix-search.ts", "scripts/bugfix-store.ts", "scripts/bugfix-git.ts", "scripts/github.ts", "scripts/args.ts", "scripts/prefetch.ts", "scripts/app-folders.ts",
+  "scripts/bugfix-search.ts", "scripts/bugfix-store.ts", "scripts/bugfix-git.ts", "scripts/github.ts", "scripts/args.ts", "scripts/prefetch.ts", "scripts/app-folders.ts", "scripts/newcheck-plan.ts",
   "src/select.ts", "src/rules.ts", "src/diff.ts", "src/parse.ts", "test/newcheck.test.ts", "test/prefetch.test.ts", "test/app-folders.test.ts", "package.json", "package-lock.json",
 ];
-
-/** Refuses to search unless the published plan, candidate rule and shipped rules are unchanged, and the code is committed. */
-async function requirePlan(): Promise<void> {
-  const same = async (ref: string, paths: string[]) => {
-    const changed = (await git(ROOT, ["diff", "--name-only", ref, "--", ...paths])).trim();
-    const added = (await git(ROOT, ["ls-files", "--others", "--exclude-standard", "--", ...paths])).trim();
-    if (changed || added) throw new Error(`changed since ${ref.slice(0, 12)}: ${[changed, added].filter(Boolean).join(", ")}`);
-  };
-  for (const c of [PLAN_COMMIT, PLAN_CHANGE_COMMIT])
-    await exec("git", ["merge-base", "--is-ancestor", c, "HEAD"], { cwd: ROOT }).catch(() => {
-      throw new Error(`the plan's commit ${c.slice(0, 12)} is not part of this branch`);
-    });
-  await same(PLAN_COMMIT, ["eval/candidate-rules"]);
-  await same(PLAN_CHANGE_COMMIT, ["docs/new-project-check.md"]);
-  await same("v0.1.3", ["rules"]);
-  await assertCommitted(CODE);
-}
 
 interface Decisions {
   repos?: Record<string, { app: boolean; reason: string }>;
@@ -114,18 +94,9 @@ async function eligible(list: RepoList, repo: string, number: number): Promise<P
   });
 }
 
-const listFile = (group: number) => join(OUT, `list-group${group}.json`);
-interface GroupList {
-  plan: string;
-  change: string;
-  window: typeof WINDOW;
-  group: number;
-  projects: (Project & { stars: number; licence: string })[];
-}
-
 async function projects(group: number): Promise<void> {
   if (group > GROUPS) throw new Error(`there are only ${GROUPS} groups`);
-  if (await readJson(join(OUT, `started-group${group}.json`))) throw new Error(`group ${group}'s reviews have started, so its list can no longer change`);
+  if (await readJson(startedFile(group))) throw new Error(`group ${group}'s reviews have started, so its list can no longer change`);
   const earlier: GroupList[] = [];
   for (let g = 1; g < group; g++) {
     const l = await readJson<GroupList>(listFile(g));
@@ -194,5 +165,5 @@ async function projects(group: number): Promise<void> {
 
 if (process.argv[2] !== "projects") throw new Error("usage: npm run newcheck -- projects --group <1 or 2> --exclude-file <path>");
 const group = intArg("group", 0);
-await requirePlan();
+await requirePlan(CODE);
 await projects(group);

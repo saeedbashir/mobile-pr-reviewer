@@ -3,8 +3,9 @@
  * no network, no git, no model calls. A test checks the numbers against the
  * published plan. Do not change one without a dated change to the plan.
  */
+import { z } from "zod";
 import { inHashOrder } from "./bugfix.js";
-import type { LabelValue } from "./bugfix-fresh.js";
+import { LABELS, type LabelValue } from "./bugfix-fresh.js";
 
 /** The commit that published the plan and the candidate rule. */
 export const PLAN_COMMIT = "f89620f86e2f266132745ca5e7631d01d59482a8";
@@ -14,6 +15,8 @@ export const PLAN_COMMIT = "f89620f86e2f266132745ca5e7631d01d59482a8";
  * to change a file in the app (this commit).
  */
 export const PLAN_CHANGE_COMMIT = "cb61d86da5c3bc30f65d8b727527b66e01d9a056";
+/** Section 1: the hash of the four rule files reviewed, as the evaluation harness works it out. */
+export const CANDIDATE_RULES_HASH = "4c978a73bcb73b58dc2dc3208e643836b6fa83b6a017a4977e97451ba09e9c26";
 /** First and last merge day, both included, in UTC. */
 export const WINDOW = { start: "2026-07-01", end: "2026-11-30" } as const;
 export const STARS = { min: 100, max: 499 } as const;
@@ -130,4 +133,84 @@ export function outcome(findings: Judged[], planned: number, finished: number): 
   const t = count(findings, "true");
   const enough = planned > 0 && finished / planned >= MIN_FINISHED && findings.length >= MIN_FINDINGS;
   return enough && t > findings.length - t ? "meets the bar" : "unclear";
+}
+
+const Key = z.string().regex(/^[0-9a-f]{64}$/);
+
+/**
+ * Section 5: the owner's label for one distinct finding, added once and never
+ * changed. A false one has a cause, written before it is compared with the
+ * others, and says whether it is a real bug that the rule does not cover.
+ */
+export const OwnerLabel = z
+  .strictObject({
+    key: Key,
+    label: z.enum(LABELS),
+    cause: z.string().trim().min(1).optional(),
+    /** An earlier false finding that the owner says has the same cause. */
+    same_cause_as: Key.optional(),
+    real_bug: z.boolean().optional(),
+    note: z.string().optional(),
+    group: z.number().int().min(1).max(GROUPS),
+    batch: z.number().int().min(1).max(BATCHES_PER_GROUP),
+    at: z.string().min(1),
+  })
+  .superRefine((l, ctx) => {
+    const isFalse = l.label === "false";
+    if (isFalse && (!l.cause || l.real_bug === undefined)) ctx.addIssue({ code: "custom", message: "a false finding needs a cause and real_bug" });
+    if (!isFalse && (l.cause || l.same_cause_as || l.real_bug !== undefined))
+      ctx.addIssue({ code: "custom", message: "only a false finding has a cause or real_bug" });
+  });
+export type OwnerLabel = z.infer<typeof OwnerLabel>;
+
+/**
+ * The labels as section 6 reads them. A false finding that the owner linked to
+ * an earlier one takes that one's cause, so the two count as the same cause.
+ */
+export function judgedOf(labels: OwnerLabel[]): Map<string, Judged> {
+  const out = new Map<string, Judged>();
+  for (const l of labels) {
+    if (out.has(l.key)) throw new Error(`${l.key}: labelled twice; a change is a separate correction`);
+    if (l.label !== "false") {
+      out.set(l.key, { label: l.label });
+      continue;
+    }
+    let cause = l.cause!;
+    if (l.same_cause_as) {
+      const earlier = out.get(l.same_cause_as);
+      if (earlier?.label !== "false") throw new Error(`${l.key}: same_cause_as must name an earlier false finding`);
+      cause = earlier.cause!;
+    }
+    out.set(l.key, { label: "false", cause });
+  }
+  return out;
+}
+
+/** What has happened so far, for deciding whether a batch may start. */
+export interface Progress {
+  /** Finished batches of each group: every review in them succeeded or has no retries left. */
+  finished: Record<number, number[]>;
+  /** Every distinct finding in the finished batches. */
+  findings: string[];
+  labels: OwnerLabel[];
+}
+
+/** Why this batch may not start yet, or null. Batches run in order, and each starts only once everything before it is labelled. */
+export function batchBlocker(group: number, batch: number, p: Progress): string | null {
+  if (!Number.isInteger(group) || group < 1 || group > GROUPS) return `not a group: ${group}`;
+  if (!Number.isInteger(batch) || batch < 1 || batch > BATCHES_PER_GROUP) return `not a batch number: ${batch}`;
+  const done = (g: number) => p.finished[g] ?? [];
+  if (done(group).includes(batch)) return `group ${group}, batch ${batch} is already finished`;
+  for (let b = 1; b < batch; b++) if (!done(group).includes(b)) return `group ${group}, batch ${b} must finish first`;
+  const judged = judgedOf(p.labels);
+  const left = p.findings.filter((k) => !judged.has(k)).length;
+  if (left) return `${left} finding(s) still need the owner's label`;
+  const all = p.findings.map((k) => judged.get(k)!);
+  const problem = clearProblem(all);
+  if (problem) return `clear problem: ${problem}. The check stops here`;
+  if (group === 2 && batch === 1) {
+    const group1Done = done(1).length === BATCHES_PER_GROUP;
+    if (!needsGroup2(all, group1Done)) return group1Done ? "group 2 is not needed: group 1 has 5 or more findings" : "group 1 must finish first";
+  }
+  return null;
 }
