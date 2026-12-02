@@ -2,6 +2,8 @@
 
 > **Approved by the owner, and published on 1 December 2026 (UTC)**, before any projects were searched for and before any reviews were run. There is no second labeller, so the results will say there was one.
 
+> **Change on 2 December 2026 (UTC), approved by the owner:** projects are now found one group at a time. The rest of this page is unchanged, and this change does not lower the bar. See [Change on 2 December 2026](#change-on-2-december-2026).
+
 A small check of the candidate rules on projects that have never been used here. It helps decide whether the next release is v1.0.0. It does **not** measure accuracy: there will be too few findings for a percentage. The larger test in the [bug-fix test protocol](bug-fix-test-protocol.md), with its four-week wait, is still the plan for that, but it no longer has to come before v1.0.0.
 
 ## What changed, and what had been seen
@@ -109,3 +111,19 @@ The results are published once, when the check ends or stops, good or bad. They 
 - The labels are from one person, who built the tool.
 - Public projects with 100 to 499 stars may not be like private or larger apps.
 - It covers only the four shipped rules. Purchases and effect cleanup may have no findings at all. "Meets the bar" says nothing about a rule with no findings, and the release notes must name those rules.
+
+## Change on 2 December 2026
+
+**Why:** finding all 10 projects before the first review could take hours. The owner wanted to start sooner, and Claude suggested this change. The first search on GitHub was already running. At the time, no project had qualified, no list existed and nothing had been reviewed. See the [build log](build-log.md).
+
+**What changes:**
+
+- **Projects are found one group at a time.** The search takes projects in the same order, under the same rules, and stops once it has group 1: the first 3 Swift and the first 2 React Native projects. The owner removes libraries, templates and sample apps, as in section 2. Group 1's list, with its pull requests and its hash, is published before group 1's first review.
+- **If group 2 is needed** (section 4), the search continues in the same order, using the same saved GitHub answers. One project per owner still applies across both groups. It must choose group 1's projects again, or it stops. Group 2's list is published before group 2's first review.
+- **Not enough projects:** if group 1 cannot be filled, the check does not start. If group 2 is needed but cannot be filled, it does not run, and the result uses group 1 alone.
+- **The owner may decide not to run group 2.** Group 2 is needed only when group 1 has fewer than 5 distinct findings, so the result would then be "unclear". It cannot be "meets the bar" with fewer than 5 findings.
+- **Bug-fix test exclusions:** each group's projects are listed here, and added to the bug-fix test's exclusion file, when that group's list is published.
+
+**Unchanged:** the projects and pull requests that qualify and their order, the batches, labelling, the conditions for group 2, the bar and the release rules.
+
+**New limit:** if group 2 runs, the owner will have seen group 1's findings before deciding which of group 2's projects are real apps. Each removal still needs a published reason.
