@@ -2,7 +2,7 @@
 
 > **Approved by the owner, and published on 1 December 2026 (UTC)**, before any projects were searched for and before any reviews were run. There is no second labeller, so the results will say there was one.
 
-> **Change on 2 December 2026 (UTC), approved by the owner:** projects are now found one group at a time. The rest of this page is unchanged, and this change does not lower the bar. See [Change on 2 December 2026](#change-on-2-december-2026).
+> **Change on 2 December 2026 (UTC), approved by the owner:** projects are now found one group at a time. A second change that day counts a React Native pull request only if it changes the mobile app's own files. The rest of this page is unchanged, and neither change lowers the bar. See [Change on 2 December 2026](#change-on-2-december-2026) and [Second change on 2 December 2026](#second-change-on-2-december-2026).
 
 A small check of the candidate rules on projects that have never been used here. It helps decide whether the next release is v1.0.0. It does **not** measure accuracy: there will be too few findings for a percentage. The larger test in the [bug-fix test protocol](bug-fix-test-protocol.md), with its four-week wait, is still the plan for that, but it no longer has to come before v1.0.0.
 
@@ -127,3 +127,24 @@ The results are published once, when the check ends or stops, good or bad. They 
 **Unchanged:** the projects and pull requests that qualify and their order, the batches, labelling, the conditions for group 2, the bar and the release rules.
 
 **New limit:** if group 2 runs, the owner will have seen group 1's findings before deciding which of group 2's projects are real apps. Each removal still needs a published reason.
+
+## Second change on 2 December 2026
+
+**Why:** the search for group 1 found 5 projects. These are the files that the Action would review in their 20 pull requests:
+
+- One React Native project had 161 of its 162 files outside its mobile app, mostly its API and website.
+- The other had none in a React Native app. Its only app configuration was a test fixture.
+
+Section 3 counts any `.ts` or `.tsx` file, so large projects that include an app mostly give web and server pull requests, which would not test the React Native rules. Claude suggested this change, and the owner approved it. Nothing had been reviewed or published.
+
+**What changes:** for React Native projects, a pull request is eligible only if at least one file that the Action would review is inside a React Native app folder at the pull request's final commit. An app folder is one whose `package.json` depends on `react-native`, with an `app.json`, an `app.config` file, or an `ios/` or `android/` folder beside it. This is the test that section 2 uses for the project. Swift is unchanged.
+
+**Unchanged:** the projects and their order, the pull requests' order, the review itself (the Action still reviews every file it would normally review), the batches, labelling, the bar and the release rules.
+
+**The owner's review of group 1's first list:**
+
+- [superwall/Superwall-iOS](https://github.com/superwall/Superwall-iOS) is removed because it is a library. It is a paywall SDK, and only its example apps passed the app check.
+- [Clawdi-AI/clawdi](https://github.com/Clawdi-AI/clawdi) is removed because it is not a React Native app. Its only app configuration is a test fixture, and its pull requests changed no React Native code.
+- [kmgcc/Muci](https://github.com/kmgcc/Muci) stays. It is a macOS app, not an iOS app, but it is a real app, and the plan does not require iOS.
+
+The owner made these decisions on Claude's suggestion, after seeing each project's description and which folders its pull requests change. Nothing had been reviewed. The next projects in the order take their places.
