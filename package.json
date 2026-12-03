@@ -37,7 +37,7 @@
     "newcheck:review": "tsx scripts/newcheck-review.ts"
   },
   "dependencies": {
-    "@anthropic-ai/claude-code": "2.1.259",
+    "@anthropic-ai/claude-code": "2.1.332",
     "diff": "9.0.0",
     "tree-sitter-wasms": "0.1.13",
     "web-tree-sitter": "0.20.8",
