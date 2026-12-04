@@ -2,7 +2,7 @@
 
 > **Approved by the owner, and published on 1 December 2026 (UTC)**, before any projects were searched for and before any reviews were run. There is no second labeller, so the results will say there was one.
 
-> **Change on 2 December 2026 (UTC), approved by the owner:** projects are now found one group at a time. A second change that day counts a React Native pull request only if it changes the mobile app's own files. The rest of this page is unchanged, and neither change lowers the bar. See [Change on 2 December 2026](#change-on-2-december-2026) and [Second change on 2 December 2026](#second-change-on-2-december-2026).
+> **Change on 2 December 2026 (UTC), approved by the owner:** projects are now found one group at a time. A second change that day counts a React Native pull request only if it changes the mobile app's own files. The rest of this page is unchanged, and neither change lowers the bar. See [Change on 2 December 2026](#change-on-2-december-2026) and [Second change on 2 December 2026](#second-change-on-2-december-2026). Group 1's projects are listed in [Group 1](#group-1).
 
 A small check of the candidate rules on projects that have never been used here. It helps decide whether the next release is v1.0.0. It does **not** measure accuracy: there will be too few findings for a percentage. The larger test in the [bug-fix test protocol](bug-fix-test-protocol.md), with its four-week wait, is still the plan for that, but it no longer has to come before v1.0.0.
 
@@ -148,3 +148,20 @@ Section 3 counts any `.ts` or `.tsx` file, so large projects that include an app
 - [kmgcc/Muci](https://github.com/kmgcc/Muci) stays. It is a macOS app, not an iOS app, but it is a real app, and the plan does not require iOS.
 
 The owner made these decisions on Claude's suggestion, after seeing each project's description and which folders its pull requests change. Nothing had been reviewed. The next projects in the order take their places.
+
+## Group 1
+
+**Published before any of group 1's pull requests was reviewed.** The search ran at [`a523245`](https://github.com/saeedbashir/mobile-pr-reviewer/commit/a523245) under both changes above. The owner checked that each project is a real app, and kept all five.
+
+| Project | Kind | Stars | Licence |
+|---|---|---|---|
+| [kmgcc/Muci](https://github.com/kmgcc/Muci) | Swift (macOS app) | 234 | AGPL-3.0 |
+| [grapeot/opencode_ios_client](https://github.com/grapeot/opencode_ios_client) | Swift | 281 | MIT |
+| [writingmate/aidictation](https://github.com/writingmate/aidictation) | Swift | 138 | MIT |
+| [LanternOps/breeze](https://github.com/LanternOps/breeze) | React Native (`apps/mobile`) | 191 | AGPL-3.0 |
+| [alvarolorentedev/opencode-mobile](https://github.com/alvarolorentedev/opencode-mobile) | React Native | 387 | Apache-2.0 |
+
+- **The list,** with the 20 pull requests of each project and their commit IDs: [`eval/newcheck/list-group1.json`](../eval/newcheck/list-group1.json). Its hash, as the harness works it out, is `f9164d9c75419ab21092ec09603935daf7ea669cdeb6446aaaff31cd8f79b35f`.
+- **What the reviews will cover:** in Breeze, 81 of the 136 files the Action would review are in the mobile app, and the rest are mostly its API and website. The Action reviews them all, as it normally would. In aidictation, about a third of the files are marketing-video code and helper scripts.
+- **Bug-fix test:** these five projects are now in the bug-fix test's exclusion file. If group 2 is needed, its search ignores exclusion entries that are projects of a published group, so it can choose group 1 again.
+

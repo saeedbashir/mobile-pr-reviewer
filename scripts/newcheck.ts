@@ -104,6 +104,8 @@ async function projects(group: number): Promise<void> {
     earlier.push(l);
   }
   const excluded = await readExclusions(arg("exclude-file"));
+  // Published groups' projects are in the bug-fix test's exclusion file (plan, "Group 1"), and must be chosen again.
+  for (const l of earlier) for (const p of l.projects) excluded.delete(p.repo.toLowerCase());
   const ruling = await decisions();
   const owners = new Set<string>();
   const details: Record<string, { stars: number; licence: string }> = {};
