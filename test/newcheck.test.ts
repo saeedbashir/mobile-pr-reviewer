@@ -4,10 +4,10 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { MIN_STARS, USED_REPOS } from "../eval/bugfix.js";
+import { listHash, MIN_STARS, USED_REPOS } from "../eval/bugfix.js";
 import {
   batchOf, BATCHES_PER_GROUP, clearProblem, GROUPS, inProjectOrder, inPullOrder, inWindow, makeGroups, MIN_FINDINGS, MIN_FINISHED,
-  needsGroup2, outcome, PER_GROUP, pickProjects, PLAN_CHANGE_COMMIT, PLAN_COMMIT, PRS_PER_PROJECT, STARS, WINDOW, type Judged, type Project,
+  needsGroup2, outcome, PER_GROUP, pickProjects, PLAN_CHANGE_COMMIT, PLAN_COMMIT, PLAN_PAGE_COMMIT, PRS_PER_PROJECT, STARS, WINDOW, type Judged, type Project,
 } from "../eval/newcheck.js";
 import { isExcluded, parseExclusions, readExclusions } from "../scripts/bugfix-repos.js";
 
@@ -43,9 +43,17 @@ describe("the numbers match the published plan", () => {
     expect(await readFile(join(ROOT, "docs/new-project-check.md"), "utf8")).toContain(h.digest("hex"));
     expect(PLAN_COMMIT).toMatch(/^[0-9a-f]{40}$/);
     expect(PLAN_CHANGE_COMMIT).toMatch(/^[0-9a-f]{40}$/);
+    expect(PLAN_PAGE_COMMIT).toMatch(/^[0-9a-f]{40}$/);
     const plan = await readFile(join(ROOT, "docs/new-project-check.md"), "utf8");
     expect(plan).toContain("## Change on 2 December 2026");
     expect(plan).toContain("projects are now found one group at a time");
+  });
+
+  it("lists each published group's projects and list hash on the plan page", async () => {
+    const plan = await readFile(join(ROOT, "docs/new-project-check.md"), "utf8");
+    const list = JSON.parse(await readFile(join(ROOT, "eval/newcheck/list-group1.json"), "utf8"));
+    expect(plan).toContain(listHash(list));
+    for (const p of list.projects) expect(plan).toContain(`[${p.repo}](https://github.com/${p.repo})`);
   });
 });
 

@@ -15,6 +15,11 @@ export const PLAN_COMMIT = "f89620f86e2f266132745ca5e7631d01d59482a8";
  * to change a file in the app (this commit).
  */
 export const PLAN_CHANGE_COMMIT = "cb61d86da5c3bc30f65d8b727527b66e01d9a056";
+/**
+ * The plan page's latest commit. Listing group 1 (016e1c5) added to the page
+ * without changing how anything is chosen or judged.
+ */
+export const PLAN_PAGE_COMMIT = "016e1c5be438de055f0a59366a4dc92d4ed1a707";
 /** Section 1: the hash of the four rule files reviewed, as the evaluation harness works it out. */
 export const CANDIDATE_RULES_HASH = "4c978a73bcb73b58dc2dc3208e643836b6fa83b6a017a4977e97451ba09e9c26";
 /** First and last merge day, both included, in UTC. */

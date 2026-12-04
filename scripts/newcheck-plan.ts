@@ -5,7 +5,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { listHash } from "../eval/bugfix.js";
-import { CANDIDATE_RULES_HASH, PLAN_CHANGE_COMMIT, PLAN_COMMIT, type Project, type WINDOW } from "../eval/newcheck.js";
+import { CANDIDATE_RULES_HASH, PLAN_CHANGE_COMMIT, PLAN_COMMIT, PLAN_PAGE_COMMIT, type Project, type WINDOW } from "../eval/newcheck.js";
 import { VERSION_1_RULES } from "../src/rules.js";
 import { git } from "./bugfix-repo.js";
 import { assertCommitted, readJson, ROOT } from "./bugfix-store.js";
@@ -22,12 +22,12 @@ export async function requirePlan(code: string[]): Promise<void> {
     const added = (await git(ROOT, ["ls-files", "--others", "--exclude-standard", "--", ...paths])).trim();
     if (changed || added) throw new Error(`changed since ${ref.slice(0, 12)}: ${[changed, added].filter(Boolean).join(", ")}`);
   };
-  for (const c of [PLAN_COMMIT, PLAN_CHANGE_COMMIT])
+  for (const c of [PLAN_COMMIT, PLAN_CHANGE_COMMIT, PLAN_PAGE_COMMIT])
     await exec("git", ["merge-base", "--is-ancestor", c, "HEAD"], { cwd: ROOT }).catch(() => {
       throw new Error(`the plan's commit ${c.slice(0, 12)} is not part of this branch`);
     });
   await same(PLAN_COMMIT, ["eval/candidate-rules"]);
-  await same(PLAN_CHANGE_COMMIT, ["docs/new-project-check.md"]);
+  await same(PLAN_PAGE_COMMIT, ["docs/new-project-check.md"]);
   await same("v0.1.3", ["rules"]);
   await assertCommitted(code);
 }

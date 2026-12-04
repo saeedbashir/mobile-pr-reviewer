@@ -464,3 +464,9 @@ The owner approved both changes before any work on them. The cases came first, a
 
 - **What happened:** after about 6.5 hours, while checking React Native projects, one request to GitHub's API timed out ("i/o timeout"). The `gh` wrapper retries some network errors, but not that one, so the search stopped. The 3 Swift projects had qualified. No list was written, and nothing was reviewed.
 - **Fix:** the search now retries GitHub's API calls for pull requests (5, 20 and 60 seconds apart), as it already did for downloads. `scripts/github.ts` is unchanged, because the frozen bug-fix test uses it. The rules for choosing projects are the same, and the rerun reuses the saved GitHub answers.
+
+## December 2026: group 1's list published
+
+- **The search finished** at `a523245` after about 5 hours, with 3 Swift and 2 React Native projects. The owner checked each one, with its description and the folders its pull requests change, and kept all five. They are listed on the [plan page](new-project-check.md#group-1), with the list's hash.
+- **Bug-fix test:** the five projects were added to the private exclusion file, as the plan says. The group 2 search now ignores exclusion entries that are projects of a published group, so that it can still choose group 1 again.
+- **Plan guard:** the review tools refuse to run if the plan page changed after its last commit. Adding the list changed the page, so a separate constant now records that commit. The rules for choosing projects and pull requests did not change.
