@@ -487,3 +487,8 @@ The owner approved both changes before any work on them. The cases came first, a
 
 - **What happened:** after 26 minutes, with 3 Swift projects and 1 React Native project qualified, the search reached a repository in the saved search results that GitHub no longer serves. Its file list returned 404, and the search stopped. No list was written.
 - **Fix:** when the app check gets a 404 and the repository itself also returns 404, the repository does not qualify, because it is no longer public (section 2). That answer is saved. A 404 for only a branch still stops the search. The rules for choosing projects are unchanged, and the rerun reuses the saved answers.
+
+## 7 December 2026: the owner's review of the restarted group 1
+
+- **The search finished** at `cc4913b`, run from the owner's terminal so that it would survive the Claude session ending. It found apphud/ApphudSDK, openhab/openhab-ios and callebtc/sayit for Swift, and Kaos599/Maglev and mrzmyr/pixy-mood-tracker-app for React Native.
+- **Removed:** ApphudSDK, a purchases SDK. 99 of the 103 files its pull requests change are in the library, and only its example app passed the app check. The reason is in `eval/newcheck/decisions.json`. The owner kept the other four, on Claude's suggestion. The next Swift project in order takes ApphudSDK's place.

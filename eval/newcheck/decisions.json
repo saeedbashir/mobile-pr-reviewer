@@ -7,6 +7,10 @@
     "Clawdi-AI/clawdi": {
       "app": false,
       "reason": "Not a React Native app: its only app configuration is a test fixture, and its pull requests changed no React Native code. Removed by the owner on 2 December 2026, on Claude's suggestion."
+    },
+    "apphud/ApphudSDK": {
+      "app": false,
+      "reason": "A library: a purchases and subscriptions SDK. 99 of the 103 files its pull requests change are in Sources/, and only its example app passed the app check. Removed by the owner on 7 December 2026, on Claude's suggestion."
     }
   }
 }
