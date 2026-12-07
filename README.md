@@ -68,7 +68,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: saeedbashir/mobile-pr-reviewer@v0.1.3
+      - uses: saeedbashir/mobile-pr-reviewer@v0.2.0
         with:
           rules: SW-RETAIN-CYCLE,IAP-TXN-LIFECYCLE,RN-EFFECT-CLEANUP,RN-ASYNC-RACE
         env:
@@ -86,6 +86,7 @@ See it on a real pull request: [the demo](https://github.com/saeedbashir/mobile-
 
 Honest about what is and is not measured yet:
 
+- **On 100 new pull requests from five open-source apps (v0.2.0's rules): 1 finding, and it was false.** All 100 were reviewed. The rules almost never fired, so this says little about their accuracy, and nothing about purchases, effect cleanup or retain cycles, which had no findings. **The finding was labelled by Claude, not by a person.** ([new-project check](docs/new-project-check.md#result))
 - **On code the rules had not seen: none of the shipped rules' 8 findings was confirmed true** (1 plausible, 7 false). That is from 296 public pull requests in six codebases, with the rules frozen first. Five of the false ones flagged objects meant to live as long as the app. The unshipped ERR-SWALLOWED rule had 3 true and 4 false. An AI reviewer labelled the findings; the owner then corrected and reviewed the labels after seeing the results, so they are not independent human labels. The sample is small. Expect false positives, and try `dry_run` first. ([held-out results](eval/realworld/heldout-1.md))
 - **On tuning code:** 27 distinct findings in 119 commits from four private apps; an AI labeller judged 23 true, 4 plausible and none false. On 63 public pull requests (Open edX iOS and Bluesky) it posted 5: 1 true, 3 plausible, 1 false. ([summary](results/realworld-summary.md))
 - **Against linters:** on the same bug cases, SwiftLint and ESLint caught 2 of 40, both by accident. ([baseline](results/dev/linter-baseline.md))
@@ -135,6 +136,7 @@ The full [threat model](docs/threat-model.md) lists each defence and where it is
 - One pull request at a time: a bug whose evidence spans files outside the change can be missed. The cross-file pass is not built.
 - Test and generated files are skipped: folders named `tests`, `__tests__`, `e2e` or ending in `Tests`, Swift files ending in `Tests.swift` or `Mock.swift`, and any `build/` folder. A hand-written `Build/` source folder would be skipped and listed under "Not reviewed".
 - The token cap is checked before each call, so a review can overshoot it by the calls already running.
+- **Very large pull requests are only partly reviewed.** One review reads at most 300,000 characters of code. The rest is listed under "Not reviewed" and picked up on a later push.
 
 ## Roadmap
 

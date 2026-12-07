@@ -1,6 +1,6 @@
 # Project status
 
-Detail moved out of the README. Last updated 1 December 2026.
+Detail moved out of the README. Last updated 7 December 2026, for v0.2.0.
 
 ## What is built
 

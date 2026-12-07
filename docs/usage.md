@@ -16,7 +16,7 @@ Run with `dry_run: true` for a week if you want to see what it would say before 
 
 ## Pinning a version
 
-`saeedbashir/mobile-pr-reviewer@v0.1.3` pins a release. `@v0` follows the latest 0.x release, so you get fixes without editing the workflow. For the strictest supply-chain policy, pin the full commit hash of a release.
+`saeedbashir/mobile-pr-reviewer@v0.2.0` pins a release. `@v0` follows the latest 0.x release, so you get fixes without editing the workflow. For the strictest supply-chain policy, pin the full commit hash of a release.
 
 ## Signing in to Claude
 
