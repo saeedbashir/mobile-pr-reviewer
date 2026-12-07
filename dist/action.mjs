@@ -2805,101 +2805,6 @@ function countLines(source) {
 }
 var sameConstruct = (a, b) => a.kind === b.kind && a.startLine === b.startLine && a.endLine === b.endLine;
 
-// src/select.ts
-var PURCHASE_HINT = /finishTransaction|Transaction\.(updates|unfinished|currentEntitlements)|SKPaymentQueue|react-native-iap|expo-iap|purchaseUpdatedListener/;
-async function selectFiles(prFiles, o) {
-  const out2 = { files: [], skipped: [], overCap: [] };
-  const candidates = [];
-  for (const f of prFiles) {
-    if (!languageOf(f.path) || !rulesFor(f.path).some((r2) => o.rules.includes(r2))) continue;
-    if (o.include && !o.include(f.path)) continue;
-    const head = o.head(f.path);
-    if (head === null) continue;
-    const reason = skipReason(f.path, Buffer.byteLength(head));
-    if (reason) {
-      out2.skipped.push({ path: f.path, reason });
-      continue;
-    }
-    candidates.push({ ...f, head });
-  }
-  candidates.sort((a, b) => Number(PURCHASE_HINT.test(b.head)) - Number(PURCHASE_HINT.test(a.head)));
-  for (const f of candidates) {
-    if (out2.files.length >= o.maxFiles) {
-      out2.overCap.push(f.path);
-      continue;
-    }
-    const base = f.status.startsWith("A") ? null : o.base(f.oldPath);
-    const change = fileChange(base, f.head);
-    if (!isChanged(change)) continue;
-    const language = languageOf(f.path);
-    out2.files.push({ path: f.path, base, head: f.head, change, language, parsed: await ParsedFile.parse(f.head, language) });
-  }
-  return out2;
-}
-
-// eval/configs.ts
-import { mkdtemp as mkdtemp2, rm as rm2, writeFile } from "node:fs/promises";
-import { tmpdir as tmpdir2 } from "node:os";
-import { join as join4 } from "node:path";
-
-// src/grounding.ts
-var squash = (s) => s.replace(/\s+/g, " ").trim();
-var MIN_EVIDENCE_CHARS = 12;
-var EVIDENCE_SLACK_LINES = 3;
-var stripLineNumbers = (s) => s.replace(/^\s*\d+: ?/gm, "");
-function quotedLinesInFile(quote, content, near) {
-  const fileLines = content.split("\n").map((l) => l.trim());
-  const lines = stripLineNumbers(quote).split("\n").map((l) => l.trim()).filter((l) => l && l !== "..." && l !== "\u2026");
-  const found = (q, from2 = 0, to2 = fileLines.length) => fileLines.slice(from2, to2).some((l) => l.includes(q));
-  if (!lines.every((q) => found(q))) return false;
-  const substantial = lines.filter((l) => l.replace(/\s/g, "").length >= MIN_EVIDENCE_CHARS);
-  if (!substantial.length) return false;
-  if (!near) return true;
-  const from = Math.max(0, near.line_start - 1 - EVIDENCE_SLACK_LINES);
-  const to = Math.min(fileLines.length, near.line_end + EVIDENCE_SLACK_LINES);
-  return substantial.some((q) => found(q, from, to));
-}
-function groundingError(f, files) {
-  if (f.rule_id === "other") return null;
-  const content = files.get(f.file);
-  if (content === void 0) return `file "${f.file}" is not one of the files supplied`;
-  if (!rulesFor(f.file).includes(f.rule_id)) return `rule ${f.rule_id} does not apply to ${f.file}`;
-  const lines = countLines(content);
-  if (f.line_start < 1 || f.line_end < f.line_start || f.line_end > lines) {
-    return `lines ${f.line_start}-${f.line_end} are outside ${f.file}, which has ${lines} lines`;
-  }
-  const evidence = squash(stripLineNumbers(f.evidence));
-  if (evidence.replace(/ /g, "").length < MIN_EVIDENCE_CHARS) return "evidence is too short to identify the code";
-  if (!squash(content).includes(evidence)) return `evidence is not found in ${f.file}`;
-  const from = Math.max(0, f.line_start - 1 - EVIDENCE_SLACK_LINES);
-  const to = Math.min(lines, f.line_end + EVIDENCE_SLACK_LINES);
-  const window2 = content.split("\n").slice(from, to).join("\n");
-  if (!squash(window2).includes(evidence)) {
-    return `evidence is in ${f.file} but not at lines ${f.line_start}-${f.line_end}`;
-  }
-  return null;
-}
-function ground(findings, files) {
-  const out2 = { passed: [], failed: [], other: [] };
-  for (const f of findings) {
-    if (f.rule_id === "other") {
-      out2.other.push(f);
-      continue;
-    }
-    const error62 = groundingError(f, files);
-    if (error62) out2.failed.push({ finding: f, error: error62 });
-    else out2.passed.push(f);
-  }
-  return out2;
-}
-function retryMessage(failed) {
-  const items = failed.map(({ finding, error: error62 }, i) => `${i + 1}. ${error62}
-${JSON.stringify(finding)}`).join("\n\n");
-  return `Some findings in your previous answer failed automatic checks. For each one below, either return it corrected (evidence copied exactly from the file, correct file and lines) or leave it out. Return only these corrected findings, not the ones that passed.
-
-${items}`;
-}
-
 // src/prompt.ts
 import { randomBytes } from "node:crypto";
 function renderFiles(files, nonce = randomBytes(6).toString("hex")) {
@@ -2972,6 +2877,110 @@ ${texts.join("\n\n---\n\n")}
 
 ${outputRules(tag)}
 `;
+}
+
+// src/select.ts
+var PURCHASE_HINT = /finishTransaction|Transaction\.(updates|unfinished|currentEntitlements)|SKPaymentQueue|react-native-iap|expo-iap|purchaseUpdatedListener/;
+var MAX_REVIEW_CHARS = 3e5;
+async function selectFiles(prFiles, o) {
+  const out2 = { files: [], skipped: [], overCap: [], overSize: [] };
+  const maxChars = o.maxChars ?? MAX_REVIEW_CHARS;
+  let chars = 0;
+  const candidates = [];
+  for (const f of prFiles) {
+    if (!languageOf(f.path) || !rulesFor(f.path).some((r2) => o.rules.includes(r2))) continue;
+    if (o.include && !o.include(f.path)) continue;
+    const head = o.head(f.path);
+    if (head === null) continue;
+    const reason = skipReason(f.path, Buffer.byteLength(head));
+    if (reason) {
+      out2.skipped.push({ path: f.path, reason });
+      continue;
+    }
+    candidates.push({ ...f, head });
+  }
+  candidates.sort((a, b) => Number(PURCHASE_HINT.test(b.head)) - Number(PURCHASE_HINT.test(a.head)));
+  for (const f of candidates) {
+    if (out2.files.length >= o.maxFiles) {
+      out2.overCap.push(f.path);
+      continue;
+    }
+    const base = f.status.startsWith("A") ? null : o.base(f.oldPath);
+    const change = fileChange(base, f.head);
+    if (!isChanged(change)) continue;
+    const size = renderFiles([{ path: f.path, head: f.head, change }], "").text.length + 2;
+    if (chars + size > maxChars) {
+      out2.overSize.push(f.path);
+      continue;
+    }
+    chars += size;
+    const language = languageOf(f.path);
+    out2.files.push({ path: f.path, base, head: f.head, change, language, parsed: await ParsedFile.parse(f.head, language) });
+  }
+  return out2;
+}
+
+// eval/configs.ts
+import { mkdtemp as mkdtemp2, rm as rm2, writeFile } from "node:fs/promises";
+import { tmpdir as tmpdir2 } from "node:os";
+import { join as join4 } from "node:path";
+
+// src/grounding.ts
+var squash = (s) => s.replace(/\s+/g, " ").trim();
+var MIN_EVIDENCE_CHARS = 12;
+var EVIDENCE_SLACK_LINES = 3;
+var stripLineNumbers = (s) => s.replace(/^\s*\d+: ?/gm, "");
+function quotedLinesInFile(quote, content, near) {
+  const fileLines = content.split("\n").map((l) => l.trim());
+  const lines = stripLineNumbers(quote).split("\n").map((l) => l.trim()).filter((l) => l && l !== "..." && l !== "\u2026");
+  const found = (q, from2 = 0, to2 = fileLines.length) => fileLines.slice(from2, to2).some((l) => l.includes(q));
+  if (!lines.every((q) => found(q))) return false;
+  const substantial = lines.filter((l) => l.replace(/\s/g, "").length >= MIN_EVIDENCE_CHARS);
+  if (!substantial.length) return false;
+  if (!near) return true;
+  const from = Math.max(0, near.line_start - 1 - EVIDENCE_SLACK_LINES);
+  const to = Math.min(fileLines.length, near.line_end + EVIDENCE_SLACK_LINES);
+  return substantial.some((q) => found(q, from, to));
+}
+function groundingError(f, files) {
+  if (f.rule_id === "other") return null;
+  const content = files.get(f.file);
+  if (content === void 0) return `file "${f.file}" is not one of the files supplied`;
+  if (!rulesFor(f.file).includes(f.rule_id)) return `rule ${f.rule_id} does not apply to ${f.file}`;
+  const lines = countLines(content);
+  if (f.line_start < 1 || f.line_end < f.line_start || f.line_end > lines) {
+    return `lines ${f.line_start}-${f.line_end} are outside ${f.file}, which has ${lines} lines`;
+  }
+  const evidence = squash(stripLineNumbers(f.evidence));
+  if (evidence.replace(/ /g, "").length < MIN_EVIDENCE_CHARS) return "evidence is too short to identify the code";
+  if (!squash(content).includes(evidence)) return `evidence is not found in ${f.file}`;
+  const from = Math.max(0, f.line_start - 1 - EVIDENCE_SLACK_LINES);
+  const to = Math.min(lines, f.line_end + EVIDENCE_SLACK_LINES);
+  const window2 = content.split("\n").slice(from, to).join("\n");
+  if (!squash(window2).includes(evidence)) {
+    return `evidence is in ${f.file} but not at lines ${f.line_start}-${f.line_end}`;
+  }
+  return null;
+}
+function ground(findings, files) {
+  const out2 = { passed: [], failed: [], other: [] };
+  for (const f of findings) {
+    if (f.rule_id === "other") {
+      out2.other.push(f);
+      continue;
+    }
+    const error62 = groundingError(f, files);
+    if (error62) out2.failed.push({ finding: f, error: error62 });
+    else out2.passed.push(f);
+  }
+  return out2;
+}
+function retryMessage(failed) {
+  const items = failed.map(({ finding, error: error62 }, i) => `${i + 1}. ${error62}
+${JSON.stringify(finding)}`).join("\n\n");
+  return `Some findings in your previous answer failed automatic checks. For each one below, either return it corrected (evidence copied exactly from the file, correct file and lines) or leave it out. Return only these corrected findings, not the ones that passed.
+
+${items}`;
 }
 
 // node_modules/zod/v4/classic/external.js
@@ -23145,9 +23154,10 @@ async function runAction(deps) {
     const files = selection.files;
     const notReviewed = [
       ...selection.skipped.map((f) => `${f.path} (${f.reason})`),
-      ...selection.overCap.map((path) => `${path} (over the ${maxFiles}-file cap; reviewed on a later push)`)
+      ...selection.overCap.map((path) => `${path} (over the ${maxFiles}-file cap; reviewed on a later push)`),
+      ...selection.overSize.map((path) => `${path} (the review would have been too long with it; reviewed on a later push)`)
     ];
-    const pending = new Set(selection.overCap);
+    const pending = /* @__PURE__ */ new Set([...selection.overCap, ...selection.overSize]);
     if (files.length === 0 && sinceLast) {
       const summary2 = "mobile-pr-reviewer: no source changes since the last review. The earlier summary still applies.";
       const stillStanding = ourInline.some((c) => fpOf(c.body) && !knownGone.has(fpOf(c.body)));

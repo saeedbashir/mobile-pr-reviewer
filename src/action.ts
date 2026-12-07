@@ -244,8 +244,9 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     const notReviewed = [
       ...selection.skipped.map((f) => `${f.path} (${f.reason})`),
       ...selection.overCap.map((path) => `${path} (over the ${maxFiles}-file cap; reviewed on a later push)`),
+      ...selection.overSize.map((path) => `${path} (the review would have been too long with it; reviewed on a later push)`),
     ];
-    const pending = new Set<string>(selection.overCap);
+    const pending = new Set<string>([...selection.overCap, ...selection.overSize]);
 
     if (files.length === 0 && sinceLast) {
       // Nothing new to review. Keep the earlier summary as it is; the check is
