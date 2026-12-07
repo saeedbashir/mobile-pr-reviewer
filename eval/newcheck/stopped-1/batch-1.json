@@ -1,0 +1,212 @@
+{
+  "group": 1,
+  "batch": 1,
+  "list": "f9164d9c75419ab21092ec09603935daf7ea669cdeb6446aaaff31cd8f79b35f",
+  "ran": "2026-12-04",
+  "reviewed": 18,
+  "failed": 2,
+  "distinct_findings": 0,
+  "cost_usd": 3.54,
+  "reviews": [
+    {
+      "pull_request": "kmgcc/Muci#30",
+      "attempts": 3,
+      "reviewed": false,
+      "failure": "cli-error",
+      "reason": "the Claude CLI refused the prompt as too long, before any model call",
+      "findings": null,
+      "cost_usd": 0,
+      "duration_ms": 400
+    },
+    {
+      "pull_request": "kmgcc/Muci#49",
+      "attempts": 3,
+      "reviewed": false,
+      "failure": "cli-error",
+      "reason": "the Claude CLI refused the prompt as too long, before any model call",
+      "findings": null,
+      "cost_usd": 0,
+      "duration_ms": 354
+    },
+    {
+      "pull_request": "kmgcc/Muci#81",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.4277,
+      "duration_ms": 7080
+    },
+    {
+      "pull_request": "kmgcc/Muci#64",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.1159,
+      "duration_ms": 3442
+    },
+    {
+      "pull_request": "grapeot/opencode_ios_client#213",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.294,
+      "duration_ms": 2944
+    },
+    {
+      "pull_request": "grapeot/opencode_ios_client#184",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.1956,
+      "duration_ms": 2650
+    },
+    {
+      "pull_request": "grapeot/opencode_ios_client#204",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.5776,
+      "duration_ms": 8747
+    },
+    {
+      "pull_request": "grapeot/opencode_ios_client#123",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.0289,
+      "duration_ms": 3679
+    },
+    {
+      "pull_request": "writingmate/aidictation#151",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.064,
+      "duration_ms": 1800
+    },
+    {
+      "pull_request": "writingmate/aidictation#159",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.1926,
+      "duration_ms": 2292
+    },
+    {
+      "pull_request": "writingmate/aidictation#118",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.3659,
+      "duration_ms": 8493
+    },
+    {
+      "pull_request": "writingmate/aidictation#76",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.1127,
+      "duration_ms": 2456
+    },
+    {
+      "pull_request": "LanternOps/breeze#6442",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.5456,
+      "duration_ms": 3481
+    },
+    {
+      "pull_request": "LanternOps/breeze#3719",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.1062,
+      "duration_ms": 4958
+    },
+    {
+      "pull_request": "LanternOps/breeze#3124",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.0376,
+      "duration_ms": 2864
+    },
+    {
+      "pull_request": "LanternOps/breeze#5112",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.1352,
+      "duration_ms": 2120
+    },
+    {
+      "pull_request": "alvarolorentedev/opencode-mobile#18",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.0703,
+      "duration_ms": 2031
+    },
+    {
+      "pull_request": "alvarolorentedev/opencode-mobile#20",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.0231,
+      "duration_ms": 1707
+    },
+    {
+      "pull_request": "alvarolorentedev/opencode-mobile#10",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.2008,
+      "duration_ms": 1901
+    },
+    {
+      "pull_request": "alvarolorentedev/opencode-mobile#22",
+      "attempts": 1,
+      "reviewed": true,
+      "failure": null,
+      "reason": null,
+      "findings": 0,
+      "cost_usd": 0.0431,
+      "duration_ms": 1552
+    }
+  ]
+}

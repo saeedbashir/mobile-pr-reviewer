@@ -49,11 +49,20 @@ describe("the numbers match the published plan", () => {
     expect(plan).toContain("projects are now found one group at a time");
   });
 
-  it("lists each published group's projects and list hash on the plan page", async () => {
+  it("lists each published group's projects and list hash on the plan page, including the stopped run's", async () => {
     const plan = await readFile(join(ROOT, "docs/new-project-check.md"), "utf8");
-    const list = JSON.parse(await readFile(join(ROOT, "eval/newcheck/list-group1.json"), "utf8"));
-    expect(plan).toContain(listHash(list));
-    for (const p of list.projects) expect(plan).toContain(`[${p.repo}](https://github.com/${p.repo})`);
+    const files = ["eval/newcheck/stopped-1/list-group1.json", "eval/newcheck/list-group1.json", "eval/newcheck/list-group2.json"];
+    let found = 0;
+    for (const f of files) {
+      const text = await readFile(join(ROOT, f), "utf8").catch(() => null);
+      if (!text) continue;
+      found++;
+      const list = JSON.parse(text);
+      expect(plan).toContain(listHash(list));
+      expect(plan).toContain(f.replace("eval/newcheck/", ""));
+      for (const p of list.projects) expect(plan).toContain(`[${p.repo}](https://github.com/${p.repo})`);
+    }
+    expect(found).toBeGreaterThan(0);
   });
 });
 

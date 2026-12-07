@@ -2,7 +2,7 @@
 
 > **Approved by the owner, and published on 1 December 2026 (UTC)**, before any projects were searched for and before any reviews were run. There is no second labeller, so the results will say there was one.
 
-> **Change on 2 December 2026 (UTC), approved by the owner:** projects are now found one group at a time. A second change that day counts a React Native pull request only if it changes the mobile app's own files. The rest of this page is unchanged, and neither change lowers the bar. See [Change on 2 December 2026](#change-on-2-december-2026) and [Second change on 2 December 2026](#second-change-on-2-december-2026). Group 1's projects are listed in [Group 1](#group-1).
+> **Change on 2 December 2026 (UTC), approved by the owner:** projects are now found one group at a time. A second change that day counts a React Native pull request only if it changes the mobile app's own files. The rest of this page is unchanged, and neither change lowers the bar. See [Change on 2 December 2026](#change-on-2-december-2026) and [Second change on 2 December 2026](#second-change-on-2-december-2026). Group 1's projects are listed in [Group 1](#group-1). **On 7 December 2026 the check stopped after its first batch and restarted on new projects,** because the review code had to change: see [Restart on 7 December 2026](#restart-on-7-december-2026).
 
 A small check of the candidate rules on projects that have never been used here. It helps decide whether the next release is v1.0.0. It does **not** measure accuracy: there will be too few findings for a percentage. The larger test in the [bug-fix test protocol](bug-fix-test-protocol.md), with its four-week wait, is still the plan for that, but it no longer has to come before v1.0.0.
 
@@ -151,6 +151,8 @@ The owner made these decisions on Claude's suggestion, after seeing each project
 
 ## Group 1
 
+> **Stopped after batch 1 on 7 December 2026.** These projects are not reviewed again. See [Restart on 7 December 2026](#restart-on-7-december-2026).
+
 **Published before any of group 1's pull requests was reviewed.** The search ran at [`a523245`](https://github.com/saeedbashir/mobile-pr-reviewer/commit/a523245) under both changes above. The owner checked that each project is a real app, and kept all five.
 
 | Project | Kind | Stars | Licence |
@@ -161,7 +163,32 @@ The owner made these decisions on Claude's suggestion, after seeing each project
 | [LanternOps/breeze](https://github.com/LanternOps/breeze) | React Native (`apps/mobile`) | 191 | AGPL-3.0 |
 | [alvarolorentedev/opencode-mobile](https://github.com/alvarolorentedev/opencode-mobile) | React Native | 387 | Apache-2.0 |
 
-- **The list,** with the 20 pull requests of each project and their commit IDs: [`eval/newcheck/list-group1.json`](../eval/newcheck/list-group1.json). Its hash, as the harness works it out, is `f9164d9c75419ab21092ec09603935daf7ea669cdeb6446aaaff31cd8f79b35f`.
+- **The list,** with the 20 pull requests of each project and their commit IDs: [`eval/newcheck/stopped-1/list-group1.json`](../eval/newcheck/stopped-1/list-group1.json). Its hash, as the harness works it out, is `f9164d9c75419ab21092ec09603935daf7ea669cdeb6446aaaff31cd8f79b35f`.
 - **What the reviews will cover:** in Breeze, 81 of the 136 files the Action would review are in the mobile app, and the rest are mostly its API and website. The Action reviews them all, as it normally would. In aidictation, about a third of the files are marketing-video code and helper scripts.
 - **Bug-fix test:** these five projects are now in the bug-fix test's exclusion file. If group 2 is needed, its search ignores exclusion entries that are projects of a published group, so it can choose group 1 again.
+
+## Restart on 7 December 2026
+
+**Why:** batch 1 of group 1 ran on 4 December 2026, with the owner's approval. 18 of its 20 pull requests were reviewed, with no findings, for 3.54 USD. Two Muci pull requests failed: the files the Action chose were too long for the model, and the Claude CLI refused the prompt before any model call. In a real pull request the Action would have reviewed nothing. A count with no model calls showed that at least 7 more of Muci's pull requests would fail the same way. Section 6 needs at least 95% of the planned reviews to finish, so group 1 could no longer meet the bar.
+
+**What the owner decided:** stop the check, fix the Action, and start again on new projects. Section 1 says that a change to the review code makes the pull requests seen so far tuning data, so the check cannot simply carry on. Claude suggested this, and the owner approved it.
+
+**The fix** ([`9d61433`](https://github.com/saeedbashir/mobile-pr-reviewer/commit/9d61433)): one review reads at most 300,000 characters of code. Files that would take it over are left out, listed as not reviewed, and picked up on a later push. One live review of Muci #30 with the fix finished: it read 12 files and left 127 out, for 0.50 USD. That review is tuning data and is not counted.
+
+**The stopped run's results:** [`eval/newcheck/stopped-1/batch-1.json`](../eval/newcheck/stopped-1/batch-1.json) lists each pull request, whether it was reviewed, why it failed, and its cost. It had no findings, so nothing was labelled. Its list and settings are in the same folder.
+
+**What changes:**
+
+- **The review code** is the code at the fix's commit or later, recorded when the new group 1 starts, as before. Nothing else in section 1 changes: the same candidate rules and hash, model, effort and limits.
+- **The old group 1's five projects are left out,** as section 2 already requires for every repository used so far. They are in the bug-fix test's exclusion file.
+- **Projects are found again,** in the same order and under the same rules, including both changes of 2 December 2026. The next projects in that order are chosen. The owner checks them as before, and the new group 1's list and hash are published before its first review.
+
+**Unchanged:** the pull requests' dates and order, the batches, labelling, when group 2 runs, the bar and the release rules.
+
+**Cost:** large pull requests cost more than the 0.15 USD a review that section 4 estimated. The live review above cost 0.50 USD. A batch may cost more than 3 USD, and the owner still approves each batch first.
+
+**New limits:**
+
+- The owner and Claude have seen how the old group 1's pull requests were reviewed, though there were no findings.
+- A review of a very large pull request reads only part of it, so it can miss bugs in the files it leaves out.
 
