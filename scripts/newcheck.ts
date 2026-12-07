@@ -53,6 +53,17 @@ async function decisions(): Promise<Map<string, { app: boolean; reason: string }
   return new Map(Object.entries(d.repos ?? {}).map(([r, v]) => [r.toLowerCase(), v]));
 }
 
+/** Whether GitHub no longer serves the repository at all, rather than only one of its branches. */
+async function gone(repo: string): Promise<boolean> {
+  try {
+    await ghJson([`repos/${repo}`]);
+    return false;
+  } catch (e) {
+    if (/HTTP 404/.test((e as Error).message)) return true;
+    throw e;
+  }
+}
+
 /** Pull requests merged in the window that were not written by a bot. */
 async function mergedPulls(repo: string): Promise<{ number: number }[]> {
   const day = (s: string) => Date.parse(`${s}T00:00:00Z`) / 86_400_000;
@@ -121,7 +132,13 @@ async function projects(group: number): Promise<void> {
     chosen[list] = await pickProjects(open, group * PER_GROUP[list], owners, async (r) => {
       const said = ruling.get(r.repo.toLowerCase());
       if (said?.app === false) return null;
-      const { app } = await cached(`app:${list}:${r.repo}`, () => appCheck(list, r));
+      const { app } = await cached(`app:${list}:${r.repo}`, () =>
+        appCheck(list, r).catch(async (e: Error) => {
+          // A repository deleted or made private since the search is not public, so it cannot qualify (section 2).
+          if (/HTTP 404/.test(e.message) && (await gone(r.repo))) return { app: false as const, tree: "gone" };
+          throw e;
+        }),
+      );
       if (app === false) return null;
       const merged = await mergedPulls(r.repo);
       if (merged.length < PRS_PER_PROJECT) return null;

@@ -482,3 +482,8 @@ The owner approved both changes before any work on them. The cases came first, a
 - **Live check of the fix:** one review of Muci #30, with the owner's approval. It finished, reading 12 files and leaving 127 out for size, for 0.50 USD. It is tuning data and not counted.
 - **Restart:** the plan has a dated section, [Restart on 7 December 2026](new-project-check.md#restart-on-7-december-2026). The stopped run's list, settings and per-review results are in `eval/newcheck/stopped-1/`. Its local outputs were moved to `results/runs/newcheck-stopped-1/`, so the new run starts empty. The search for the new group 1 runs next, with the old group 1 left out through the exclusion file.
 - **`minimatch`:** `npm audit fix` replaced three nested copies of 11.0.9, used only by the lint tools, with one copy of 11.0.10. `npm audit` is clean again.
+
+## 7 December 2026: the restarted search met a deleted repository
+
+- **What happened:** after 26 minutes, with 3 Swift projects and 1 React Native project qualified, the search reached a repository in the saved search results that GitHub no longer serves. Its file list returned 404, and the search stopped. No list was written.
+- **Fix:** when the app check gets a 404 and the repository itself also returns 404, the repository does not qualify, because it is no longer public (section 2). That answer is saved. A 404 for only a branch still stops the search. The rules for choosing projects are unchanged, and the rerun reuses the saved answers.
