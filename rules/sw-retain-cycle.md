@@ -106,6 +106,28 @@ source.sink { [weak self] value in
 .store(in: &cancellables)
 ```
 
+Report the observer only: the timer captures `[weak self]` and is invalidated in `deinit`. It stays alive only because the strong observer stops `deinit` from running, and fixing the observer fixes it too. Do not post a finding on the timer line, not even one that says no change is needed.
+
+```swift
+final class FeedModel {
+    private var token: NSObjectProtocol?
+    private var poll: Timer?
+    init() {
+        token = NotificationCenter.default.addObserver(
+            forName: .feedChanged, object: nil, queue: .main
+        ) { _ in self.refresh() }                       // report this
+        poll = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            self?.refresh()                             // not this
+        }
+    }
+    deinit {
+        poll?.invalidate()
+        if let token { NotificationCenter.default.removeObserver(token) }
+    }
+    func refresh() {}
+}
+```
+
 ## Provenance
 
 **Why it matters.** Retained objects are reachable memory, so the Leaks instrument and the memory graph do not flag them: a `self` held by a run loop, the notification center or a stored closure looks like normal use. The cost shows up instead as observers firing on screens the user has left, work running twice, and memory that grows with each visit. Clause 7, a `[weak self]` only on the inner closure, was the shape of the one true finding in this project's first real-code run.
