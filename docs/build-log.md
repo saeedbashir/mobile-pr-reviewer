@@ -492,3 +492,4 @@ The owner approved both changes before any work on them. The cases came first, a
 
 - **The search finished** at `cc4913b`, run from the owner's terminal so that it would survive the Claude session ending. It found apphud/ApphudSDK, openhab/openhab-ios and callebtc/sayit for Swift, and Kaos599/Maglev and mrzmyr/pixy-mood-tracker-app for React Native.
 - **Removed:** ApphudSDK, a purchases SDK. 99 of the 103 files its pull requests change are in the library, and only its example app passed the app check. The reason is in `eval/newcheck/decisions.json`. The owner kept the other four, on Claude's suggestion. The next Swift project in order takes ApphudSDK's place.
+- **The replacement:** the search ran again at `312130c` and chose bilipp/Lume, a SwiftUI IPTV player. The owner kept it, and the new group 1's list was published on the [plan page](new-project-check.md#group-1-after-the-restart) with its hash. The five projects were added to the private exclusion file.

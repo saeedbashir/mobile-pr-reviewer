@@ -59,7 +59,7 @@ describe("the numbers match the published plan", () => {
       found++;
       const list = JSON.parse(text);
       expect(plan).toContain(listHash(list));
-      expect(plan).toContain(f.replace("eval/newcheck/", ""));
+      expect(plan).toContain(`(../${f})`);
       for (const p of list.projects) expect(plan).toContain(`[${p.repo}](https://github.com/${p.repo})`);
     }
     expect(found).toBeGreaterThan(0);

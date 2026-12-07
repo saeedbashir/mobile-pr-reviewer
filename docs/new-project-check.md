@@ -2,7 +2,7 @@
 
 > **Approved by the owner, and published on 1 December 2026 (UTC)**, before any projects were searched for and before any reviews were run. There is no second labeller, so the results will say there was one.
 
-> **Change on 2 December 2026 (UTC), approved by the owner:** projects are now found one group at a time. A second change that day counts a React Native pull request only if it changes the mobile app's own files. The rest of this page is unchanged, and neither change lowers the bar. See [Change on 2 December 2026](#change-on-2-december-2026) and [Second change on 2 December 2026](#second-change-on-2-december-2026). Group 1's projects are listed in [Group 1](#group-1). **On 7 December 2026 the check stopped after its first batch and restarted on new projects,** because the review code had to change: see [Restart on 7 December 2026](#restart-on-7-december-2026).
+> **Change on 2 December 2026 (UTC), approved by the owner:** projects are now found one group at a time. A second change that day counts a React Native pull request only if it changes the mobile app's own files. The rest of this page is unchanged, and neither change lowers the bar. See [Change on 2 December 2026](#change-on-2-december-2026) and [Second change on 2 December 2026](#second-change-on-2-december-2026). Group 1's projects are listed in [Group 1](#group-1). **On 7 December 2026 the check stopped after its first batch and restarted on new projects,** because the review code had to change: see [Restart on 7 December 2026](#restart-on-7-december-2026). The new group 1 is listed in [Group 1 after the restart](#group-1-after-the-restart).
 
 A small check of the candidate rules on projects that have never been used here. It helps decide whether the next release is v1.0.0. It does **not** measure accuracy: there will be too few findings for a percentage. The larger test in the [bug-fix test protocol](bug-fix-test-protocol.md), with its four-week wait, is still the plan for that, but it no longer has to come before v1.0.0.
 
@@ -191,4 +191,20 @@ The owner made these decisions on Claude's suggestion, after seeing each project
 
 - The owner and Claude have seen how the old group 1's pull requests were reviewed, though there were no findings.
 - A review of a very large pull request reads only part of it, so it can miss bugs in the files it leaves out.
+
+## Group 1 after the restart
+
+**Published before any of the new group 1's pull requests was reviewed.** The search ran at [`312130c`](https://github.com/saeedbashir/mobile-pr-reviewer/commit/312130c), with the old group 1 left out. The owner removed [apphud/ApphudSDK](https://github.com/apphud/ApphudSDK) because it is a library: a purchases SDK whose pull requests change almost only the library, and of which only the example app passed the app check. The reason is in `eval/newcheck/decisions.json`. The next Swift project in order took its place. The owner checked that each project below is a real app, and kept all five.
+
+| Project | Kind | Stars | Licence |
+|---|---|---|---|
+| [openhab/openhab-ios](https://github.com/openhab/openhab-ios) | Swift (iOS app) | 211 | EPL-2.0 |
+| [callebtc/sayit](https://github.com/callebtc/sayit) | Swift (macOS app) | 233 | MIT |
+| [bilipp/Lume](https://github.com/bilipp/Lume) | Swift (Apple platforms) | 205 | AGPL-3.0 |
+| [Kaos599/Maglev](https://github.com/Kaos599/Maglev) | React Native (Android app) | 415 | GPL-3.0 |
+| [mrzmyr/pixy-mood-tracker-app](https://github.com/mrzmyr/pixy-mood-tracker-app) | React Native (Expo app) | 160 | MIT |
+
+- **The list,** with the 20 pull requests of each project and their commit IDs: [`eval/newcheck/list-group1.json`](../eval/newcheck/list-group1.json). Its hash, as the harness works it out, is `5206aa27a78321672dfea08c6b066c7571c0827f7f8c7d0b059ac93758362ee4`.
+- **What the reviews will cover:** with the size limit, 7 of Maglev's pull requests, 2 of Lume's and none of the others leave files out. All the React Native files are inside the app. About 19 of Pixy's 123 files are command-line scripts.
+- **Bug-fix test:** these five projects are now in the bug-fix test's exclusion file too.
 

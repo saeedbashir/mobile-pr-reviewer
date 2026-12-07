@@ -1,0 +1,646 @@
+{
+  "plan": "f89620f86e2f266132745ca5e7631d01d59482a8",
+  "change": "cb61d86da5c3bc30f65d8b727527b66e01d9a056",
+  "window": {
+    "start": "2026-07-01",
+    "end": "2026-11-30"
+  },
+  "group": 1,
+  "projects": [
+    {
+      "repo": "openhab/openhab-ios",
+      "pulls": [
+        {
+          "number": 1322,
+          "base": "7fec85218765caf22c91a995b206feeede4e1ff8",
+          "head": "48068385a485db7e70d6e601a5e3dd925b4530dd",
+          "merged_at": "2026-09-05T07:07:10Z"
+        },
+        {
+          "number": 1288,
+          "base": "72b99442ae777efa5d91ba636dd3e7d81f30a551",
+          "head": "e8ad8e4e8ebd450f42124a5493d65527d8ed8edc",
+          "merged_at": "2026-07-06T17:48:14Z"
+        },
+        {
+          "number": 1332,
+          "base": "3d9330af402064d4772742ea77b94907b5eca896",
+          "head": "7bca1e1a893a5e3c1624e0635bbc7c3096d0b6d1",
+          "merged_at": "2026-10-10T09:04:56Z"
+        },
+        {
+          "number": 1376,
+          "base": "a7bb388f553245e7dcec29bb6fe9fdbaf756be25",
+          "head": "508c76d0eb995a8b1bbb5cffc99658f2599a6cd1",
+          "merged_at": "2026-10-26T22:09:29Z"
+        },
+        {
+          "number": 1291,
+          "base": "c98545cdeee5a7ebaa80a981366328a483a3974f",
+          "head": "78fce978360b2d25a4a5b859592b5c82dfd35f9f",
+          "merged_at": "2026-07-06T19:28:52Z"
+        },
+        {
+          "number": 1292,
+          "base": "3d06c9a1f698417ccab74774e71e24a7ab8e5ba6",
+          "head": "1930b5189e7882b23e60254dbe86cb36d96b4bdd",
+          "merged_at": "2026-07-07T17:10:19Z"
+        },
+        {
+          "number": 1357,
+          "base": "d57eae7480fb85be13dfafaab12c6db06af30365",
+          "head": "5e0b11557d4ab6c4a754009921f007c32b7ec7cd",
+          "merged_at": "2026-10-11T04:06:18Z"
+        },
+        {
+          "number": 1299,
+          "base": "9887a6e71973e2e965deefb85ffc899925bfccd7",
+          "head": "d04dc2ee0a8f099105668518c3162f165fdcb384",
+          "merged_at": "2026-07-15T16:33:35Z"
+        },
+        {
+          "number": 1289,
+          "base": "452a5643f42cb56246e62fed9f9b7ff3e8a7c03a",
+          "head": "92d147cbf7608aa9b462d86c449802a8fe4f37b5",
+          "merged_at": "2026-07-06T17:18:22Z"
+        },
+        {
+          "number": 1284,
+          "base": "14e6b603607bc4a5ba8c606d1c6040b01524c131",
+          "head": "7f0d295c13198a55d093c0a4430378c4ad497917",
+          "merged_at": "2026-07-03T12:19:03Z"
+        },
+        {
+          "number": 1276,
+          "base": "281a56fce47727dd3b80cd9fe18011c0af3421ce",
+          "head": "1f671f18f832c961b0d5b3e6b5ea4293ac914d05",
+          "merged_at": "2026-07-01T21:07:21Z"
+        },
+        {
+          "number": 1296,
+          "base": "9d8f91c5548a8daf54535bcdaf24f57d2acc700d",
+          "head": "e4bd999d690a5943723e8edeeb47c6d3399805f9",
+          "merged_at": "2026-07-15T13:51:20Z"
+        },
+        {
+          "number": 1352,
+          "base": "85b6de2d4ebea121d30f117e3f51754cc49d76f3",
+          "head": "343a8dcdaa09b69e9a275b6827ad6b77bdc6b642",
+          "merged_at": "2026-10-03T16:52:04Z"
+        },
+        {
+          "number": 1370,
+          "base": "c4799ae3f5c30476500f0edb787780862391121a",
+          "head": "fb9746695881fe56f9433bf2b61724890ab16ad3",
+          "merged_at": "2026-10-22T11:57:34Z"
+        },
+        {
+          "number": 1283,
+          "base": "1c93a192d88a011e2cd7f6a31b0d024f8b8b3840",
+          "head": "fb5de8020cb4eba22b48ba2561cd2dcc4a7cd7bd",
+          "merged_at": "2026-07-06T21:00:31Z"
+        },
+        {
+          "number": 1356,
+          "base": "59f56728a4f254b5f7c4d1e9a7b56b20a8f5ed5e",
+          "head": "2af018c7702f69c6dff2f5a2f178aff30fe3e934",
+          "merged_at": "2026-10-10T20:44:29Z"
+        },
+        {
+          "number": 1319,
+          "base": "324290f1abdfbcedda28af4640e72fc7000526a8",
+          "head": "5e70d519272636b401195ba2f5dc94bf85b5794e",
+          "merged_at": "2026-08-25T20:24:36Z"
+        },
+        {
+          "number": 1333,
+          "base": "e3e5358d02c28d4c7f2c2b08a721194e882e6c77",
+          "head": "47c407f7f96ddc5b600134543b62f9d3694f0a1a",
+          "merged_at": "2026-09-09T19:57:50Z"
+        },
+        {
+          "number": 1328,
+          "base": "7b02a1c0cc9d63976dde18efede400ab08b37733",
+          "head": "6614fc7b0cf7849b54db928e1a421abcd3428321",
+          "merged_at": "2026-09-07T11:48:27Z"
+        },
+        {
+          "number": 1300,
+          "base": "90bf01340205e158aab70c35e3810f830c8f05ac",
+          "head": "bc5420b0ce64ed01fefff10eb2f977539a4780ec",
+          "merged_at": "2026-07-17T14:15:18Z"
+        }
+      ],
+      "stars": 211,
+      "licence": "EPL-2.0"
+    },
+    {
+      "repo": "callebtc/sayit",
+      "pulls": [
+        {
+          "number": 18,
+          "base": "55e252893719c07018121500d6e58e40eb1b34de",
+          "head": "9b09a990c8ce10a648be9ed4d4eb87eea53da7ea",
+          "merged_at": "2026-09-05T20:57:19Z"
+        },
+        {
+          "number": 46,
+          "base": "4c2ca7d9bde85a9c5ae0fd17258fe6f71028a503",
+          "head": "53c72f868a156d6a7dc97d264f44306224cac9c5",
+          "merged_at": "2026-11-12T19:25:35Z"
+        },
+        {
+          "number": 41,
+          "base": "deb2eff5a27036453d88c435fad1ae80aa77b8b3",
+          "head": "a6a849a51970e39c8bfdec8d0fe10ffc4653644d",
+          "merged_at": "2026-10-22T19:46:26Z"
+        },
+        {
+          "number": 43,
+          "base": "4a5b64633c6d572a0cc930927ef2c5957fc9471c",
+          "head": "c0c277157ff9909939f12f16868b364d3013a167",
+          "merged_at": "2026-11-08T01:48:10Z"
+        },
+        {
+          "number": 21,
+          "base": "a8e52f39bcdfc0bfafa038e03b4618655e9daa01",
+          "head": "720780245e7aec069f42cade785adf7e21273b20",
+          "merged_at": "2026-09-07T23:45:07Z"
+        },
+        {
+          "number": 16,
+          "base": "fbf019a81f3b40788d117314188a65a5cffa7cb6",
+          "head": "44f69fb0a197e60865ce0f819f2e8c595e742a2a",
+          "merged_at": "2026-09-05T10:51:39Z"
+        },
+        {
+          "number": 2,
+          "base": "dfe7916be610138142e9da85bb671ba080ba7059",
+          "head": "b11105fb840f38cda00b66202c7712e7d9890159",
+          "merged_at": "2026-07-31T22:34:36Z"
+        },
+        {
+          "number": 38,
+          "base": "02513958f29fb84eac9997dd8012a6e3c41f5dc0",
+          "head": "b571e92addb8f5aedd515ef60bfb1feb72eb831f",
+          "merged_at": "2026-11-12T19:19:34Z"
+        },
+        {
+          "number": 24,
+          "base": "a4bd3e10f147df1f02119c80ab996664c1cc0ece",
+          "head": "eac4c5302d0ff1b65f996f8f5732dbe74cbbfadf",
+          "merged_at": "2026-09-08T13:36:32Z"
+        },
+        {
+          "number": 12,
+          "base": "19803198df61ce63427306219db7c7e4a7aecd40",
+          "head": "4b504ed3504df21530491dac8a925b62c16fef3b",
+          "merged_at": "2026-08-14T12:21:56Z"
+        },
+        {
+          "number": 65,
+          "base": "570eafbf624cd0e8d2abaf6869f7fda3c8435ef2",
+          "head": "c0e7257fd89a8915db0d88c226930a4fb6e94ef1",
+          "merged_at": "2026-11-29T14:23:58Z"
+        },
+        {
+          "number": 23,
+          "base": "64ee30244c08a1ad4725dde12dfbf159fa25d13a",
+          "head": "fa53b05dbd5ca261971767fdbff4617e3c53b8f0",
+          "merged_at": "2026-09-08T13:04:36Z"
+        },
+        {
+          "number": 8,
+          "base": "039f1f925f6bf1ac0be22bfddba9d87193c065af",
+          "head": "32cb54ff3eda9c08637978948d651c19a502fed4",
+          "merged_at": "2026-08-12T20:52:55Z"
+        },
+        {
+          "number": 62,
+          "base": "f9d270dc60ad81b3407740071c3d5f6328a2166c",
+          "head": "66d7d544f5f14798c6fe2db7ea8830782b798435",
+          "merged_at": "2026-11-28T10:55:54Z"
+        },
+        {
+          "number": 64,
+          "base": "e152013f5082b99527421892bd0b29dd2149e31d",
+          "head": "e4dc0dffa1c699d386998bc806221f172777a0df",
+          "merged_at": "2026-11-29T13:36:42Z"
+        },
+        {
+          "number": 20,
+          "base": "9ee856b550780cbf026d4292521c999c7dfc0aa5",
+          "head": "0681ffa892ceb25dca67dead344e2982ec8a24f4",
+          "merged_at": "2026-09-07T11:20:15Z"
+        },
+        {
+          "number": 6,
+          "base": "f056bb461880f8f23c69c023e7c610b437f906d2",
+          "head": "b854cb154510051fb77238bd2ba986e8886027a4",
+          "merged_at": "2026-08-03T12:17:58Z"
+        },
+        {
+          "number": 11,
+          "base": "1c5ffcd8958027f2e7756194ccedd833a30afed7",
+          "head": "47d35c886180f450b39a90fce1d59dd88aa24df4",
+          "merged_at": "2026-09-05T19:28:31Z"
+        },
+        {
+          "number": 29,
+          "base": "893d4b3f906ef7a1bced8490607f53a6f7cabec8",
+          "head": "0cbbe4716343260c9c54001ee9b77f01e3fb9766",
+          "merged_at": "2026-09-22T21:28:51Z"
+        },
+        {
+          "number": 63,
+          "base": "f9d270dc60ad81b3407740071c3d5f6328a2166c",
+          "head": "c29483c832b61c4fee68e5fd8352aa9bfd4a26ee",
+          "merged_at": "2026-11-27T21:35:34Z"
+        }
+      ],
+      "stars": 233,
+      "licence": "MIT"
+    },
+    {
+      "repo": "bilipp/Lume",
+      "pulls": [
+        {
+          "number": 201,
+          "base": "060315bd42b739539b18032d2959623fcab6f575",
+          "head": "ac2a9bf30376bc263a580a96d200455da82700e2",
+          "merged_at": "2026-08-31T22:42:06Z"
+        },
+        {
+          "number": 251,
+          "base": "7613b529695ec28ca6b7ecec46d7c6d841e0962c",
+          "head": "997407e4958db75e81bc0dbd4630eece23527ff2",
+          "merged_at": "2026-09-25T14:04:02Z"
+        },
+        {
+          "number": 138,
+          "base": "ed4024f9e8c361b3a481328b17bfb18e4a9e592e",
+          "head": "40059dfa8d49c25fa49dc284450d4c1b207ab07d",
+          "merged_at": "2026-07-17T21:14:52Z"
+        },
+        {
+          "number": 448,
+          "base": "beda99feaa0a728ac84daa44089e817197f27031",
+          "head": "df77529c93912cf96ec61ec85f577f8a51f93c3f",
+          "merged_at": "2026-11-25T16:40:16Z"
+        },
+        {
+          "number": 413,
+          "base": "20b5c80337bb34a77d9018cc7cbbbe3386484259",
+          "head": "a1f024176941140cb4e0c5ed7d47f1d71745ac52",
+          "merged_at": "2026-11-15T21:40:56Z"
+        },
+        {
+          "number": 195,
+          "base": "ef7aaeebc12ca08592e7840e9eebf1266b8cff64",
+          "head": "ff5b017a6af56d02e57b82482454edc06f01b79d",
+          "merged_at": "2026-09-12T10:11:12Z"
+        },
+        {
+          "number": 184,
+          "base": "fd3f223d95edf3fc912e316d4610d9c7c85f9ab2",
+          "head": "fecd5cdffb750e48d61a5056f91f78c10a8f78ca",
+          "merged_at": "2026-08-25T22:08:35Z"
+        },
+        {
+          "number": 324,
+          "base": "a1edf063efafddbc39f6588ab1403b683a807b17",
+          "head": "d78ea51c85ffefc06bfbaefd0b06cc147210eeaa",
+          "merged_at": "2026-10-22T07:47:13Z"
+        },
+        {
+          "number": 416,
+          "base": "20b5c80337bb34a77d9018cc7cbbbe3386484259",
+          "head": "740daae2a12da87042ca28be1e6543ed65a6be9a",
+          "merged_at": "2026-11-15T20:30:25Z"
+        },
+        {
+          "number": 235,
+          "base": "8b9f4e9313b5e9cd4a67b815e22bc0e0256d1d95",
+          "head": "d91ac5ed878abbc0b39e77b15bd98e1fa2b8197c",
+          "merged_at": "2026-09-21T20:09:02Z"
+        },
+        {
+          "number": 283,
+          "base": "6ae3806ae81dfbd81b97353c932856487bac3ecf",
+          "head": "ee503ba557bbd1f9d09b145bf921e7fed6f12c4a",
+          "merged_at": "2026-10-09T08:38:15Z"
+        },
+        {
+          "number": 146,
+          "base": "10427f5579c58dbaff78192a61c7899d50bafa80",
+          "head": "1784af45313c5870c7987164a3152871f3883009",
+          "merged_at": "2026-07-25T21:25:20Z"
+        },
+        {
+          "number": 394,
+          "base": "954ac3857e39a00ca33e7767712cc76a0a25e80d",
+          "head": "f8f2cf62961ac903ecfef8bd53fa12b85e3eb0b3",
+          "merged_at": "2026-11-10T08:30:21Z"
+        },
+        {
+          "number": 247,
+          "base": "3e21a2d64166794eb7a2bf9de63a6f7d1aeca5d0",
+          "head": "f7b218f95d9633e457e0cde85205b5f75ce1a240",
+          "merged_at": "2026-09-23T13:56:44Z"
+        },
+        {
+          "number": 308,
+          "base": "2cd39e7f70278d788959d890fed690d6089b0c94",
+          "head": "be062042facb916116f641fc5ea7de5bc8fc1cbe",
+          "merged_at": "2026-10-18T09:20:51Z"
+        },
+        {
+          "number": 130,
+          "base": "29d52121807edc2acc9d4b2aa2262e981784e50a",
+          "head": "650006bb02ea0d18c3eaa6bb8548e4e0a939a25f",
+          "merged_at": "2026-07-09T10:10:42Z"
+        },
+        {
+          "number": 441,
+          "base": "cde0ce85c36fa44d602596e5a732a6c256f43f60",
+          "head": "4d4e73c4c177eabbf428f0c03574ccaddbee857e",
+          "merged_at": "2026-11-22T11:56:35Z"
+        },
+        {
+          "number": 161,
+          "base": "4597b909cf9859dd9ed8451853592bd8e59ced35",
+          "head": "d8bc16aab3706a6e564c46f9ca99ac2dc923c65e",
+          "merged_at": "2026-08-26T15:49:08Z"
+        },
+        {
+          "number": 173,
+          "base": "d2c478e342cb87ba2e25e378cf596f473359b708",
+          "head": "d7f52e403d63694df1b5ad8ab9972eb805657b69",
+          "merged_at": "2026-08-15T09:13:55Z"
+        },
+        {
+          "number": 260,
+          "base": "a7a42998ebb0563f6f8b688a7d1652fc2a297f99",
+          "head": "73c4560fb9c6275c6d2fbef42b46f3a9cd993e73",
+          "merged_at": "2026-09-27T19:47:37Z"
+        }
+      ],
+      "stars": 205,
+      "licence": "AGPL-3.0"
+    },
+    {
+      "repo": "Kaos599/Maglev",
+      "pulls": [
+        {
+          "number": 244,
+          "base": "84fbdc26877b0295dc1c3476676f614e0bdaed4e",
+          "head": "884f93ea929618042e6414c6c82036ea4c95b299",
+          "merged_at": "2026-11-27T16:55:37Z"
+        },
+        {
+          "number": 74,
+          "base": "75b5aaf1fe30a825f3b436c3fd6187f4c2953fd0",
+          "head": "07176fb4861cdd41f52a294424a2aa0c6c3cb8a0",
+          "merged_at": "2026-11-16T13:16:29Z"
+        },
+        {
+          "number": 149,
+          "base": "ae1d01543462b40ef7007ea234a3a9d047c11bde",
+          "head": "03bcd2966bea761d16933ae42c61fd1df5aaadba",
+          "merged_at": "2026-11-20T22:09:19Z"
+        },
+        {
+          "number": 229,
+          "base": "ddd83863b8f5e99d68053a59c955d233e2e3023f",
+          "head": "678040da510899993c696dd8e568bce26550e880",
+          "merged_at": "2026-11-27T16:36:47Z"
+        },
+        {
+          "number": 127,
+          "base": "593bbff627c56f6406eff093bbfd1aef428a744b",
+          "head": "8cd32e557ac7005ce35720c55db3682d750a4374",
+          "merged_at": "2026-11-18T14:27:17Z"
+        },
+        {
+          "number": 20,
+          "base": "75da556f1116e0fa10368ac1c9603167061c605e",
+          "head": "4c3b55e247b0a7e1815a2affc7077405b33904d9",
+          "merged_at": "2026-11-13T09:09:27Z"
+        },
+        {
+          "number": 14,
+          "base": "e24d5fe16b57210c91b7e96ed25becb9e0e5bb9b",
+          "head": "e056b9397e8b830bffaa80f0b93a55ea00f3b071",
+          "merged_at": "2026-11-13T07:42:54Z"
+        },
+        {
+          "number": 147,
+          "base": "82c38bfffad57c4e98bcc36096a3c853724c3c0d",
+          "head": "1d0de9338fa983c5c6b4f5849b4cf7352bd7df7d",
+          "merged_at": "2026-11-20T19:07:15Z"
+        },
+        {
+          "number": 34,
+          "base": "1b491959fc3bd6fad3c02e7f84ea2149a7ccfca0",
+          "head": "a95f10e51f0d4058391f2072b567ed4699b22e59",
+          "merged_at": "2026-11-13T20:25:16Z"
+        },
+        {
+          "number": 145,
+          "base": "82c38bfffad57c4e98bcc36096a3c853724c3c0d",
+          "head": "91109137463bde957b037b1751f7e5236f38aaf7",
+          "merged_at": "2026-11-20T19:07:17Z"
+        },
+        {
+          "number": 119,
+          "base": "828e759b3331e045da5dd6ddff20776695905f46",
+          "head": "9368758387443ff4af7f361ecc93114c8549297b",
+          "merged_at": "2026-11-18T11:49:35Z"
+        },
+        {
+          "number": 211,
+          "base": "20b7a1d1b9bf28aabce7c9a205e7b4fb1f568720",
+          "head": "c0d78a65b70e142edf4e9d88a0a9fddcdf2d8d98",
+          "merged_at": "2026-11-26T13:20:56Z"
+        },
+        {
+          "number": 234,
+          "base": "ddd83863b8f5e99d68053a59c955d233e2e3023f",
+          "head": "fa4fb348c50690dacff9c48da038f857c808fbd2",
+          "merged_at": "2026-11-27T12:57:51Z"
+        },
+        {
+          "number": 154,
+          "base": "e64a003cf6086b534939a6eae3224c7d27bbee7a",
+          "head": "3baa223aef7e8ea5c76682daef7f96489cbab323",
+          "merged_at": "2026-11-21T08:40:41Z"
+        },
+        {
+          "number": 81,
+          "base": "49599dba54c065111060cf7031063781c70d792d",
+          "head": "4f793bfeb9384b3dc6ce0be66b8f9d197605f50b",
+          "merged_at": "2026-11-16T19:49:09Z"
+        },
+        {
+          "number": 132,
+          "base": "e0792abff452c03bad7c9cf5ee836be1adfbd365",
+          "head": "754a7a6e2bb26c7b66a380316909e91af34cc529",
+          "merged_at": "2026-11-18T19:26:40Z"
+        },
+        {
+          "number": 267,
+          "base": "7487dd1886666aa643c89862bd53fabcc0d52cce",
+          "head": "98f331a469071cb77785aafbf2380aea6198a10a",
+          "merged_at": "2026-11-30T05:08:26Z"
+        },
+        {
+          "number": 318,
+          "base": "51ccbda00bf0b2e4955d858302480f1922b020b0",
+          "head": "8c3a0254838e91cc25f65482141512280a23f574",
+          "merged_at": "2026-11-30T15:34:50Z"
+        },
+        {
+          "number": 39,
+          "base": "aa106105cc5aaee6d465f952d4ca15ec21d61b3c",
+          "head": "bee50babe5a75a90a827dacc771e81ad550acf98",
+          "merged_at": "2026-11-14T14:00:19Z"
+        },
+        {
+          "number": 35,
+          "base": "a95f10e51f0d4058391f2072b567ed4699b22e59",
+          "head": "3794608e57b860a8985df7cefd97fb9fea0a5162",
+          "merged_at": "2026-11-14T10:25:12Z"
+        }
+      ],
+      "stars": 415,
+      "licence": "GPL-3.0"
+    },
+    {
+      "repo": "mrzmyr/pixy-mood-tracker-app",
+      "pulls": [
+        {
+          "number": 373,
+          "base": "52cfce9b5dc7f6229cfc4064ae8aa946f90b7591",
+          "head": "25038a301a88ac6851adfe3495a2406c3b7b7595",
+          "merged_at": "2026-09-26T18:02:50Z"
+        },
+        {
+          "number": 388,
+          "base": "b1e7e52d1931b81a968c55379272efe2a781bd53",
+          "head": "d71f510de387715411f1cddd7840d877a56f52eb",
+          "merged_at": "2026-09-26T19:22:53Z"
+        },
+        {
+          "number": 305,
+          "base": "badfd63d350862e5ded22c7ed63ab12630f875f5",
+          "head": "7f3e235f8fb4bf7fc97ed13e9b3a98a95c9db55c",
+          "merged_at": "2026-09-25T15:03:37Z"
+        },
+        {
+          "number": 963,
+          "base": "3f378b1b552a36dc4d55286f204fcc2ac7693fda",
+          "head": "11505d41f531092b6df0998c67f660cf0cecde1b",
+          "merged_at": "2026-10-26T19:58:57Z"
+        },
+        {
+          "number": 979,
+          "base": "7b1fa484d63b72872da8e97a0e0bbb009a7b9a1b",
+          "head": "04100e78cc8dbb01a572269f216cdb5e50f0c0a3",
+          "merged_at": "2026-10-27T06:41:08Z"
+        },
+        {
+          "number": 1068,
+          "base": "56025ee9ba7d8747d465b348e52545b426f4dcb6",
+          "head": "cad79f5b8af2c62dc5a6a2e899bcab986d9c8e8c",
+          "merged_at": "2026-11-02T23:12:27Z"
+        },
+        {
+          "number": 384,
+          "base": "63f36bfa6c696be7a5cdc3b13a7143e94a4010ac",
+          "head": "963b69cf522d127ca7f7c18f319beb6ebc66c5c0",
+          "merged_at": "2026-09-26T18:25:49Z"
+        },
+        {
+          "number": 631,
+          "base": "f2749e87a284c79ba3a2e8de3c9590a7053ec94a",
+          "head": "7e2b7ee8fa759fb7d2cb9302c2cac00ce008e8ee",
+          "merged_at": "2026-10-05T16:37:06Z"
+        },
+        {
+          "number": 711,
+          "base": "2b4b228d303f83e927f97788c2b5e36d07fc2ef9",
+          "head": "8e35ccda0b3727cc056179ea9e30198c8a43756a",
+          "merged_at": "2026-10-07T00:25:42Z"
+        },
+        {
+          "number": 946,
+          "base": "4b338af5c3c75a9340bba5b12403cf9eb64e9643",
+          "head": "651512c1526175c0d2ddfbf9765d982b9d3b52ae",
+          "merged_at": "2026-10-26T06:20:28Z"
+        },
+        {
+          "number": 1161,
+          "base": "76881c1cc2e8920de3b5bfe5a469d0377e22b187",
+          "head": "b3b2fa0eaa5521f98243a73adb71e6443196e5e0",
+          "merged_at": "2026-11-18T22:43:15Z"
+        },
+        {
+          "number": 1152,
+          "base": "1bbc69204944ec55b56000cadd68b70d76c4b259",
+          "head": "2320328cffed150211fe3ca07df378f6aa692a9a",
+          "merged_at": "2026-11-09T11:32:54Z"
+        },
+        {
+          "number": 651,
+          "base": "1b73e9dbf939a907528ac57065054882e396c419",
+          "head": "4169b8ac242777b453a40edf210b82ffb8aeed94",
+          "merged_at": "2026-10-06T13:27:07Z"
+        },
+        {
+          "number": 841,
+          "base": "30eb3f77cb8da3dffcf14e9e4309fb4229102b3e",
+          "head": "ba399fb81b95ec116a29d7c67ebc94138be18b52",
+          "merged_at": "2026-10-18T08:23:11Z"
+        },
+        {
+          "number": 537,
+          "base": "c31299678e1df9148c46a4620886fa545fdc22b7",
+          "head": "1eb62168bb050af005fd510e12b612050371f295",
+          "merged_at": "2026-10-03T17:16:32Z"
+        },
+        {
+          "number": 592,
+          "base": "9f7fbc5f4d853a72c71f366470e88ee65b89c330",
+          "head": "024433bc8e3ce7e7e633b31e3686154fdf98a651",
+          "merged_at": "2026-10-04T20:49:00Z"
+        },
+        {
+          "number": 944,
+          "base": "0b5569192ff0aa20f7eb2398d401e1570e1e97a3",
+          "head": "1bef3c15a7d70ad178639f000fe95e4d6b8e1cd6",
+          "merged_at": "2026-10-25T21:53:34Z"
+        },
+        {
+          "number": 1193,
+          "base": "571031821dbde4bbff03ed295234dc2c7fcfdb7f",
+          "head": "7d0d4dc2fe31cd90eefe3e04517c7d7422990ab4",
+          "merged_at": "2026-11-23T23:34:13Z"
+        },
+        {
+          "number": 431,
+          "base": "f0d17db9f3b0f5ce270db32f573002238017fb9b",
+          "head": "ff186b6ce7b8fac7951915fb2bfb2718eadaa6d0",
+          "merged_at": "2026-09-28T18:48:34Z"
+        },
+        {
+          "number": 1185,
+          "base": "386952914198262d85abede89e748b04db0a2997",
+          "head": "65f5bb6edf51a4df8e842a3745c3bc4eae7d5218",
+          "merged_at": "2026-11-23T14:30:35Z"
+        }
+      ],
+      "stars": 160,
+      "licence": "MIT"
+    }
+  ]
+}
