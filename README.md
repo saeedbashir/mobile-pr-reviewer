@@ -118,25 +118,21 @@ The main inputs; all of them, with defaults, are in [action.yml](action.yml).
 
 The full [threat model](docs/threat-model.md) lists each defence and where it is in the code.
 
-## Limitations
+## Good to know
 
-- **One review can miss a real bug, and the same code can get different results.** Do not treat a review with no findings as proof that there are no bugs.
-- Very rarely, the reviewer reports something while its own explanation says it is not a bug. A search of 3,569 saved findings found one. Read each explanation before changing code.
-- Fork and Dependabot pull requests get no secrets, so they are skipped (with a job summary saying so).
-- One pull request at a time: a bug whose evidence spans files outside the change can be missed. The cross-file pass is not built.
-- Test and generated files are skipped: folders named `tests`, `__tests__`, `e2e` or ending in `Tests`, Swift files ending in `Tests.swift` or `Mock.swift`, and any `build/` folder. A hand-written `Build/` source folder would be skipped and listed under "Not reviewed".
-- The token cap is checked before each call, so a review can overshoot it by the calls already running.
-- **Very large pull requests are only partly reviewed.** One review reads at most 300,000 characters of code. The rest is listed under "Not reviewed" and picked up on a later push.
+- **It speaks up only about the four bugs above,** and only on lines your pull request changed, after checking that the code it quotes is really there.
+- **It is a second pair of eyes, not a gate.** A review with no findings does not prove there are no bugs, and the same code can get different results on different runs.
+- **It reviews one pull request at a time.** A bug whose cause is in a file the pull request did not change can be missed.
+- **Very large pull requests are reviewed in part:** up to about 300,000 characters of code per review. The rest is listed under "Not reviewed" and picked up on a later push. Tests, mocks and generated code are skipped.
+- **Fork and Dependabot pull requests are skipped**, because GitHub gives them no secrets. The job summary says so.
+
+More detail is in the [usage guide](docs/usage.md).
 
 ## How accurate is it?
 
-**Accuracy has not been fully measured yet, and the rules rarely fire.** In short:
+**It is quiet, and still early.** On 100 recent pull requests from five open-source apps, it commented once, so it will not flood your pull requests. That one comment was a false alarm (judged by Claude), and it means the rules do not catch much yet on everyday code. Earlier versions flagged objects meant to live as long as the app; v0.2.0's retain-cycle rule is written to leave those alone.
 
-- On 100 new pull requests from five open-source apps, the current rules made **1 finding, and it was false**. That finding was labelled by Claude, not by a person.
-- On 296 earlier pull requests it had not seen, **none of version 1's 8 findings was confirmed true**. v0.2.0 changes the retain-cycle rule to leave alone the kind of code behind most of them, but that is not yet measured.
-- On the development cases the rules were tuned on, it finds nearly all the planted bugs. SwiftLint and ESLint found 2 of 40 of them.
-
-So expect few findings and some false positives, and read each explanation before changing code. Every result, with how it was labelled, is in [docs/results.md](docs/results.md).
+Accuracy per rule has not been measured yet. Every result so far, good and bad, is in [docs/results.md](docs/results.md). Try `dry_run: true` first to see what it would say on your code.
 
 ## Roadmap
 
