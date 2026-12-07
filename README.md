@@ -130,9 +130,7 @@ More detail is in the [usage guide](docs/usage.md).
 
 ## How accurate is it?
 
-**It is quiet, and still early.** On 100 recent pull requests from five open-source apps, it commented once, so it will not flood your pull requests. That one comment was a false alarm (judged by Claude), and it means the rules do not catch much yet on everyday code. Earlier versions flagged objects meant to live as long as the app; v0.2.0's retain-cycle rule is written to leave those alone.
-
-Accuracy per rule has not been measured yet. Every result so far, good and bad, is in [docs/results.md](docs/results.md). Try `dry_run: true` first to see what it would say on your code.
+**Early days.** It is deliberately narrow: on 100 recent pull requests from five open-source apps it posted a single comment (a false alarm), so it will not flood your reviews, but it will not catch much yet either. Accuracy per rule has not been measured. Every result, good and bad, is in [docs/results.md](docs/results.md). Start with `dry_run: true` and judge it on your own code.
 
 ## Roadmap
 
