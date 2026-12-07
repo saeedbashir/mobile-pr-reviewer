@@ -16,10 +16,10 @@ export const PLAN_COMMIT = "f89620f86e2f266132745ca5e7631d01d59482a8";
  */
 export const PLAN_CHANGE_COMMIT = "cb61d86da5c3bc30f65d8b727527b66e01d9a056";
 /**
- * The plan page's latest commit. Listing group 1 (016e1c5), then the restart
- * of 7 December 2026 (this commit), added to the page.
+ * The plan page's latest commit. Listing group 1 (016e1c5), the restart of
+ * 7 December 2026 (8adef59), and the restarted group 1 (this commit) added to the page.
  */
-export const PLAN_PAGE_COMMIT = "8adef591c03e2c3d7faab044b1c79504e9e1afff";
+export const PLAN_PAGE_COMMIT = "9fd224e86a93cb9884175c93f727a1dd7ce4f243";
 /** Section 1: the hash of the four rule files reviewed, as the evaluation harness works it out. */
 export const CANDIDATE_RULES_HASH = "4c978a73bcb73b58dc2dc3208e643836b6fa83b6a017a4977e97451ba09e9c26";
 /** First and last merge day, both included, in UTC. */
