@@ -16,7 +16,7 @@ Run with `dry_run: true` for a week if you want to see what it would say before 
 
 ## Pinning a version
 
-`saeedbashir/mobile-pr-reviewer@v0.1.3` pins a release. `@v0` follows the latest 0.x release, so you get fixes without editing the workflow. For the strictest supply-chain policy, pin the full commit hash of a release.
+`saeedbashir/mobile-pr-reviewer@v0.2.0` pins a release. `@v0` follows the latest 0.x release, so you get fixes without editing the workflow. For the strictest supply-chain policy, pin the full commit hash of a release.
 
 ## Signing in to Claude
 
@@ -30,13 +30,15 @@ Run with `dry_run: true` for a week if you want to see what it would say before 
 - On a pull request being opened, pushed to, reopened or marked ready for review.
 - **Skipped:** draft pull requests, pull requests from forks, and Dependabot pull requests (GitHub gives them no secrets). The job ends green with a summary saying why.
 - **On each push** it reviews only the files changed since its last review, never repeats a comment it already made, and lists earlier findings that are no longer detected.
-- **Skipped files:** tests, mocks, generated code and anything under `build/`. They are listed under "Not reviewed" in the summary, as are files over `max_files` and files left out to keep one review within the model's limit.
+- **Skipped files:** tests, mocks, generated code and anything under `build/`. Precisely: folders named `tests`, `__tests__`, `e2e` or ending in `Tests`, Swift files ending in `Tests.swift` or `Mock.swift`, and any `build/` folder in any letter case, so a hand-written `Build/` source folder is skipped too. They are listed under "Not reviewed" in the summary, as are files over `max_files` and files left out to keep one review within the model's limit.
 
 ## Reading a finding
 
 Each comment names the rule and a severity (high, medium, low), explains the defect on that line, and suggests a fix. It quotes code that the Action checked exists at that spot; a finding whose quote is not in the file is dropped before posting.
 
 The check is always neutral. A finding never blocks a merge; it asks a reviewer to look.
+
+Read the explanation before changing code. Very rarely, the reviewer reports something while its own explanation says it is not a bug: a search of 3,569 saved findings found one.
 
 ## When a finding is wrong
 
@@ -49,7 +51,7 @@ The check is always neutral. A finding never blocks a merge; it asks a reviewer 
 
 A review costs about 0.16 USD per commit with Claude Sonnet 5.5 at API prices (measured over 119 real commits; the demo pull request cost 0.04 USD). Limits:
 
-- `max_run_tokens` (1 million by default): no new model call starts once a review has used this many tokens; the review is marked partial.
+- `max_run_tokens` (1 million by default): no new model call starts once a review has used this many tokens; the review is marked partial. The cap is checked before each call, so a review can go over it by the calls already running.
 - `max_files` (40): files beyond this are listed as not reviewed and picked up on a later push.
 - **Review size:** one review reads at most 300,000 characters of code, about 130,000 tokens. Files that would take it over are left out, listed as not reviewed and picked up on a later push. Without this, a large pull request was too long for the model, and nothing was reviewed.
 - `timeout_ms`: per call.

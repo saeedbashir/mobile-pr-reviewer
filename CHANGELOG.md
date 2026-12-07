@@ -1,5 +1,24 @@
 # Changelog
 
+**Versions:** 0.x releases are experimental. 1.0.0 will come once the rules are shown to find real bugs on code they were not tuned on. Every release stays available, so a workflow pinned to any of them keeps working.
+
+## v0.2.0, 7 December 2026
+
+Still experimental. **Not v1.0.0:** the [new-project check](docs/new-project-check.md#result) ended as "unclear".
+
+- **Fixed: large pull requests were not reviewed at all.** When the files chosen for one review were too long for the model, the review failed with "Prompt is too long" and the check ended neutral. One review now reads at most 300,000 characters of code, about 130,000 tokens. Files that would go over are listed under "Not reviewed" and picked up on a later push.
+- **SW-RETAIN-CYCLE:**
+  - The content closure of `UIHostingConfiguration` is treated as non-escaping, like `withAnimation`. Closures and bindings created inside it are still checked.
+  - Objects that the code shows live as long as the app are not reported: the app delegate, a `static let` shared instance, or a middleware of the app's single Redux-style store. A timer or observer added by code that can run more than once is still reported.
+  - These are aimed at the 5 false findings in the [held-out results](eval/realworld/heldout-1.md) that flagged objects meant to live as long as the app. Whether they stop such findings on new code has not been measured. The development runs, including one missed pass mark, are in [the dev results](results/dev/README.md).
+- **New-project check** on 100 pull requests from five open-source apps, with these rules:
+  - All 100 were reviewed, with 1 distinct finding (RN-ASYNC-RACE), which was false.
+  - **The finding was labelled by Claude, not by a person**, by the owner's decision ([dated change](docs/new-project-check-labelling-change.md)).
+  - The rules almost never fired, so this says little about their accuracy. It says nothing about purchases, effect cleanup or retain cycles, which had no findings.
+  - The bar for v1.0.0 needed at least 5 findings, most of them true.
+- The other three rules are the same as in v0.1.3.
+- **Limit:** a very large pull request is only partly reviewed, so bugs in the files left out can be missed.
+
 ## v0.1.3, 1 December 2026
 
 - **Fixed: v0.1.2 could not be used at all.** GitHub could not read its `action.yml`, because the description had a colon and no quotes. Every job stopped before the review, including jobs on `@v0`, which pointed to v0.1.2. No review ran. CI now has GitHub load the Action, and a test reads the file.

@@ -13,13 +13,13 @@ An object keeps something that strongly captures the object itself, so neither i
 5. A repeating block `Timer` whose block uses `self` strongly, a target/selector `Timer`, or a `CADisplayLink` with `self` as target, with no invalidation path except `deinit`, whether or not `self` stores the timer. The run loop keeps a scheduled timer until `invalidate()`, and the timer keeps its block or target, so `deinit` never runs.
 6. `assign(to:on: self)` whose `AnyCancellable` `self` keeps. The subscriber holds `self` until the publisher completes, so this is a cycle unless the code shows the publisher completes. Treat `@Published`, `NotificationCenter.publisher`, `Timer.publish`, subjects, and publishers passed in from elsewhere as never completing.
 7. Nested capture: an escaping closure stored by `self` or by an object `self` owns (a handler property, `NWPathMonitor.pathUpdateHandler`, a stored `sink`) that has no capture list for `self`, and that contains a nested closure capturing `[weak self]` or `[unowned self]`. To hand `self` to the inner closure, the outer closure captures it strongly, so the inner `[weak self]` does not break the cycle.
-8. A block-based `NotificationCenter` observer whose returned token is discarded (unused, or assigned to `_`), even with `[weak self]`. The registration can never be removed and keeps firing, and a new one is added each time the code runs. Severity medium at most.
+8. A block-based `NotificationCenter` observer whose returned token is discarded (unused, or assigned to `_`), even with `[weak self]`. The registration can never be removed and keeps firing, and a new one is added each time the code runs. An object that lives as long as the app and registers only once is not reported (see "Do not report"). Severity medium at most.
 
 Anchor a finding on the line where the stored closure, sink, observer block or timer starts. For clause 7, that is the outer closure. For a method reference, the line that passes it; for `assign(to:on:)`, the line with `assign`.
 
 ## Do not report
 
-- Non-escaping closures: `map`, `filter`, `forEach`, `sorted`, `UIView.animate`, `withAnimation`.
+- Non-escaping closures: `map`, `filter`, `forEach`, `sorted`, `UIView.animate`, `withAnimation`, and the content closure of `UIHostingConfiguration` (but the view keeps any closure or `Binding` created inside it, so check those as usual).
 - One-shot closures that are released after they run: a single `DispatchQueue.main.async`, a `URLSession` data-task completion.
 - `self` that is a struct or enum, including every SwiftUI `View`.
 - Closures that capture `[weak self]` or `[unowned self]` in the outermost escaping closure, including ones that rebind with `guard let self`. A `[weak self]` that appears only on a nested closure does not count (clause 7).
@@ -32,6 +32,12 @@ Anchor a finding on the line where the stored closure, sink, observer block or t
 - Any `Task` body, stored or not. A task that finishes releases `self`; one that loops forever is SW-TASK-LIFETIME.
 - A timer invalidated, or an observer token removed, on a real path: `viewWillDisappear`, `onDisappear`, logout, or a `stop()`, `cancel()` or `invalidate()` method that does it. When the callers of that method are not in the diff, assume they exist and do not report (the same test as SW-TASK-LIFETIME).
 - A non-repeating timer.
+- An object that lives as long as the app, when the code shows that it does. It is never meant to be released, so a cycle or an observer that is never removed does no harm. The code must show one of these:
+  - `self` is the app delegate (a `UIApplicationDelegate` or `NSApplicationDelegate`);
+  - `self` is the instance held in a `static let` or global constant, and the code shows no other instance being created;
+  - `self` is a middleware or reducer of the app's single Redux-style store, for example one that provides a `Middleware<AppState>`.
+
+  A name such as `Manager`, `Service` or `Store` is not enough, and neither is an explicit `[self]` capture. A scene delegate does not count, because scenes are disconnected while the app is running. When nothing shows the lifetime, report as usual. Even when this applies, still report a timer, observer or subscription added by code that can run more than once, such as `applicationDidBecomeActive` or a login handler, if the earlier one is not removed first. Each run adds another.
 - A closure, timer or observer that captures `[weak self]` and is cleaned up in `deinit`, when its only problem is that a different capture in the same type keeps `deinit` from running. Report that capture once; do not report its consequences on other lines.
 
 ## Severity
@@ -98,6 +104,28 @@ source.sink { [weak self] value in
     self.count = value
 }
 .store(in: &cancellables)
+```
+
+Report the observer only: the timer captures `[weak self]` and is invalidated in `deinit`. It stays alive only because the strong observer stops `deinit` from running, and fixing the observer fixes it too. Do not post a finding on the timer line, not even one that says no change is needed.
+
+```swift
+final class FeedModel {
+    private var token: NSObjectProtocol?
+    private var poll: Timer?
+    init() {
+        token = NotificationCenter.default.addObserver(
+            forName: .feedChanged, object: nil, queue: .main
+        ) { _ in self.refresh() }                       // report this
+        poll = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            self?.refresh()                             // not this
+        }
+    }
+    deinit {
+        poll?.invalidate()
+        if let token { NotificationCenter.default.removeObserver(token) }
+    }
+    func refresh() {}
+}
 ```
 
 ## Provenance
