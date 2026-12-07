@@ -1,6 +1,8 @@
 # Changelog
 
-## v0.2.0, December 2026
+**Versions:** 0.x releases are experimental. 1.0.0 will come once the rules are shown to find real bugs on code they were not tuned on. Every release stays available, so a workflow pinned to any of them keeps working.
+
+## v0.2.0, 7 December 2026
 
 Still experimental. **Not v1.0.0:** the [new-project check](docs/new-project-check.md#result) ended as "unclear".
 
