@@ -6,11 +6,13 @@
 
 **AI review for Swift and React Native pull requests, focused on mobile bugs that linters miss.**
 
-It looks for a short list of bugs that can leak memory, show stale data or lose a purchase: a view model that never deallocates, a listener added on every render, a stale search response that overwrites a newer one, and a purchase finished before the content is delivered. Each finding is a comment on the exact line, quoting the code it relies on. It supports human review and does not replace it. It is **experimental**: see [Accuracy](#accuracy) before relying on it.
+For teams shipping iOS or React Native apps who want a second look for memory leaks, stale data and lost purchases on every pull request. It adds a comment on the exact line, quoting the code it relies on, and it never blocks a merge.
+
+On the [demo pull request](https://github.com/saeedbashir/mobile-pr-reviewer-demo/pull/2) it found all three planted bugs plus a real one nobody planted, left the safe look-alike alone, and cost 4 cents. It is **experimental** and supports human review rather than replacing it: see [how accurate it is](#how-accurate-is-it).
 
 <p align="center"><img src="docs/images/example-comment.png" width="720" alt="A mobile-pr-reviewer comment on a Swift pull request: the NotificationCenter block observer uses self strongly, so deinit never runs and the view model leaks, with a suggested fix."></p>
 
-<p align="center"><sub>From the <a href="https://github.com/saeedbashir/mobile-pr-reviewer-demo/pull/2">demo pull request</a>: three planted bugs and one real one found, the safe look-alike left alone, for 0.04 USD.</sub></p>
+<p align="center"><sub>A comment from the <a href="https://github.com/saeedbashir/mobile-pr-reviewer-demo/pull/2">demo pull request</a>.</sub></p>
 
 ## What it catches
 
@@ -26,7 +28,8 @@ observer = NotificationCenter.default.addObserver(forName: .presenceChanged, obj
 **RN-EFFECT-CLEANUP: a listener, subscription or timer in an effect with no cleanup.**
 ```tsx
 useEffect(() => {
-  AppState.addEventListener('change', onChange);   // no return () => sub.remove(): one more listener each time orderId changes
+  const sub = AppState.addEventListener('change', onChange);
+  // no `return () => sub.remove()`: one more listener each time orderId changes
 }, [orderId]);
 ```
 
@@ -80,15 +83,14 @@ jobs:
 - **On each push** it reviews only what changed since its last review, does not repeat a comment it has already made, and says when an earlier finding is no longer detected.
 - **Start with `dry_run: true`** to see the findings in the job summary before any comment is posted.
 
-See it on a real pull request: [the demo](https://github.com/saeedbashir/mobile-pr-reviewer-demo/pull/2) plants three bugs next to a safe look-alike. It found all three, plus one real bug nobody planted, and left the look-alike alone.
+## How it works
 
-## Why this instead of a general AI reviewer
+1. On each pull request, it reads the changed Swift, TypeScript and JavaScript files. Tests, mocks and generated code are skipped.
+2. Claude reviews them against the written criteria of the rules you turn on, and nothing else: no style or naming advice.
+3. **Findings are checked in code, not trusted.** The quoted code must exist in the file near the cited line, and the finding must touch lines the pull request changed, or it is dropped.
+4. It posts each finding as a comment on its line, with a summary and a neutral check.
 
-Anthropic's managed Code Review and the [Claude Code GitHub Action](https://github.com/anthropics/claude-code-action) are the simpler route if you want broad AI review. This project does something narrower:
-
-- **A mobile rule pack**, each rule with written criteria, look-alikes it must ignore, and the documentation it rests on.
-- **Findings are checked in code, not trusted.** The quoted evidence must exist in the file near the cited line, and the finding must touch lines the pull request changed, or it is dropped.
-- **Results are published, good and bad**, along with the evaluation harness.
+Anthropic's managed Code Review and the [Claude Code GitHub Action](https://github.com/anthropics/claude-code-action) are the simpler route if you want broad AI review. This is narrower: a mobile rule pack, where each rule has written criteria, look-alikes it must ignore, and the documentation it rests on.
 
 ## Configuration
 
@@ -116,16 +118,6 @@ The main inputs; all of them, with defaults, are in [action.yml](action.yml).
 
 The full [threat model](docs/threat-model.md) lists each defence and where it is in the code.
 
-## Accuracy
-
-**Accuracy has not been fully measured yet, and the rules rarely fire.** In short:
-
-- On 100 new pull requests from five open-source apps, the current rules made **1 finding, and it was false**. That finding was labelled by Claude, not by a person.
-- On 296 earlier pull requests it had not seen, **none of version 1's 8 findings was confirmed true**. v0.2.0 changes the retain-cycle rule to leave alone the kind of code behind most of them, but that is not yet measured.
-- On the development cases the rules were tuned on, it finds nearly all the planted bugs. SwiftLint and ESLint found 2 of 40 of them.
-
-So expect few findings and some false positives, and read each explanation before changing code. Every result, with how it was labelled, is in [docs/results.md](docs/results.md).
-
 ## Limitations
 
 - **One review can miss a real bug, and the same code can get different results.** Do not treat a review with no findings as proof that there are no bugs.
@@ -135,6 +127,16 @@ So expect few findings and some false positives, and read each explanation befor
 - Test and generated files are skipped: folders named `tests`, `__tests__`, `e2e` or ending in `Tests`, Swift files ending in `Tests.swift` or `Mock.swift`, and any `build/` folder. A hand-written `Build/` source folder would be skipped and listed under "Not reviewed".
 - The token cap is checked before each call, so a review can overshoot it by the calls already running.
 - **Very large pull requests are only partly reviewed.** One review reads at most 300,000 characters of code. The rest is listed under "Not reviewed" and picked up on a later push.
+
+## How accurate is it?
+
+**Accuracy has not been fully measured yet, and the rules rarely fire.** In short:
+
+- On 100 new pull requests from five open-source apps, the current rules made **1 finding, and it was false**. That finding was labelled by Claude, not by a person.
+- On 296 earlier pull requests it had not seen, **none of version 1's 8 findings was confirmed true**. v0.2.0 changes the retain-cycle rule to leave alone the kind of code behind most of them, but that is not yet measured.
+- On the development cases the rules were tuned on, it finds nearly all the planted bugs. SwiftLint and ESLint found 2 of 40 of them.
+
+So expect few findings and some false positives, and read each explanation before changing code. Every result, with how it was labelled, is in [docs/results.md](docs/results.md).
 
 ## Roadmap
 

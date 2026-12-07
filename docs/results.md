@@ -1,6 +1,6 @@
 # Results so far
 
-Every evaluation of mobile-pr-reviewer is published, good and bad. This page collects them. The [README](../README.md#accuracy) has the short version.
+Every evaluation of mobile-pr-reviewer is published, good and bad. This page collects them. The [README](../README.md#how-accurate-is-it) has the short version.
 
 - **On 100 new pull requests from five open-source apps (v0.2.0's rules): 1 finding, and it was false.** All 100 were reviewed. The rules almost never fired, so this says little about their accuracy, and nothing about purchases, effect cleanup or retain cycles, which had no findings. **The finding was labelled by Claude, not by a person.** ([new-project check](new-project-check.md#result))
 - **On code the rules had not seen: none of version 1's 8 findings was confirmed true** (1 plausible, 7 false). That is from 296 public pull requests in six codebases, with the rules frozen first. Five of the false ones flagged objects meant to live as long as the app, which v0.2.0's SW-RETAIN-CYCLE is meant to leave alone. The unshipped ERR-SWALLOWED rule had 3 true and 4 false. An AI reviewer labelled the findings; the owner then corrected and reviewed the labels after seeing the results, so they are not independent human labels. The sample is small. ([held-out results](../eval/realworld/heldout-1.md))
