@@ -1,0 +1,985 @@
+{
+  "check": "new-project check, group 1 after the restart",
+  "list": "5206aa27a78321672dfea08c6b066c7571c0827f7f8c7d0b059ac93758362ee4",
+  "labelled_by": "Claude (claude-opus-5-5), not a person: see docs/new-project-check-labelling-change.md",
+  "planned": 100,
+  "reviewed": 100,
+  "failed": 0,
+  "distinct_findings": 1,
+  "labels": {
+    "true": 0,
+    "plausible": 0,
+    "false": 1
+  },
+  "cost_usd": 17.3,
+  "outcome": "unclear",
+  "findings": [
+    {
+      "pull_request": "Kaos599/Maglev#20",
+      "batch": 2,
+      "rule": "RN-ASYNC-RACE",
+      "severity": "medium",
+      "file": "app/(tabs)/feeds.tsx",
+      "lines": [
+        108,
+        108
+      ],
+      "detected_pattern": "useFocusEffect-request-sets-state-no-isActive",
+      "explanation": "The useFocusEffect callback starts feed requests (refreshAll -> loadOne -> fetchFeed) that set state when they resolve. It has no isActive flag or cancellation in a cleanup, and the screen gains and loses focus repeatedly. Overlapping refreshes can finish out of order and overwrite newer feed state.",
+      "suggested_fix": "Return a cleanup from the useFocusEffect callback that flips an isActive flag. Pass an AbortSignal or request id into loadOne and check it before calling setStates, setSeen, or saveSeen.",
+      "link": "https://github.com/Kaos599/Maglev/blob/4c3b55e247b0a7e1815a2affc7077405b33904d9/app/(tabs)/feeds.tsx#L108-L108",
+      "label": {
+        "key": "6c6050b5544f953120aa8bca2fa0ea4aee5e38b02b72143029483e68789593da",
+        "label": "false",
+        "cause": "Clause 4 shape with no stale input: every request in the focus effect is for the same feed URL, and this line loads only feeds that have no state yet, so a late response cannot overwrite newer data for a different input.",
+        "real_bug": false,
+        "note": "Labelled by Claude (claude-opus-5-5) under the change of 7 December 2026. The pull request added a refresh of loaded feeds every 2 minutes or more on focus; it can overlap with pull-to-refresh, but both requests are for the same URL, so a late response shows a copy at most minutes older. Clause 4 reports this shape whatever the input, so the rule may be too broad here.",
+        "group": 1,
+        "batch": 2,
+        "at": "2026-12-07T10:48:51.170Z"
+      }
+    }
+  ],
+  "batches": [
+    {
+      "batch": 1,
+      "reviewed": 20,
+      "failed": 0,
+      "cost_usd": 3.06,
+      "reviews": [
+        {
+          "pull_request": "openhab/openhab-ios#1322",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0696,
+          "duration_ms": 1802
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1288",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.186,
+          "duration_ms": 4212
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1332",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1403,
+          "duration_ms": 7881
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1376",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0652,
+          "duration_ms": 3124
+        },
+        {
+          "pull_request": "callebtc/sayit#18",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0937,
+          "duration_ms": 3576
+        },
+        {
+          "pull_request": "callebtc/sayit#46",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0279,
+          "duration_ms": 1633
+        },
+        {
+          "pull_request": "callebtc/sayit#41",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.022,
+          "duration_ms": 1491
+        },
+        {
+          "pull_request": "callebtc/sayit#43",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.3267,
+          "duration_ms": 7377
+        },
+        {
+          "pull_request": "bilipp/Lume#201",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.053,
+          "duration_ms": 2434
+        },
+        {
+          "pull_request": "bilipp/Lume#251",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.2582,
+          "duration_ms": 4468
+        },
+        {
+          "pull_request": "bilipp/Lume#138",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1344,
+          "duration_ms": 3249
+        },
+        {
+          "pull_request": "bilipp/Lume#448",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.173,
+          "duration_ms": 1955
+        },
+        {
+          "pull_request": "Kaos599/Maglev#244",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0937,
+          "duration_ms": 1778
+        },
+        {
+          "pull_request": "Kaos599/Maglev#74",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0772,
+          "duration_ms": 2336
+        },
+        {
+          "pull_request": "Kaos599/Maglev#149",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.4479,
+          "duration_ms": 6374
+        },
+        {
+          "pull_request": "Kaos599/Maglev#229",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.4657,
+          "duration_ms": 9746
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#373",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1182,
+          "duration_ms": 1711
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#388",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.2034,
+          "duration_ms": 2847
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#305",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0717,
+          "duration_ms": 1682
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#963",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0344,
+          "duration_ms": 1924
+        }
+      ]
+    },
+    {
+      "batch": 2,
+      "reviewed": 20,
+      "failed": 0,
+      "cost_usd": 3.97,
+      "reviews": [
+        {
+          "pull_request": "openhab/openhab-ios#1291",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0538,
+          "duration_ms": 1774
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1292",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.084,
+          "duration_ms": 1782
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1357",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0265,
+          "duration_ms": 1711
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1299",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1299,
+          "duration_ms": 2972
+        },
+        {
+          "pull_request": "callebtc/sayit#21",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1751,
+          "duration_ms": 4561
+        },
+        {
+          "pull_request": "callebtc/sayit#16",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0448,
+          "duration_ms": 1973
+        },
+        {
+          "pull_request": "callebtc/sayit#2",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.4234,
+          "duration_ms": 4748
+        },
+        {
+          "pull_request": "callebtc/sayit#38",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0856,
+          "duration_ms": 1646
+        },
+        {
+          "pull_request": "bilipp/Lume#413",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1893,
+          "duration_ms": 2243
+        },
+        {
+          "pull_request": "bilipp/Lume#195",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0617,
+          "duration_ms": 1542
+        },
+        {
+          "pull_request": "bilipp/Lume#184",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1764,
+          "duration_ms": 1944
+        },
+        {
+          "pull_request": "bilipp/Lume#324",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1346,
+          "duration_ms": 1671
+        },
+        {
+          "pull_request": "Kaos599/Maglev#127",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.5189,
+          "duration_ms": 3264
+        },
+        {
+          "pull_request": "Kaos599/Maglev#20",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 1,
+          "cost_usd": 0.5316,
+          "duration_ms": 10700
+        },
+        {
+          "pull_request": "Kaos599/Maglev#14",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.5216,
+          "duration_ms": 6887
+        },
+        {
+          "pull_request": "Kaos599/Maglev#147",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.5243,
+          "duration_ms": 10633
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#979",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0377,
+          "duration_ms": 1392
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#1068",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0248,
+          "duration_ms": 1453
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#384",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.048,
+          "duration_ms": 2128
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#631",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1788,
+          "duration_ms": 2363
+        }
+      ]
+    },
+    {
+      "batch": 3,
+      "reviewed": 20,
+      "failed": 0,
+      "cost_usd": 3.01,
+      "reviews": [
+        {
+          "pull_request": "openhab/openhab-ios#1289",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0857,
+          "duration_ms": 2101
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1284",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0432,
+          "duration_ms": 5011
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1276",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1737,
+          "duration_ms": 12958
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1296",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0583,
+          "duration_ms": 1784
+        },
+        {
+          "pull_request": "callebtc/sayit#24",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0526,
+          "duration_ms": 5892
+        },
+        {
+          "pull_request": "callebtc/sayit#12",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.059,
+          "duration_ms": 1937
+        },
+        {
+          "pull_request": "callebtc/sayit#65",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0305,
+          "duration_ms": 1556
+        },
+        {
+          "pull_request": "callebtc/sayit#23",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1638,
+          "duration_ms": 5680
+        },
+        {
+          "pull_request": "bilipp/Lume#416",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0491,
+          "duration_ms": 1586
+        },
+        {
+          "pull_request": "bilipp/Lume#235",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.4951,
+          "duration_ms": 7234
+        },
+        {
+          "pull_request": "bilipp/Lume#283",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1794,
+          "duration_ms": 2079
+        },
+        {
+          "pull_request": "bilipp/Lume#146",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1002,
+          "duration_ms": 1968
+        },
+        {
+          "pull_request": "Kaos599/Maglev#34",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.5286,
+          "duration_ms": 8190
+        },
+        {
+          "pull_request": "Kaos599/Maglev#145",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.2818,
+          "duration_ms": 3255
+        },
+        {
+          "pull_request": "Kaos599/Maglev#119",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1578,
+          "duration_ms": 3018
+        },
+        {
+          "pull_request": "Kaos599/Maglev#211",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.15,
+          "duration_ms": 2256
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#711",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.041,
+          "duration_ms": 1382
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#946",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1107,
+          "duration_ms": 1787
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#1161",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0291,
+          "duration_ms": 1625
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#1152",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.2185,
+          "duration_ms": 2256
+        }
+      ]
+    },
+    {
+      "batch": 4,
+      "reviewed": 20,
+      "failed": 0,
+      "cost_usd": 3.98,
+      "reviews": [
+        {
+          "pull_request": "openhab/openhab-ios#1352",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.2637,
+          "duration_ms": 8074
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1370",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0234,
+          "duration_ms": 3569
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1283",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1956,
+          "duration_ms": 8260
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1356",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1514,
+          "duration_ms": 3957
+        },
+        {
+          "pull_request": "callebtc/sayit#8",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0835,
+          "duration_ms": 2442
+        },
+        {
+          "pull_request": "callebtc/sayit#62",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.4196,
+          "duration_ms": 8947
+        },
+        {
+          "pull_request": "callebtc/sayit#64",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.3274,
+          "duration_ms": 6682
+        },
+        {
+          "pull_request": "callebtc/sayit#20",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0557,
+          "duration_ms": 3744
+        },
+        {
+          "pull_request": "bilipp/Lume#394",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1317,
+          "duration_ms": 2040
+        },
+        {
+          "pull_request": "bilipp/Lume#247",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.3771,
+          "duration_ms": 4237
+        },
+        {
+          "pull_request": "bilipp/Lume#308",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.4497,
+          "duration_ms": 2594
+        },
+        {
+          "pull_request": "bilipp/Lume#130",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.3424,
+          "duration_ms": 9416
+        },
+        {
+          "pull_request": "Kaos599/Maglev#234",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0227,
+          "duration_ms": 1935
+        },
+        {
+          "pull_request": "Kaos599/Maglev#154",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1093,
+          "duration_ms": 2010
+        },
+        {
+          "pull_request": "Kaos599/Maglev#81",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0677,
+          "duration_ms": 1595
+        },
+        {
+          "pull_request": "Kaos599/Maglev#132",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.5295,
+          "duration_ms": 7305
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#651",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0942,
+          "duration_ms": 1805
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#841",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0367,
+          "duration_ms": 1502
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#537",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0593,
+          "duration_ms": 1448
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#592",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.24,
+          "duration_ms": 8776
+        }
+      ]
+    },
+    {
+      "batch": 5,
+      "reviewed": 20,
+      "failed": 0,
+      "cost_usd": 3.28,
+      "reviews": [
+        {
+          "pull_request": "openhab/openhab-ios#1319",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0579,
+          "duration_ms": 1724
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1333",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0685,
+          "duration_ms": 1764
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1328",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0236,
+          "duration_ms": 2143
+        },
+        {
+          "pull_request": "openhab/openhab-ios#1300",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0475,
+          "duration_ms": 2048
+        },
+        {
+          "pull_request": "callebtc/sayit#6",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1097,
+          "duration_ms": 2608
+        },
+        {
+          "pull_request": "callebtc/sayit#11",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.035,
+          "duration_ms": 2135
+        },
+        {
+          "pull_request": "callebtc/sayit#29",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.2317,
+          "duration_ms": 3576
+        },
+        {
+          "pull_request": "callebtc/sayit#63",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1401,
+          "duration_ms": 3250
+        },
+        {
+          "pull_request": "bilipp/Lume#441",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1283,
+          "duration_ms": 4245
+        },
+        {
+          "pull_request": "bilipp/Lume#161",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.2278,
+          "duration_ms": 3312
+        },
+        {
+          "pull_request": "bilipp/Lume#173",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0286,
+          "duration_ms": 1559
+        },
+        {
+          "pull_request": "bilipp/Lume#260",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.2773,
+          "duration_ms": 5088
+        },
+        {
+          "pull_request": "Kaos599/Maglev#267",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.2105,
+          "duration_ms": 3556
+        },
+        {
+          "pull_request": "Kaos599/Maglev#318",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.3104,
+          "duration_ms": 6283
+        },
+        {
+          "pull_request": "Kaos599/Maglev#39",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.4012,
+          "duration_ms": 11932
+        },
+        {
+          "pull_request": "Kaos599/Maglev#35",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.5391,
+          "duration_ms": 7569
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#944",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1083,
+          "duration_ms": 1620
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#1193",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0664,
+          "duration_ms": 1574
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#431",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.0717,
+          "duration_ms": 1944
+        },
+        {
+          "pull_request": "mrzmyr/pixy-mood-tracker-app#1185",
+          "attempts": 1,
+          "reviewed": true,
+          "failure": null,
+          "findings": 0,
+          "cost_usd": 0.1994,
+          "duration_ms": 2220
+        }
+      ]
+    }
+  ]
+}

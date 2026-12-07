@@ -2,7 +2,7 @@
 
 > **Approved by the owner, and published on 1 December 2026 (UTC)**, before any projects were searched for and before any reviews were run. There is no second labeller, so the results will say there was one.
 
-> **Change on 2 December 2026 (UTC), approved by the owner:** projects are now found one group at a time. A second change that day counts a React Native pull request only if it changes the mobile app's own files. The rest of this page is unchanged, and neither change lowers the bar. See [Change on 2 December 2026](#change-on-2-december-2026) and [Second change on 2 December 2026](#second-change-on-2-december-2026). Group 1's projects are listed in [Group 1](#group-1). **On 7 December 2026 the check stopped after its first batch and restarted on new projects,** because the review code had to change: see [Restart on 7 December 2026](#restart-on-7-december-2026). The new group 1 is listed in [Group 1 after the restart](#group-1-after-the-restart).
+> **Change on 2 December 2026 (UTC), approved by the owner:** projects are now found one group at a time. A second change that day counts a React Native pull request only if it changes the mobile app's own files. The rest of this page is unchanged, and neither change lowers the bar. See [Change on 2 December 2026](#change-on-2-december-2026) and [Second change on 2 December 2026](#second-change-on-2-december-2026). Group 1's projects are listed in [Group 1](#group-1). **On 7 December 2026 the check stopped after its first batch and restarted on new projects,** because the review code had to change: see [Restart on 7 December 2026](#restart-on-7-december-2026). The new group 1 is listed in [Group 1 after the restart](#group-1-after-the-restart). **A third change that day had Claude, not the owner, label the findings** ([its own page](new-project-check-labelling-change.md)). **The check ended on 7 December 2026 with the result "unclear":** see [Result](#result).
 
 A small check of the candidate rules on projects that have never been used here. It helps decide whether the next release is v1.0.0. It does **not** measure accuracy: there will be too few findings for a percentage. The larger test in the [bug-fix test protocol](bug-fix-test-protocol.md), with its four-week wait, is still the plan for that, but it no longer has to come before v1.0.0.
 
@@ -207,4 +207,30 @@ The owner made these decisions on Claude's suggestion, after seeing each project
 - **The list,** with the 20 pull requests of each project and their commit IDs: [`eval/newcheck/list-group1.json`](../eval/newcheck/list-group1.json). Its hash, as the harness works it out, is `5206aa27a78321672dfea08c6b066c7571c0827f7f8c7d0b059ac93758362ee4`.
 - **What the reviews will cover:** with the size limit, 7 of Maglev's pull requests, 2 of Lume's and none of the others leave files out. All the React Native files are inside the app. About 19 of Pixy's 123 files are command-line scripts.
 - **Bug-fix test:** these five projects are now in the bug-fix test's exclusion file too.
+
+## Result
+
+**The check ended on 7 December 2026. The result is "unclear"** (section 6): there was 1 distinct finding, and "meets the bar" needs at least 5. There was no clear problem. Group 2 was allowed, but the owner chose not to run it, as the first change of 2 December allows: with 1 finding in 100 pull requests, it was very unlikely to reach 5 findings with most of them true.
+
+| | Group 1 after the restart |
+|---|---|
+| Pull requests planned | 100 (5 projects, 5 batches of 20) |
+| Reviewed | 100, none failed |
+| Distinct findings | 1 |
+| Labels | 0 true, 0 plausible, 1 false |
+| Cost | 17.30 USD at API prices, on the owner's subscription |
+
+**The labels are Claude's, not a person's** ([dated change](new-project-check-labelling-change.md)). The finding was labelled by Claude Opus 5.5, and the reviewer is Claude Sonnet 5.5.
+
+**The finding:** RN-ASYNC-RACE, clause 4, in [Kaos599/Maglev#20](https://github.com/Kaos599/Maglev/pull/20) (`app/(tabs)/feeds.tsx`, [line 108](https://github.com/Kaos599/Maglev/blob/4c3b55e247b0a7e1815a2affc7077405b33904d9/app/(tabs)/feeds.tsx#L108-L108)). The reviewer reported a feed refresh in `useFocusEffect` with no cancellation. **Labelled false:** every request there is for the same feed URL, and that line loads only feeds that have no state yet, so a late response cannot overwrite newer data for a different input. It is not a real bug that the rule misses. Clause 4 reports this shape whatever the input, so the rule may be too broad there.
+
+**Everything is published:** [`eval/newcheck/results/group1.json`](../eval/newcheck/results/group1.json) has every review's status and cost and the finding with the reviewer's explanation. [`labels.jsonl`](../eval/newcheck/results/labels.jsonl) has the label, its cause and note. The stopped first run is in [`eval/newcheck/stopped-1/`](../eval/newcheck/stopped-1/). No source code is published.
+
+**What it shows and does not show:**
+
+- On 100 new pull requests from five apps, the four rules found almost nothing, and the one finding was wrong. False alarms were rare, but so were findings.
+- It cannot show what the rules miss: a pull request with no findings may still have bugs.
+- Purchases (IAP-TXN-LIFECYCLE), effect cleanup (RN-EFFECT-CLEANUP) and retain cycles (SW-RETAIN-CYCLE) had no findings at all, so nothing here says anything about their accuracy.
+
+**Release:** "unclear" rules out v1.0.0. The owner may release v0.2.0 with the candidate rules, still marked experimental, or wait.
 

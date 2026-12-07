@@ -498,3 +498,9 @@ The owner approved both changes before any work on them. The cases came first, a
 
 - **Batches 1 and 2 of the restarted group 1** ran with the owner's approval: 40 pull requests, all reviewed, no failures, 7.03 USD. Batch 2 had one distinct finding, in Kaos599/Maglev#20. The tools stopped there until it was labelled.
 - **The owner decided that a person should not label the findings,** and that Claude should. Claude advised against it, because Claude would be judging a Claude model's findings. The owner chose to go ahead. The change is published in [its own dated page](new-project-check-labelling-change.md), before Claude read the finding. It is not on the plan page, because changing that page during a group stops the review tools.
+
+## 7 December 2026: the new-project check ends
+
+- **Batches 3 to 5** ran with the owner's approval and had no findings. Group 1: 100 pull requests reviewed, none failed, 1 distinct finding, labelled false by Claude, 17.30 USD.
+- **The owner chose not to run group 2,** on Claude's suggestion, and closed the check. The result is "unclear", so there is no v1.0.0. The [Result](new-project-check.md#result) section and `eval/newcheck/results/` have everything.
+- **Lesson:** the rules almost never fire on ordinary pull requests: 1 finding in 100 here, after 11 in 290 and 8 in 296 earlier. More checks of these four rules will not say much. Rules for more common bugs would.

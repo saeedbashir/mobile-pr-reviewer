@@ -1,0 +1,24 @@
+{
+  "group": 1,
+  "list": "5206aa27a78321672dfea08c6b066c7571c0827f7f8c7d0b059ac93758362ee4",
+  "settings": {
+    "config": "B1",
+    "model": "claude-sonnet-5-5",
+    "effort": "medium",
+    "max_files": 40,
+    "max_budget_usd_per_call": 10,
+    "max_run_tokens": 1000000,
+    "timeout_ms": 600000,
+    "mode": "subscription",
+    "rules": [
+      "SW-RETAIN-CYCLE",
+      "IAP-TXN-LIFECYCLE",
+      "RN-EFFECT-CLEANUP",
+      "RN-ASYNC-RACE"
+    ],
+    "cli": "2.1.259",
+    "rules_hash": "4c978a73bcb73b58dc2dc3208e643836b6fa83b6a017a4977e97451ba09e9c26",
+    "code": "6e9943ddf1f64a946a441aa06d069842917ca0d3942f7179624fe5c315009ef5"
+  },
+  "at": "2026-12-07T09:46:02.301Z"
+}
