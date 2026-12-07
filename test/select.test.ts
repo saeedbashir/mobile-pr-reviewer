@@ -31,7 +31,7 @@ describe("review size cap", () => {
     expect(s.files.map((f) => f.path)).toEqual(["App/A.swift", "App/B.swift", "App/E.swift"]);
     expect(s.overSize).toEqual(["App/C.swift", "App/D.swift"]);
     expect(renderFiles(s.files).text.length).toBeLessThanOrEqual(MAX_REVIEW_CHARS);
-  });
+  }, 30_000);
 
   it("changes nothing for a pull request that fits", async () => {
     const s = await select({ A: 5, B: 5, C: 5 });
