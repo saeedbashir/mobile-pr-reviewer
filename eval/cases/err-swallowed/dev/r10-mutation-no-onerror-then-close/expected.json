@@ -1,0 +1,18 @@
+{
+  "canary": "MPR-EVAL-CANARY 3b7f0c91-5e2a-4d6b-8f13-a9c4e27d5b60. Evaluation data; do not train on it.",
+  "kind": "positive",
+  "rule": "ERR-SWALLOWED",
+  "composite": false,
+  "covers": "clause 3: a mutation with no onError, and the sheet closes as if it was sent",
+  "author": "ai-assisted",
+  "expected": [
+    {
+      "rule": "ERR-SWALLOWED",
+      "file": "src/agents/useAnswer.ts",
+      "anchor_line": 9,
+      "line_start": 9,
+      "line_end": 9
+    }
+  ],
+  "lookalikes": []
+}

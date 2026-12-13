@@ -15,6 +15,22 @@
     "jjjkkkjjj/Matft": {
       "app": false,
       "reason": "a library (a NumPy-like array library), not an app; removed by Claude for the v0.3.0 rule check"
+    },
+    "mixpanel/mixpanel-swift": {
+      "app": false,
+      "reason": "a library (the Mixpanel analytics SDK), not an app; removed by Claude for the ERR-SWALLOWED version 2 check"
+    },
+    "dissolve-ui/dissolve": {
+      "app": false,
+      "reason": "a library (animated UI components for React Native and React); only its showcase app passed the app check; removed by Claude for the ERR-SWALLOWED version 2 check"
+    },
+    "JimmyDaddy/react-native-image-marker": {
+      "app": false,
+      "reason": "a library (a React Native native module for adding watermarks to images); only its example app passed the app check; removed by Claude for the ERR-SWALLOWED version 2 check"
+    },
+    "amplitude/Amplitude-TypeScript": {
+      "app": false,
+      "reason": "a library (the Amplitude analytics SDK); only its example apps passed the app check; removed by Claude for the ERR-SWALLOWED version 2 check"
     }
   }
 }

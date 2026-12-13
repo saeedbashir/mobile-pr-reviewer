@@ -4,7 +4,7 @@
  * each, in batches of 20. Results go under results/runs/rulecheck-v030/, which
  * is git-ignored; the distinct findings and labels are published when it ends.
  *
- *   MPR_AUTH_MODE=subscription npm run rulecheck -- run
+ *   MPR_AUTH_MODE=subscription npm run rulecheck -- run [--check=v030|errv2]
  *       Reviews every batch not yet finished, in order, and stops at the spend
  *       limit. A usage limit pauses it; run it again and it carries on.
  *   npm run rulecheck -- status
@@ -22,6 +22,7 @@ import { runConfig, type Outcome } from "../eval/configs.js";
 import { batchOf, BATCHES_PER_GROUP } from "../eval/newcheck.js";
 import { readOutcomes } from "../eval/run.js";
 import { cliVersion, parseAuthMode } from "../src/claude.js";
+import { VERSION_1_RULES } from "../src/rules.js";
 import { RULE_IDS, type RuleId } from "../src/schema.js";
 import { selectAt } from "./bugfix-repo.js";
 import { localCopy } from "./bugfix-store.js";
@@ -29,12 +30,20 @@ import type { GroupList } from "./newcheck-plan.js";
 import { prefetch, withRetries } from "./prefetch.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const LIST = join(ROOT, "eval", "rulecheck", "list-v030.json");
-const RUN = join(ROOT, "results", "runs", "rulecheck-v030");
-/** The nine rules: the four shipped and the five in development (src/rules.ts). */
-export const RULES = RULE_IDS.filter((r) => r !== "IAP-UNVERIFIED-UNLOCK") as RuleId[];
-/** docs/rule-check-v030.md, "Running it". */
-export const SPEND_LIMIT_USD = 30;
+/**
+ * Each check has its own published list, rules and spend limit.
+ * v030: docs/rule-check-v030.md. errv2: docs/rule-check-err-swallowed-v2.md.
+ */
+const CHECKS = {
+  v030: { list: "list-v030.json", rules: RULE_IDS.filter((r) => r !== "IAP-UNVERIFIED-UNLOCK") as RuleId[], spend: 30 },
+  errv2: { list: "list-errv2.json", rules: [...VERSION_1_RULES, "ERR-SWALLOWED"] as RuleId[], spend: 30 },
+} as const;
+const which = (process.argv.find((a) => a.startsWith("--check="))?.slice(8) ?? "v030") as keyof typeof CHECKS;
+if (!(which in CHECKS)) throw new Error(`unknown check: ${which}`);
+const LIST = join(ROOT, "eval", "rulecheck", CHECKS[which].list);
+const RUN = join(ROOT, "results", "runs", `rulecheck-${which}`);
+export const RULES: RuleId[] = [...CHECKS[which].rules];
+export const SPEND_LIMIT_USD: number = CHECKS[which].spend;
 
 const batchDir = (batch: number) => join(RUN, `batch${batch}`);
 const isDone = (o: Outcome | undefined) => o !== undefined && afterAttempt(o, []) === "done";
