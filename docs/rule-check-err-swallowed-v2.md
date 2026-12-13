@@ -44,3 +44,30 @@ Because version 2 was written after reading those 6 findings, it is tested here 
 ERR-SWALLOWED version 2 **ships in v0.3.0** (opt-in, like the other rules) if it has **at least 2 distinct findings that count as true, and at least half of its distinct findings count as true**. Otherwise it stays in development.
 
 Findings from the four shipped rules are reported but not gated. Results are published whatever they are.
+
+## Result, 14 December 2026
+
+**ERR-SWALLOWED version 2 does not ship.** It stays in development. v0.2.1 remains the latest release.
+
+- **Reviews:** 100 pull requests, none failed. Cost 22.63 USD at API prices, on the subscription.
+- **Findings:** 8 distinct findings: 2 ERR-SWALLOWED, 4 RN-ASYNC-RACE and 2 SW-RETAIN-CYCLE. All labels are in [eval/rulecheck/labels-errv2.json](../eval/rulecheck/labels-errv2.json), with both labellers' reasons. **The labels are Claude's, not a person's.**
+
+| Rule | Finding | Labeller A | Labeller B | Counts as |
+|---|---|---|---|---|
+| ERR-SWALLOWED | zuse#259, the composer clears the text before a send that has no `catch` | plausible | true | plausible |
+| ERR-SWALLOWED | zuse#787, empty `.catch` on a resend | false | false | false |
+| RN-ASYNC-RACE | zuse#439, `archives.tsx`: an older list can overwrite a newer one | true | true | **true** |
+| RN-ASYNC-RACE | zuse#439, `usage.tsx` | plausible | plausible | plausible |
+| RN-ASYNC-RACE | zuse#439, `resolve-conflict.tsx` | plausible | plausible | plausible |
+| RN-ASYNC-RACE | zuse#439, `developer-tools.tsx` | plausible | plausible | plausible |
+| SW-RETAIN-CYCLE | romm-ios-app#217, `AppViewModel.swift:88`, an observer on a near-app-lifetime view model; the code predates the PR | plausible | plausible | plausible |
+| SW-RETAIN-CYCLE | romm-ios-app#217, `AppViewModel.swift:100`, an observer the PR did not touch | plausible | plausible | plausible |
+
+**Against the bar:** ERR-SWALLOWED needed at least 2 findings that count as true. It had none.
+- **zuse#787:** the failure is not hidden. The app's command bus records the failed resend, and the message shows "Not delivered" again. The empty `.catch` only stops a duplicate unhandled rejection.
+- **zuse#259:** the labellers split. The typed text is lost on failure, but the error is not swallowed: it escapes as an unhandled rejection, and no message appears.
+
+**What this shows:**
+- **Narrowing worked on precision, but left almost nothing to find.** Version 2 found 2 candidates in 100 pull requests, against 6 for version 1 in the [v0.3.0 check](rule-check-v030.md#result-13-december-2026), and neither counts as true.
+- **The shipped rules found 6 candidates, 1 of them true.** Five of the six RN-ASYNC-RACE and SW-RETAIN-CYCLE findings were plausible: the pattern was present, but stale data was unlikely, or the code predated the pull request.
+- **Across 200 new pull requests in two checks, the tool found 3 bugs that both labellers would call true:** 2 in the v0.3.0 check and 1 here.

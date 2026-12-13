@@ -527,3 +527,11 @@ The owner approved both changes before any work on them. The cases came first, a
 - **Real code:** group 2 of the new-project check's selection (never run before), 100 pull requests, all nine rules. 6 findings, all ERR-SWALLOWED, labelled 2 true and 4 plausible. No rule met the bar, so v0.3.0 is not released. 22.35 USD. [Write-up](rule-check-v030.md).
 - **Labelling:** Claude's first labels (4 true) were committed before a blind second labelling by another Claude agent (2 true). The second cited facts the first had missed; after checking them, the first labels were revised. Lesson: a single labeller misses context that changes the label; read the called function and the surrounding pattern before calling a dropped error a bug.
 - **Lesson for the rules:** narrow rules rarely fire on everyday pull requests, now measured for all nine. ERR-SWALLOWED fires but cannot tell deliberate best-effort calls from real bugs. Making it say "report only when the failure leaves the user believing it succeeded" is a candidate change, to be tested on new data.
+
+## 14 December 2026: ERR-SWALLOWED version 2 check
+
+- **Rule:** narrowed to failures the code hides, with purchases as an exception, and five new "Do not report" cases. Development runs: 100% recall, no false positives (2.59 USD for two runs).
+- **Projects:** group 3 of the new-project selection, made with the same code with only the group limit raised. Four libraries or SDKs were removed before any review, each with a reason in `eval/rulecheck/decisions.json`. The plan, bar and list were pushed (`9389c7a`) before the first review.
+- **Real code:** 100 pull requests, 22.63 USD, 8 findings. ERR-SWALLOWED found 2 and neither counts as true, so it does not ship. One shipped-rule finding (RN-ASYNC-RACE) counts as true.
+- **Labelling:** two blind Claude agents this time, run in parallel, with "true" only when both agree. They agreed on 7 of 8.
+- **Lesson:** narrowing removed the false alarms but also nearly all the findings. A rule that sees one diff at a time can't tell whether a failure reaches the user, because that is often decided elsewhere (here, a command bus that records failed sends). Further prompt-only narrowing of ERR-SWALLOWED is unlikely to pay off.

@@ -1,0 +1,143 @@
+{
+  "labellers": "Two separate Claude (Opus 5.5) agents, each blind to the other and to the session, reading the code read-only with gh",
+  "labelled_at": "2026-12-13T19:07:05.468Z",
+  "note": "Labels are Claude's, not a person's (docs/new-project-check-labelling-change.md). A finding counts as true only if both labellers say true, and as false only if both say false; otherwise plausible.",
+  "labels": [
+    {
+      "key": "0d057f12a5e7b7d0cba212ed98ee35939ebbe2a5c6f9d53d8667a155ec4122a3",
+      "rule": "ERR-SWALLOWED",
+      "repo": "swarajbachu/zuse",
+      "target": "swarajbachu/zuse#259",
+      "file": "apps/mobile/src/components/composer-stub.tsx",
+      "line": 28,
+      "label": "plausible",
+      "labeller_a": {
+        "label": "plausible",
+        "reason": "PR #259 added submit(): setText(\"\") runs before sendMessage and the try/finally has no catch, so on failure the typed text is lost and the rejection escapes onPress as an unhandled rejection. But the error is not silently swallowed (it propagates), and there is no optimistic message: the transcript only shows server-accepted messages, so a failed send is visible as a missing message; whether this is a hidden failure under the rule is debatable."
+      },
+      "labeller_b": {
+        "label": "true",
+        "reason": "PR #259 replaced the stub with this submit(): it clears the composer with setText(\"\") before awaiting sendMessage, and try/finally has no catch, so a failure only becomes an unhandled rejection from onPress and the typed text is lost. There is no optimistic message or error state, and the mobile ESLint config (eslint-config-expo) does not enable no-floating-promises."
+      }
+    },
+    {
+      "key": "0fe3c40d4613ce055fca4cbc6090a68171d201f362f251d09b0dbac971ff58d9",
+      "rule": "RN-ASYNC-RACE",
+      "repo": "swarajbachu/zuse",
+      "target": "swarajbachu/zuse#439",
+      "file": "apps/mobile/app/archives.tsx",
+      "line": 53,
+      "label": "true",
+      "labeller_a": {
+        "label": "true",
+        "reason": "archives.tsx is new in PR #439. refresh depends on bundlesByConnectionAtom, which setConnectionBundles rewrites on every snapshot update, so the effect re-runs often; each run awaits listArchivedChats for all projects and calls setRows with no ignore flag or request id, so an older in-flight list (e.g. from before a restore/delete) can overwrite a newer one."
+      },
+      "labeller_b": {
+        "label": "true",
+        "reason": "archives.tsx is new in PR #439. refresh depends on bundlesByConnectionAtom, which is rewritten on every session snapshot, so it re-runs often. Each run calls setRows when Promise.all resolves, with no ignore flag or sequence check, so an older list (for example from before an unarchive) can overwrite a newer one."
+      }
+    },
+    {
+      "key": "e2ec2fe6603bf262bd467e3083758183cdfe3de9048b77196cfd78370371f9ed",
+      "rule": "RN-ASYNC-RACE",
+      "repo": "swarajbachu/zuse",
+      "target": "swarajbachu/zuse#439",
+      "file": "apps/mobile/app/usage.tsx",
+      "line": 43,
+      "label": "plausible",
+      "labeller_a": {
+        "label": "plausible",
+        "reason": "usage.tsx (new in PR #439) matches clause 1: the effect re-runs refresh when connectionsAtom changes and sets overview/limits with no stale guard. But connectionsAtom only changes on add/remove/label/route updates and both requests usually target the same connections[0], so a stale response is normally identical data; a visible wrong result needs connections[0] to change mid-request."
+      },
+      "labeller_b": {
+        "label": "plausible",
+        "reason": "This matches clause 1 literally: usage.tsx is new, the effect depends on refresh, which depends on connectionsAtom, and setOverview has no guard. But the input is connections[0], which changes only when connections are added, removed or relabelled. Overlapping runs usually fetch the same connection's data, so a stale overwrite with wrong data is unlikely in practice."
+      }
+    },
+    {
+      "key": "dd3702a92ae08b4b65a72dbcbc7f7f1a676f35e49643b81c0ff8d140fa1d13a3",
+      "rule": "SW-RETAIN-CYCLE",
+      "repo": "ilyas-hallak/romm-ios-app",
+      "target": "ilyas-hallak/romm-ios-app#217",
+      "file": "romm/romm/UI/App/AppViewModel.swift",
+      "line": 88,
+      "label": "plausible",
+      "labeller_a": {
+        "label": "plausible",
+        "reason": "The discarded-token block observer matches clause 8, but the PR only changed the closure body ([weak self] _ -> notification, passing notice); the addObserver call and discarded token predate it. AppViewModel is created once as @State in the root AppView in rommApp's WindowGroup, so in practice it is per-scene/near app-lifetime, though the code does not prove a single instance."
+      },
+      "labeller_b": {
+        "label": "plausible",
+        "reason": "The discarded token from addObserver(.restartSetupRequested) with [weak self] was already in the base. PR #217 only changed the closure body to read a notice from userInfo. AppViewModel is held as @State in the root AppView, so in practice it is created about once, though nothing in the code proves that per the rule's exception list."
+      }
+    },
+    {
+      "key": "7c72b12621f7db7750c01a75f9594b2d92a1c10caf0d23da938171ee5ac31ac5",
+      "rule": "SW-RETAIN-CYCLE",
+      "repo": "ilyas-hallak/romm-ios-app",
+      "target": "ilyas-hallak/romm-ios-app#217",
+      "file": "romm/romm/UI/App/AppViewModel.swift",
+      "line": 100,
+      "label": "plausible",
+      "labeller_a": {
+        "label": "plausible",
+        "reason": "The .sessionExpired observer at lines 100-108 is not touched by PR #217 at all (the diff hunk covers only the .restartSetupRequested observer), so the PR did not introduce it. It also uses [weak self], and its owner is the root AppView's @State AppViewModel, effectively one per scene."
+      },
+      "labeller_b": {
+        "label": "plausible",
+        "reason": "The PR diff does not touch the .sessionExpired observer at all: its discarded token predates PR #217. AppViewModel is owned by @State in the root AppView, so repeated registration is unlikely, although the code does not meet the rule's strict lifetime exception."
+      }
+    },
+    {
+      "key": "2e9126ff32c7b90631e11fdbc29f1eb42e1022ebb4f60846611b1df932713e64",
+      "rule": "RN-ASYNC-RACE",
+      "repo": "swarajbachu/zuse",
+      "target": "swarajbachu/zuse#439",
+      "file": "apps/mobile/app/c/[conn]/session/[sessionId]/resolve-conflict.tsx",
+      "line": 59,
+      "label": "plausible",
+      "labeller_a": {
+        "label": "plausible",
+        "reason": "resolve-conflict.tsx is new in PR #439 and the effect sets contents with no ignore flag. But path/oldPath are fixed route params and folderId/worktreeId are primitive strings derived from bundles, so re-runs come mainly from connectionsAtom changes and re-request the same file; a stale response would carry the same contents. The more real risk (a re-run clobbering the user's edits) is a different defect."
+      },
+      "labeller_b": {
+        "label": "plausible",
+        "reason": "resolve-conflict.tsx is new, and the effect sets contents with no cleanup flag. Its inputs (route path, oldPath, folderId, worktreeId) are fixed for the screen, though, and only connection's identity changes when connectionsAtom updates. A refetch reads the same file, so the real risk is a refetch overwriting the user's edits rather than a stale response winning a race."
+      }
+    },
+    {
+      "key": "95cb0a0ffbe1922535f5c4951efd20fad32c6171351d910c3cdd38dfea3903ef",
+      "rule": "RN-ASYNC-RACE",
+      "repo": "swarajbachu/zuse",
+      "target": "swarajbachu/zuse#439",
+      "file": "apps/mobile/app/developer-tools.tsx",
+      "line": 43,
+      "label": "plausible",
+      "labeller_a": {
+        "label": "plausible",
+        "reason": "developer-tools.tsx (new in PR #439) matches clause 1: refresh depends on connectionsAtom and sets terminals/voice state with no stale guard. connectionsAtom changes rarely (add/remove/rename/route update) and overlapping runs mostly query the same connections, so an out-of-order overwrite is possible but unlikely and low-impact."
+      },
+      "labeller_b": {
+        "label": "plausible",
+        "reason": "developer-tools.tsx is new, and refresh, keyed on connectionsAtom, sets terminals and voice status with no stale guard, so it fits clause 1. connectionsAtom changes rarely while this pushed screen is open (adding or removing a connection happens on other screens), and route or label updates refetch the same connections, so a harmful stale overwrite is unlikely."
+      }
+    },
+    {
+      "key": "baa3cf26d3ce7e4d78ea8007cdeb21a3dc556bb32421e1be3f61d39950dd5083",
+      "rule": "ERR-SWALLOWED",
+      "repo": "swarajbachu/zuse",
+      "target": "swarajbachu/zuse#787",
+      "file": "apps/mobile/src/components/undelivered-message.tsx",
+      "line": 100,
+      "label": "false",
+      "labeller_a": {
+        "label": "false",
+        "reason": "The resend's sendMessage goes through the mobile ClientBus (dispatchMobileSessionCommandResult with retry 'safe'), whose failedCommands are published into sessionDeliveryAtom (messages.ts publishTimeline; comment: 'A failed message send is marked on the message itself (Resend/Remove)'). This component renders 'Not delivered' from delivery.failed, and the new clientMessageId is the commandId, so a failed resend re-surfaces as Not delivered; the .catch only avoids a duplicate unhandled rejection."
+      },
+      "labeller_b": {
+        "label": "false",
+        "reason": "The failure is not hidden. resend passes clientMessageId, so dispatchSessionCommand uses it as the commandId, and on failure the client bus (client-bus.ts ~L2102) adds a FailedCommand to the resource's failedCommands. UndeliveredMessage reads that through sessionDeliveryAtom and shows 'Not delivered' with Resend/Remove again for the new optimistic message, so the .catch only avoids an unhandled rejection."
+      }
+    }
+  ]
+}
