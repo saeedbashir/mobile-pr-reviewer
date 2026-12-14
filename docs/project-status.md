@@ -1,6 +1,6 @@
 # Project status
 
-Detail moved out of the README. Last updated 13 December 2026, for v0.2.0.
+Detail moved out of the README. Last updated 14 December 2026, for v0.2.1.
 
 ## What is built
 
@@ -45,6 +45,18 @@ These are for the version 1 rules, before the version 2 cases were added. AI-ass
 | RN-SECRET-STORAGE | 100%, 0% | 100%, 0% |
 
 **What these numbers show.** The cases are easy: B0, with only the rule names, already finds 89 to 100% of them. What the written criteria show is precision on look-alikes, and what correcting the rules did: with their earlier text, the version 1 rules missed 9 of the 11 bug shapes the research added. C3 reviews one file at a time, so it misses bugs whose evidence is in a second file; B1 does not, and costs about half as much.
+
+## Real code, new projects
+
+Three checks, each on 100 pull requests from five open-source apps not used before, chosen by a fixed procedure, with the plan, list and bar published before the first review. Labels are Claude's, not a person's.
+
+| Check | Rules | Findings | True | Plausible | False |
+|---|---|---|---|---|---|
+| [New-project check](new-project-check.md#result) (v0.2.0) | 4 shipped | 1 | 0 | 0 | 1 |
+| [Rule check for v0.3.0](rule-check-v030.md#result-13-december-2026) | all 9 | 6, all ERR-SWALLOWED | 2 | 4 | 0 |
+| [ERR-SWALLOWED version 2](rule-check-err-swallowed-v2.md#result-14-december-2026) | 4 shipped + ERR-SWALLOWED | 6 shipped, 2 ERR-SWALLOWED | 1 shipped, 0 ERR-SWALLOWED | 5 shipped, 1 ERR-SWALLOWED | 0 shipped, 1 ERR-SWALLOWED |
+
+No rule in development met its bar to ship. On pull requests the rules had never seen, the four shipped rules found 7 candidates in 300 pull requests, 1 of them true.
 
 ## Real code, held-out window
 

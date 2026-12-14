@@ -130,13 +130,19 @@ More detail is in the [usage guide](docs/usage.md).
 
 ## How accurate is it?
 
-**Early days.** It is deliberately narrow: on 100 recent pull requests from five open-source apps it posted a single comment (a false alarm), so it will not flood your reviews, but it will not catch much yet either. Accuracy per rule has not been measured. Every result, good and bad, is in [docs/results.md](docs/results.md). Start with `dry_run: true` and judge it on your own code.
+**Quiet, and narrow.** It is built to stay silent unless it is fairly sure, and on everyday pull requests it mostly is silent:
+
+- **On 300 recent pull requests from 15 open-source apps it had never seen,** the four shipped rules posted 7 findings. 1 was a real bug, 5 were plausible (the pattern was there, but harm was unlikely or the code was older than the pull request), and 1 was a false alarm.
+- **On the [demo pull request](https://github.com/saeedbashir/mobile-pr-reviewer-demo/pull/2)** it catches the 3 planted bugs and the real leak in every run, and v0.2.1 leaves the safe look-alike alone.
+- **The findings were labelled by Claude, not by a person.** In the later checks, two Claude agents labelled each finding blind, and a finding counted as real only if both agreed.
+
+So it will not flood your reviews, but it will not catch much either. Precision and recall per rule have not been measured. Every result, good and bad, is in [docs/results.md](docs/results.md). Start with `dry_run: true` and judge it on your own code.
 
 ## Roadmap
 
-- **Rules for more common bugs.** The four current rules rarely fire on everyday pull requests. Five more have criteria and development cases (main-thread UI updates, task lifetimes, SwiftUI ownership, swallowed errors, secret storage), and are held back until each has real, labelled findings.
-- **Measured accuracy** per rule, from real bug fixes in public projects ([protocol](docs/bug-fix-test-protocol.md)).
-- **A cross-file pass**, for purchases unlocked without a verified receipt.
+- **Five more rules are written but not shipped:** main-thread UI updates, task lifetimes, SwiftUI ownership, swallowed errors and secret storage. On 200 new pull requests, four of them never fired. Swallowed errors did fire, but could not tell a real bug from a deliberate best-effort call, even after it was narrowed ([v0.3.0 check](docs/rule-check-v030.md), [version 2 check](docs/rule-check-err-swallowed-v2.md)).
+- **The likely next step is more context, not more rules.** Many mobile bugs depend on code the pull request did not change: whether a failure reaches the user, or who owns an object. A pass that reads related files is a larger change, with its own design and tests. It would also cover purchases unlocked without a verified receipt ([ADR 9](docs/adr/0009-cross-file-rule-deferred.md)).
+- **Measured accuracy** per rule, from real bug fixes in public projects ([protocol](docs/bug-fix-test-protocol.md)). Not scheduled.
 
 ## Contributing
 
@@ -144,7 +150,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Found a false positive? The [issue form]
 
 ```bash
 npm ci
-npm test                         # 230 tests, no key, no model calls
+npm test                         # about 235 tests, no key, no model calls
 MPR_AUTH_MODE=subscription npm run probe:contract    # the CLI contract, a few cents of usage
 MPR_AUTH_MODE=subscription npm run eval:run -- --config B0 --set dev --rules SW-RETAIN-CYCLE
 npm run eval:score -- results/runs/<run-id>
