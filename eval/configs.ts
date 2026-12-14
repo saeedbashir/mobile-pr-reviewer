@@ -4,8 +4,9 @@ import { join } from "node:path";
 import { callClaude, type AuthMode, type CallResult, type ModelUsage, type Runner } from "../src/claude.js";
 import { allTokens } from "../src/cost.js";
 import { keepFindingRange } from "../src/diff.js";
+import { gatherContext, renderExcerpts, type CodeSource, type Excerpt } from "../src/context.js";
 import { ground, quotedLinesInFile, retryMessage, ruleCheckError } from "../src/grounding.js";
-import { renderFiles, systemPromptB0, systemPromptVerifier, systemPromptWithRules, type ReviewFile } from "../src/prompt.js";
+import { renderFiles, systemPromptB0, systemPromptContextCheck, systemPromptVerifier, systemPromptWithRules, type ReviewFile } from "../src/prompt.js";
 import { RULES, rulesFor } from "../src/rules.js";
 import {
   ModelOutput,
@@ -25,6 +26,7 @@ export const CONFIGS = {
   B1V: { costRank: 3, verifier: true, implemented: true, about: "B1 plus independent verification" },
   C2: { costRank: 4, verifier: false, implemented: true, about: "C1 split into one call per file (the integration pass is not built yet)" },
   C3: { costRank: 5, verifier: true, implemented: true, about: "C2 plus independent verification" },
+  B1X: { costRank: 6, verifier: true, implemented: true, about: "B1 plus a context check: verification with excerpts from other files (ADR 12)" },
 } as const;
 export type ConfigId = keyof typeof CONFIGS;
 export const isConfigId = (s: string): s is ConfigId => s in CONFIGS;
@@ -59,6 +61,8 @@ export interface RunSettings {
    * misses. Without this, a partial outcome is returned as a failed attempt.
    */
   keepPartial?: boolean;
+  /** The reviewed commit, for B1X's context check. Required by B1X, unused otherwise. */
+  context?: CodeSource;
 }
 
 export interface CallRecord {
@@ -89,6 +93,8 @@ export interface Outcome {
   droppedGrounding: { finding: ModelFinding; error: string }[];
   /** Passed the change filter but the verifier did not confirm it. */
   rejectedByVerifier?: { finding: ModelFinding; reason: string }[];
+  /** B1X: the excerpts each checked finding was shown, and the check's reason, kept or not. */
+  contextChecks?: { finding: ModelFinding; confirmed: boolean; reason: string; excerpts: Omit<Excerpt, "text">[] }[];
   /**
    * Set when some, but not all, of the work failed: per-file calls or
    * verifier calls that failed, or the token budget ran out. What did succeed
@@ -152,7 +158,7 @@ async function mapLimit<T, R>(items: T[], limit: number, job: (item: T) => Promi
 }
 
 /** Shared call plumbing for one case: a temp folder for prompt files and a log of every call. */
-class CallLog {
+export class CallLog {
   readonly calls: CallRecord[] = [];
   /** Set when any call ran under the wrong credential: the whole run is then a failure. */
   authMismatch = false;
@@ -243,32 +249,62 @@ async function reviewOnce(log: CallLog, files: ReviewFile[], rules: RuleId[], st
  * the verifier confirms it and quotes code that is really in the file. A
  * verifier call that fails keeps nothing: an unverified finding is not posted.
  */
-async function verify(log: CallLog, c: Case, findings: ModelFinding[], s: RunSettings) {
+async function verify(log: CallLog, c: Case, findings: ModelFinding[], s: RunSettings, withContext: boolean) {
   const kept: ModelFinding[] = [];
   const rejected: { finding: ModelFinding; reason: string }[] = [];
+  const checks: NonNullable<Outcome["contextChecks"]> = [];
   const results = await mapLimit(findings, s.innerConcurrency ?? 4, async (f) => {
     const file = c.files.find((x) => x.path === f.file)!;
-    const { text, tag } = renderFiles([file]);
-    const system = await systemPromptVerifier(s.rulesDir, f.rule_id as RuleId, tag);
-    const prompt = `${text}\n\nFinding to check:\n- rule: ${f.rule_id}\n- file: ${f.file}\n- lines: ${f.line_start}-${f.line_end}\n- quoted code:\n\`\`\`\n${f.evidence}\n\`\`\``;
-    const r = await log.call(system, verifierJsonSchema(), prompt);
-    if (r.failure) return { f, ok: false, failed: true, reason: `verifier call failed: ${r.error}` };
-    const v = VerifierOutput.safeParse(r.output);
-    if (!v.success) return { f, ok: false, reason: "verifier output did not match the schema" };
-    if (!v.data.confirmed) return { f, ok: false, reason: v.data.reason };
-    if (!quotedLinesInFile(v.data.evidence, file.head, f)) {
-      return { f, ok: false, reason: "verifier confirmed but its evidence is not in the file at this finding" };
-    }
-    return { f, ok: true, reason: v.data.reason };
+    const r = await checkFinding(log, file, f, s, withContext);
+    if (r.excerpts) checks.push({ finding: f, confirmed: r.ok, reason: r.reason, excerpts: r.excerpts.map(({ text: _t, ...e }) => e) });
+    return { f, ...r };
   });
   let failures = 0;
   for (const r of results) {
     if (r.ok) kept.push(r.f);
-    else if ("failed" in r && r.failed) failures++;
+    else if (r.failed) failures++;
     else rejected.push({ finding: r.f, reason: r.reason });
   }
   // A failed verifier call is an outage, not a rejection: it is counted, and the finding is not posted.
-  return { kept, rejected, failures };
+  return { kept, rejected, failures, checks };
+}
+
+/**
+ * One verification call for one finding: the plain verifier, or with
+ * excerpts from other files when withContext is set (the context check).
+ * Exported so the trial on labelled findings runs exactly this.
+ */
+export async function checkFinding(
+  log: CallLog,
+  file: ReviewFile,
+  f: ModelFinding,
+  s: RunSettings,
+  withContext: boolean,
+): Promise<{ ok: boolean; failed?: boolean; reason: string; excerpts?: Excerpt[] }> {
+  const { text, tag } = renderFiles([file]);
+  const finding = `Finding to check:\n- rule: ${f.rule_id}\n- file: ${f.file}\n- lines: ${f.line_start}-${f.line_end}\n- quoted code:\n\`\`\`\n${f.evidence}\n\`\`\``;
+  let system: string;
+  let prompt: string;
+  let excerpts: Excerpt[] | undefined;
+  if (withContext) {
+    if (!s.context) throw new Error("the context check needs the reviewed commit (RunSettings.context)");
+    excerpts = await gatherContext(f, file.head, s.context);
+    const ctx = renderExcerpts(excerpts);
+    system = await systemPromptContextCheck(s.rulesDir, f.rule_id as RuleId, tag, ctx.tag);
+    prompt = `${text}\n\n${ctx.text || "(No excerpts were found.)"}\n\n${finding}`;
+  } else {
+    system = await systemPromptVerifier(s.rulesDir, f.rule_id as RuleId, tag);
+    prompt = `${text}\n\n${finding}`;
+  }
+  const r = await log.call(system, verifierJsonSchema(), prompt);
+  if (r.failure) return { ok: false, failed: true, reason: `verifier call failed: ${r.error}`, excerpts };
+  const v = VerifierOutput.safeParse(r.output);
+  if (!v.success) return { ok: false, reason: "verifier output did not match the schema", excerpts };
+  if (!v.data.confirmed) return { ok: false, reason: v.data.reason, excerpts };
+  if (!quotedLinesInFile(v.data.evidence, file.head, f)) {
+    return { ok: false, reason: "verifier confirmed but its evidence is not in the file at this finding", excerpts };
+  }
+  return { ok: true, reason: v.data.reason, excerpts };
 }
 
 /** Runs one configuration on one case and returns the outcome and every raw CLI output. */
@@ -303,8 +339,8 @@ export async function runConfig(config: ConfigId, c: Case, repeat: number, attem
       return finish();
     }
     let review: ReviewResult;
-    if (config === "B0" || config === "B1" || config === "C1" || config === "B1V") {
-      review = await reviewOnce(log, c.files, applicable, config === "B1V" ? "B1" : config, s);
+    if (config === "B0" || config === "B1" || config === "C1" || config === "B1V" || config === "B1X") {
+      review = await reviewOnce(log, c.files, applicable, config === "B1V" || config === "B1X" ? "B1" : config, s);
     } else {
       // C2 and C3: one call per changed file, with only that file's per-file rules.
       if (applicable.some((r) => RULES[r].pass === "integration")) {
@@ -347,9 +383,10 @@ export async function runConfig(config: ConfigId, c: Case, repeat: number, attem
     Object.assign(outcome, applyChangeFilter(c, review.passed, s.rules));
     if (s.beforeVerify) outcome.findings = s.beforeVerify(outcome.findings);
     if (CONFIGS[config].verifier && outcome.findings.length) {
-      const v = await verify(log, c, outcome.findings, s);
+      const v = await verify(log, c, outcome.findings, s, config === "B1X");
       outcome.findings = v.kept;
       outcome.rejectedByVerifier = v.rejected;
+      if (config === "B1X") outcome.contextChecks = v.checks;
       if (v.failures) {
         outcome.partial = {
           failedFiles: outcome.partial?.failedFiles ?? [],

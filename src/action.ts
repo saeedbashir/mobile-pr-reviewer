@@ -3,6 +3,7 @@ import { appendFile, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseAuthMode, type AuthMode, type ModelUsage, type Runner } from "./claude.js";
+import { gitSource } from "./context.js";
 import { addUsage, costFromUsage } from "./cost.js";
 import { parseNameStatusZ } from "./diff.js";
 import {
@@ -151,7 +152,7 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
   };
 
   try {
-    const READ_ONLY = new Set(["merge-base", "diff", "show", "cat-file", "rev-parse"]);
+    const READ_ONLY = new Set(["merge-base", "diff", "show", "cat-file", "rev-parse", "grep"]);
     const git = (args: string[]) => {
       if (!READ_ONLY.has(args[0]!)) throw new Error(`refusing git ${args[0]}`);
       return execFileSync("git", ["--no-optional-locks", ...args], { cwd: deps.cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, stdio: ["ignore", "pipe", "ignore"] });
@@ -165,7 +166,7 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
     };
     // Default from the decision rule on the development set (README); change with `config`.
     const config = input(env, "config", "B1");
-    if (!isConfigId(config)) return neutral(`Invalid input: config "${config}" is not one of B0, B1, C1, B1V, C2, C3.`);
+    if (!isConfigId(config)) return neutral(`Invalid input: config "${config}" is not one of B0, B1, C1, B1V, C2, C3, B1X.`);
     const minSeverity = input(env, "min_severity", "low");
     if (minSeverity !== "low" && minSeverity !== "medium" && minSeverity !== "high") {
       return neutral(`Invalid input: min_severity "${minSeverity}" must be low, medium or high.`);
@@ -291,6 +292,17 @@ export async function runAction(deps: ActionDeps): Promise<ActionResult> {
         innerConcurrency: 4,
         tokenBudget: { limit: maxRunTokens, used: 0 },
         keepPartial: true,
+        // B1X's context check reads other files of the head commit, through read-only git only.
+        context:
+          config === "B1X"
+            ? gitSource(async (args) => {
+                try {
+                  return git(args);
+                } catch {
+                  return null;
+                }
+              }, headSha)
+            : undefined,
         // Filter and deduplicate before verification, so nothing is paid for and then discarded.
         beforeVerify: (fs) => {
           note(fs);

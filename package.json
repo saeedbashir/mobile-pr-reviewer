@@ -35,7 +35,8 @@
     "bugfix:fresh": "tsx scripts/bugfix-fresh.ts",
     "newcheck": "tsx scripts/newcheck.ts",
     "newcheck:review": "tsx scripts/newcheck-review.ts",
-    "rulecheck": "tsx scripts/rulecheck.ts"
+    "rulecheck": "tsx scripts/rulecheck.ts",
+    "contexttrial": "tsx scripts/contexttrial.ts"
   },
   "dependencies": {
     "@anthropic-ai/claude-code": "2.1.341",
