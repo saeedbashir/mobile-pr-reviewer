@@ -535,3 +535,11 @@ The owner approved both changes before any work on them. The cases came first, a
 - **Real code:** 100 pull requests, 22.63 USD, 8 findings. ERR-SWALLOWED found 2 and neither counts as true, so it does not ship. One shipped-rule finding (RN-ASYNC-RACE) counts as true.
 - **Labelling:** two blind Claude agents this time, run in parallel, with "true" only when both agree. They agreed on 7 of 8.
 - **Lesson:** narrowing removed the false alarms but also nearly all the findings. A rule that sees one diff at a time can't tell whether a failure reaches the user, because that is often decided elsewhere (here, a command bus that records failed sends). Further prompt-only narrowing of ERR-SWALLOWED is unlikely to pay off.
+
+## 14 December 2026: context check (ADR 12)
+
+- **Built:** `src/context.ts` picks excerpts from other files of the commit with `git grep`: definitions of what the flagged lines call, and places that use the enclosing type or component. Configuration B1X gives them to the verifier. 14 tests.
+- **Trial:** 41 labelled public findings, each checked with and without excerpts, for 3.76 USD. With excerpts, SW-RETAIN-CYCLE kept all 7 true leaks and dropped 5 of 6 false ones. ERR-SWALLOWED, the target, did not improve: 4 of 5 false findings were kept.
+- **Stopped as planned** before the 100-pull-request check. B1X stays in the evaluation, and the Action refuses it.
+- **Process slip:** the first commit was pushed after a failed check run. The command checked the exit status of `tail`, not of the checks. The failure was a stale bundle at test time: the tests run before the bundle step rebuilds it. A rerun passed on the same tree. From now on, the push waits for the "ALL STEPS PASSED" line.
+- **Lesson:** for swallowed errors, the disagreement is about what counts as hidden, not about code the reviewer cannot see.

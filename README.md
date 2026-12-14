@@ -141,7 +141,7 @@ So it will not flood your reviews, but it will not catch much either. Precision 
 ## Roadmap
 
 - **Five more rules are written but not shipped:** main-thread UI updates, task lifetimes, SwiftUI ownership, swallowed errors and secret storage. On 200 new pull requests, four of them never fired. Swallowed errors did fire, but could not tell a real bug from a deliberate best-effort call, even after it was narrowed ([v0.3.0 check](docs/rule-check-v030.md), [version 2 check](docs/rule-check-err-swallowed-v2.md)).
-- **The likely next step is more context, not more rules.** Many mobile bugs depend on code the pull request did not change: whether a failure reaches the user, or who owns an object. A pass that reads related files is a larger change, with its own design and tests. It would also cover purchases unlocked without a verified receipt ([ADR 9](docs/adr/0009-cross-file-rule-deferred.md)).
+- **More context, tried once.** A check that shows each finding excerpts from other files was built and tried on 41 labelled findings. It helped retain cycles, keeping all 7 true leaks and dropping 5 of 6 false alarms. It did not help swallowed errors. It is not in the Action ([trial](docs/context-check-trial.md), [ADR 12](docs/adr/0012-context-check.md)). Purchases unlocked without a verified receipt still need a cross-file pass ([ADR 9](docs/adr/0009-cross-file-rule-deferred.md)).
 - **Measured accuracy** per rule, from real bug fixes in public projects ([protocol](docs/bug-fix-test-protocol.md)). Not scheduled.
 
 ## Contributing

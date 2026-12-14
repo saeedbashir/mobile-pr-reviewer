@@ -332,7 +332,7 @@ describe("action: a review", () => {
   });
 
   it("ends neutral, with a message, on invalid numeric or severity inputs", async () => {
-    for (const over of [{ INPUT_MAX_RUN_TOKENS: "1e3x" }, { INPUT_COMMENT_CAP: "ten" }, { INPUT_MAX_FILES: "-1" }, { INPUT_MIN_SEVERITY: "High" }]) {
+    for (const over of [{ INPUT_MAX_RUN_TOKENS: "1e3x" }, { INPUT_COMMENT_CAP: "ten" }, { INPUT_MAX_FILES: "-1" }, { INPUT_MIN_SEVERITY: "High" }, { INPUT_CONFIG: "B1X" }]) {
       const gh = fakeGitHub();
       const r = await run(gh, reviewer([finding()]), over);
       expect(r.outcome).toBe("failed");

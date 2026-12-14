@@ -2,7 +2,7 @@
 
 > **Draft** written by Claude on 14 December 2026, as the earlier records were. The owner rewrites the argument in their own words before it is accepted.
 
-Status: proposed.
+Status: proposed. **Not adopted for the Action after its first trial** ([trial](../context-check-trial.md)): it helped retain cycles but not swallowed errors, the rule it was built for. B1X stays an evaluation configuration, and the Action refuses it.
 
 ## Context
 
@@ -25,7 +25,7 @@ Making the rules stricter did not fix this. ERR-SWALLOWED version 2 dropped from
 - **The model still has no tools** ([ADR 3](0003-no-tools-for-the-model.md)). It cannot ask for a file. It reads only what the code chose, in tags with a fresh nonce, declared as data.
 - **The check does not see the reviewer's explanation**, as with B1V, so it judges the code and not the argument.
 - **A failed search gives fewer excerpts, not a failed check.**
-- **The Action allows `git grep` among its read-only git commands.**
+- **In the Action**, `git grep` would join the read-only git commands. That is not done while B1X is not adopted.
 
 ## Why not the alternatives
 
