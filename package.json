@@ -39,7 +39,7 @@
     "contexttrial": "tsx scripts/contexttrial.ts"
   },
   "dependencies": {
-    "@anthropic-ai/claude-code": "2.1.341",
+    "@anthropic-ai/claude-code": "2.1.358",
     "diff": "9.0.0",
     "tree-sitter-wasms": "0.1.13",
     "web-tree-sitter": "0.20.8",
